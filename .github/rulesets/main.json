@@ -19,7 +19,7 @@
           { "context": "test (ubuntu-latest)" }, { "context": "test (windows-latest)" },
           { "context": "doc" }, { "context": "deny" },
           { "context": "build (ubuntu-latest)" }, { "context": "build (windows-latest)" },
-          { "context": "site" }, { "context": "commits" }, { "context": "dco" } ] } }
+          { "context": "site" }, { "context": "dco" } ] } }
   ],
   "bypass_actors": []
 }

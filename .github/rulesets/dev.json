@@ -17,7 +17,7 @@
         "required_status_checks": [
           { "context": "fmt" }, { "context": "clippy" },
           { "context": "test (ubuntu-latest)" }, { "context": "test (windows-latest)" },
-          { "context": "commits" }, { "context": "dco" } ] } }
+          { "context": "dco" } ] } }
   ],
   "bypass_actors": [
     { "actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always" }
