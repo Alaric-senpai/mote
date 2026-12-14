@@ -157,12 +157,22 @@ pub fn shortcut_hint(ui: &mut Ui<'_>, keys: &str) {
 /// because the bundled icon set has no equivalent.
 pub fn grid_icon(ui: &mut Ui<'_>, colour: Color) {
     ui.canvas(20.0, 20.0).paint(move |p| {
-        for (x, y) in [(2.0, 2.0), (11.0, 2.0), (2.0, 11.0), (11.0, 11.0)] {
-            let s = 7.0;
-            p.line((x, y), (x + s, y), 1.5, colour);
-            p.line((x + s, y), (x + s, y + s), 1.5, colour);
-            p.line((x + s, y + s), (x, y + s), 1.5, colour);
-            p.line((x, y + s), (x, y), 1.5, colour);
+        for (x, y) in [(1.5, 1.5), (10.5, 1.5), (1.5, 10.5), (10.5, 10.5)] {
+            let s = 8.0;
+            p.line((x, y), (x + s, y), 1.4, colour);
+            p.line((x + s, y), (x + s, y + s), 1.4, colour);
+            p.line((x + s, y + s), (x, y + s), 1.4, colour);
+            p.line((x, y + s), (x, y), 1.4, colour);
         }
+    });
+}
+
+/// The prompt-and-underscore glyph for the terminal rail entry, drawn
+/// directly because the bundled terminal glyph does not match the design.
+pub fn terminal_icon(ui: &mut Ui<'_>, colour: Color) {
+    ui.canvas(20.0, 20.0).paint(move |p| {
+        p.line((4.0, 4.5), (10.0, 10.0), 1.6, colour);
+        p.line((10.0, 10.0), (4.0, 15.5), 1.6, colour);
+        p.line((12.0, 15.5), (18.0, 15.5), 1.6, colour);
     });
 }

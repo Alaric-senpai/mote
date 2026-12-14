@@ -164,105 +164,100 @@ pub fn home_view(ui: &mut Ui<'_>, app: &mut MoteApp) {
     let theme = ui.theme();
     let palette = crate::theme::palette_for(&theme);
 
-    ui.column()
-        .w_fill()
-        .h_fill()
-        .p(24.0)
-        .gap(16.0)
-        .children(|ui| {
-            // Greeting row.
-            ui.row()
-                .w_fill()
-                .items_center()
-                .justify_between()
-                .children(|ui| {
-                    ui.column().gap(4.0).children(|ui| {
-                        ui.row().gap(10.0).items_baseline().children(|ui| {
-                            ui.text("Good evening")
-                                .font_semibold()
-                                .text_size(28.0)
-                                .text_color(theme.foreground);
-                            ui.text("Saturday, Dec 12")
-                                .text_size(13.0)
-                                .text_color(theme.muted_foreground);
-                        });
-                        ui.text("3 repos need attention · 2 reviews waiting")
+    ui.column().w_fill().p(24.0).gap(16.0).children(|ui| {
+        // Greeting row.
+        ui.row()
+            .w_fill()
+            .items_center()
+            .justify_between()
+            .children(|ui| {
+                ui.column().gap(4.0).children(|ui| {
+                    ui.row().gap(10.0).items_baseline().children(|ui| {
+                        ui.text("Good evening")
+                            .font_semibold()
+                            .text_size(28.0)
+                            .text_color(theme.foreground);
+                        ui.text("Saturday, Dec 12")
                             .text_size(13.0)
                             .text_color(theme.muted_foreground);
                     });
-                    ui.row().gap(6.0).items_center().children(|ui| {
-                        let _ = ui
-                            .button("Fetch all")
-                            .small()
-                            .icon(IconName::Refresh)
-                            .clicked();
-                        components::shortcut_hint(ui, "Ctrl+Shift+F");
-                    });
+                    ui.text("3 repos need attention · 2 reviews waiting")
+                        .text_size(13.0)
+                        .text_color(theme.muted_foreground);
                 });
-
-            // Quick actions.
-            ui.row().w_fill().gap(12.0).children(|ui| {
-                action_card(
-                    ui,
-                    IconName::Folder,
-                    theme.accent,
-                    "Open repository",
-                    "Ctrl+O",
-                );
-                action_card(
-                    ui,
-                    IconName::Download,
-                    palette.info,
-                    "Clone repository",
-                    "Ctrl+Shift+N",
-                );
-                action_card(
-                    ui,
-                    IconName::Plus,
-                    palette.added,
-                    "Create repository",
-                    "Ctrl+N",
-                );
-                action_card(
-                    ui,
-                    IconName::Layers,
-                    theme.foreground,
-                    "New workspace",
-                    "Ctrl+W",
-                );
-            });
-
-            // Workspaces.
-            ui.row()
-                .w_fill()
-                .items_center()
-                .justify_between()
-                .children(|ui| {
-                    ui.text("Workspaces")
-                        .font_semibold()
-                        .text_size(16.0)
-                        .text_color(theme.foreground);
-                    let _ = ui.button("Manage workspaces").ghost().small().clicked();
+                ui.row().gap(6.0).items_center().children(|ui| {
+                    let _ = ui
+                        .button("Fetch all")
+                        .small()
+                        .icon(IconName::Refresh)
+                        .clicked();
+                    components::shortcut_hint(ui, "Ctrl+Shift+F");
                 });
-            ui.row().w_fill().gap(12.0).children(|ui| {
-                workspace_card(ui, "Client work", "6", "2 dirty · 4 ahead");
-                workspace_card(ui, "Open source", "4", "All clean · 1 behind");
-                workspace_card(ui, "Personal", "9", "1 dirty · 2 worktrees active");
             });
 
-            // Repositories and attention, side by side.
-            ui.row().w_fill().gap(12.0).items_start().children(|ui| {
-                repositories_card(ui);
-                attention_card(ui, app);
-            });
-
-            // Bottom cards.
-            ui.row().w_fill().gap(12.0).items_start().children(|ui| {
-                worktrees_card(ui);
-                activity_card(ui);
-                accounts_card(ui);
-            });
+        // Quick actions.
+        ui.row().w_fill().gap(12.0).children(|ui| {
+            action_card(
+                ui,
+                IconName::Folder,
+                theme.accent,
+                "Open repository",
+                "Ctrl+O",
+            );
+            action_card(
+                ui,
+                IconName::Download,
+                palette.info,
+                "Clone repository",
+                "Ctrl+Shift+N",
+            );
+            action_card(
+                ui,
+                IconName::Plus,
+                palette.added,
+                "Create repository",
+                "Ctrl+N",
+            );
+            action_card(
+                ui,
+                IconName::Layers,
+                theme.foreground,
+                "New workspace",
+                "Ctrl+W",
+            );
         });
+
+        // Workspaces.
+        ui.row()
+            .w_fill()
+            .items_center()
+            .justify_between()
+            .children(|ui| {
+                ui.text("Workspaces")
+                    .font_semibold()
+                    .text_size(16.0)
+                    .text_color(theme.foreground);
+                let _ = ui.button("Manage workspaces").ghost().small().clicked();
+            });
+        ui.row().w_fill().gap(12.0).children(|ui| {
+            workspace_card(ui, "Client work", "6", "2 dirty · 4 ahead");
+            workspace_card(ui, "Open source", "4", "All clean · 1 behind");
+            workspace_card(ui, "Personal", "9", "1 dirty · 2 worktrees active");
+        });
+
+        // Repositories and attention, side by side.
+        ui.row().w_fill().gap(12.0).items_start().children(|ui| {
+            repositories_card(ui);
+            attention_card(ui, app);
+        });
+
+        // Bottom cards.
+        ui.row().w_fill().gap(12.0).items_start().children(|ui| {
+            worktrees_card(ui);
+            activity_card(ui);
+            accounts_card(ui);
+        });
+    });
 }
 
 fn action_card(ui: &mut Ui<'_>, icon: IconName, colour: Color, label: &str, shortcut: &str) {
@@ -329,7 +324,7 @@ fn repositories_card(ui: &mut Ui<'_>) {
     let theme = ui.theme();
     let palette = crate::theme::palette_for(&theme);
     ui.container(Style::column())
-        .w(800.0)
+        .w_fill()
         .rounded(10.0)
         .bg(theme.surface)
         .border(1.0, theme.border)
@@ -412,7 +407,7 @@ fn repository_row(ui: &mut Ui<'_>, repo: &Repository) {
 fn attention_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
     let theme = ui.theme();
     ui.container(Style::column())
-        .w_fill()
+        .w(430.0)
         .rounded(10.0)
         .bg(theme.surface)
         .border(1.0, theme.border)

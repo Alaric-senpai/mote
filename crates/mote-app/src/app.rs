@@ -71,10 +71,16 @@ impl App for MoteApp {
                 title_bar(ui, self);
                 ui.row().w_fill().h_fill().items_stretch().children(|ui| {
                     icon_rail(ui, self);
-                    match self.screen {
-                        Screen::Home => crate::home::home_view(ui, self),
-                        Screen::Gallery => crate::gallery::gallery_view(ui, self),
-                    }
+                    // The content scrolls when the window is smaller than
+                    // the content; the rail, terminal handle and status bar
+                    // stay pinned and fully visible at any window size.
+                    ui.scroll()
+                        .w_fill()
+                        .h_fill()
+                        .children(|ui| match self.screen {
+                            Screen::Home => crate::home::home_view(ui, self),
+                            Screen::Gallery => crate::gallery::gallery_view(ui, self),
+                        });
                 });
                 terminal_handle(ui);
                 status_bar(ui);
@@ -179,7 +185,21 @@ fn icon_rail(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     });
             }
             rail_item(ui, IconName::Inbox, "Inbox", false);
-            rail_item(ui, IconName::Terminal, "Terminal", false);
+            // Terminal: a custom prompt glyph, drawn to the same 20px
+            // optical size as every other rail icon.
+            {
+                let theme = ui.theme();
+                ui.container(Style::row())
+                    .w(32.0)
+                    .h(32.0)
+                    .rounded(6.0)
+                    .border(1.0, theme.surface)
+                    .items_center()
+                    .justify_center()
+                    .children(|ui| {
+                        components::terminal_icon(ui, theme.muted_foreground);
+                    });
+            }
             ui.spacer();
             rail_item(ui, IconName::Users, "Accounts", false);
             if rail_button(
@@ -309,10 +329,11 @@ pub fn run() -> Result<(), cpui::Error> {
     let (light, _) = theme::light();
     let (dark, _) = theme::dark();
     let options = Options::new("Mote")
-        .size(1440.0, 1024.0)
+        .size(1280.0, 800.0)
         .min_size(960.0, 640.0)
         .themes(light, dark)
         .fonts(theme::fonts())
+        .decorations(false)
         .integrated_title_bar(true);
     cpui::run(options, MoteApp::default())
 }
