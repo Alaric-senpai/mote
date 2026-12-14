@@ -164,11 +164,11 @@ pub fn fonts() -> cpui::FontSet {
         cpui::FontSpec::Bytes(include_bytes!("../assets/Inter-Regular.ttf")),
         cpui::FontSpec::Bytes(include_bytes!("../assets/Inter-SemiBold.ttf")),
     ];
-    // The monospace face ships as a regular weight in this release; the
-    // design calls for JetBrains Mono, substituted here pending its TTF.
-    fonts.mono = vec![cpui::FontSpec::Bytes(include_bytes!(
-        "../assets/GeistMono-Regular.ttf"
-    ))];
+    fonts.mono = vec![
+        cpui::FontSpec::Bytes(include_bytes!("../assets/JetBrainsMono-Regular.ttf")),
+        cpui::FontSpec::Bytes(include_bytes!("../assets/JetBrainsMono-Medium.ttf")),
+        cpui::FontSpec::Bytes(include_bytes!("../assets/JetBrainsMono-SemiBold.ttf")),
+    ];
     fonts
 }
 

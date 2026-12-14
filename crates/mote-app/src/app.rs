@@ -34,6 +34,9 @@ pub struct MoteApp {
     pub compact_rows: bool,
     /// Gallery density specimen.
     pub density_choice: u8,
+    /// A minimize request from the title bar, applied in the update phase
+    /// where the window operation is available.
+    pending_minimize: bool,
 }
 
 impl Default for MoteApp {
@@ -46,6 +49,7 @@ impl Default for MoteApp {
             notify: true,
             compact_rows: true,
             density_choice: 0,
+            pending_minimize: false,
         }
     }
 }
@@ -85,6 +89,13 @@ impl App for MoteApp {
                 terminal_handle(ui);
                 status_bar(ui);
             });
+    }
+
+    fn update(&mut self, control: &mut cpui::AppControl) {
+        if self.pending_minimize {
+            self.pending_minimize = false;
+            control.minimize_window(cpui::Window::MAIN);
+        }
     }
 }
 
@@ -129,27 +140,37 @@ fn title_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
                 components::dot(ui, Colour(theme.success), 8.0);
             });
             ui.row().gap(4.0).items_center().children(|ui| {
-                let _ = ui
+                if ui
                     .button("")
                     .ghost()
                     .small()
                     .icon(IconName::Minus)
                     .tooltip("Minimize")
-                    .clicked();
-                let _ = ui
+                    .clicked()
+                {
+                    app.pending_minimize = true;
+                }
+                if ui
                     .button("")
                     .ghost()
                     .small()
                     .icon(IconName::WindowMaximize)
                     .tooltip("Maximize")
-                    .clicked();
-                let _ = ui
+                    .clicked()
+                {
+                    let maximized = ui.window_maximized();
+                    ui.set_window_maximized(!maximized);
+                }
+                if ui
                     .button("")
                     .ghost()
                     .small()
                     .icon(IconName::Close)
                     .tooltip("Close")
-                    .clicked();
+                    .clicked()
+                {
+                    ui.request_close();
+                }
             });
         });
 }

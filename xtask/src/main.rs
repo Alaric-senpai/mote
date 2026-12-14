@@ -329,26 +329,31 @@ fn diff_images(rendered: &str, reference: &str) -> Result<(f64, f64), String> {
             "size mismatch: rendered {width}x{height}, reference {ref_width}x{ref_height}"
         ));
     }
+    // Compare colour channels individually: the decoded images are RGBA
+    // bytes, so each pixel contributes three channel differences. A
+    // difference above 16 in a channel is a visible difference.
     let mut total: u64 = 0;
     let mut differing: u64 = 0;
-    let count = a.len().min(b.len()) as u64;
-    for (x, y) in a.iter().zip(b.iter()) {
-        let delta = u64::from(x.abs_diff(*y));
-        total += delta;
-        // Count a pixel's channels; >16 per channel is a visible difference.
-        if delta > 16 {
-            differing += 1;
+    let mut channels: u64 = 0;
+    for (pixel_a, pixel_b) in a.as_chunks::<4>().0.iter().zip(b.as_chunks::<4>().0.iter()) {
+        for index in 0..3 {
+            let delta = u64::from(pixel_a[index].abs_diff(pixel_b[index]));
+            total += delta;
+            channels += 1;
+            if delta > 16 {
+                differing += 1;
+            }
         }
     }
-    let mean = if count == 0 {
+    let mean = if channels == 0 {
         0.0
     } else {
-        total as f64 / count as f64
+        total as f64 / channels as f64
     };
-    let percent = if count == 0 {
+    let percent = if channels == 0 {
         0.0
     } else {
-        differing as f64 * 100.0 / count as f64
+        differing as f64 * 100.0 / channels as f64
     };
     Ok((mean, percent))
 }
@@ -383,21 +388,58 @@ fn design(args: &[String]) -> Result<(), String> {
             Ok(())
         }
         Some("check") => {
+            // Screens recorded as matched in designs/MANIFEST.md must stay
+            // within tolerance; pending screens are reported only.
+            const MAX_MEAN: f64 = 12.0;
+            const MAX_PERCENT: f64 = 15.0;
+            let manifest = fs::read_to_string("designs/MANIFEST.md")
+                .map_err(|e| format!("reading designs/MANIFEST.md: {e}"))?;
+            let matched = |id: &str| {
+                manifest.lines().any(|line| {
+                    line.starts_with(&format!("| {id} |")) && line.contains(" matched ")
+                })
+            };
+            let mut failures: Vec<String> = Vec::new();
             for screen in SHOT_SCREENS {
                 for theme in ["dark", "light"] {
                     let out = render_shot(screen, theme)?;
                     println!("{out}");
                 }
                 let rendered = shot_path(screen, "dark");
+                let is_matched = matched(screen.id);
                 match diff_images(&rendered, screen.reference) {
-                    Ok((mean, percent)) => println!(
-                        "  {} dark vs reference: mean {mean:.2}, {percent:.2}% channels differ >16",
-                        screen.id
-                    ),
-                    Err(error) => println!("  {} dark vs reference: {error}", screen.id),
+                    Ok((mean, percent)) => {
+                        println!(
+                            "  {} dark vs reference: mean {mean:.2}, {percent:.2}% channels differ >16",
+                            screen.id
+                        );
+                        if is_matched && (mean > MAX_MEAN || percent > MAX_PERCENT) {
+                            failures.push(format!(
+                                "{} exceeds tolerance: mean {mean:.2} > {MAX_MEAN} or {percent:.2}% > {MAX_PERCENT}%",
+                                screen.id
+                            ));
+                        }
+                    }
+                    Err(error) => {
+                        println!("  {} dark vs reference: {error}", screen.id);
+                        if is_matched {
+                            failures.push(format!("{} could not be compared: {error}", screen.id));
+                        }
+                    }
                 }
             }
-            Ok(())
+            if failures.is_empty() {
+                Ok(())
+            } else {
+                Err(format!(
+                    "design check failed:\n{}",
+                    failures
+                        .iter()
+                        .map(|failure| format!("  {failure}"))
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                ))
+            }
         }
         _ => Err("usage: cargo xtask design shot|diff|check [--theme dark|light]".to_owned()),
     }
