@@ -248,12 +248,200 @@ fn run_in(program: &str, args: &[&str], directory: &str) -> Result<(), String> {
     }
 }
 
+/// A screen the offscreen renderer can draw, with its reference image.
+struct ShotScreen {
+    id: &'static str,
+    view: &'static str,
+    reference: &'static str,
+}
+
+const SHOT_SCREENS: &[ShotScreen] = &[
+    ShotScreen {
+        id: "01",
+        view: "home",
+        reference: "designs/app/01-home.png",
+    },
+    ShotScreen {
+        id: "00",
+        view: "gallery",
+        reference: "designs/tokens/00-design-scheme.png",
+    },
+];
+
+fn shot_screen(id: &str) -> Result<&'static ShotScreen, String> {
+    SHOT_SCREENS
+        .iter()
+        .find(|screen| screen.id == id || screen.view == id)
+        .ok_or_else(|| format!("unknown screen `{id}`; known: 00, 01, home, gallery"))
+}
+
+fn shot_path(screen: &ShotScreen, theme: &str) -> String {
+    format!("target/design/{}-{}.png", screen.id, theme)
+}
+
+fn render_shot(screen: &ShotScreen, theme: &str) -> Result<String, String> {
+    let out = shot_path(screen, theme);
+    if let Some(parent) = Path::new(&out).parent() {
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("creating {}: {error}", parent.display()))?;
+    }
+    run_program(
+        "cargo",
+        &[
+            "run",
+            "-q",
+            "-p",
+            "mote-app",
+            "--example",
+            "design_shot",
+            "--",
+            &out,
+            theme,
+            screen.view,
+        ],
+    )?;
+    Ok(out)
+}
+
+fn theme_arg(args: &[String]) -> String {
+    let mut theme = "dark";
+    let mut index = 0;
+    while index < args.len() {
+        if args[index] == "--theme"
+            && let Some(value) = args.get(index + 1)
+        {
+            theme = value.as_str();
+        }
+        index += 1;
+    }
+    theme.to_owned()
+}
+
+fn diff_images(rendered: &str, reference: &str) -> Result<(f64, f64), String> {
+    let rendered_bytes = fs::read(rendered).map_err(|e| format!("reading {rendered}: {e}"))?;
+    let reference_bytes = fs::read(reference).map_err(|e| format!("reading {reference}: {e}"))?;
+    let (width, height, a) =
+        cpui_render::png::decode(&rendered_bytes, 4_000_000).map_err(str::to_owned)?;
+    let (ref_width, ref_height, b) =
+        cpui_render::png::decode(&reference_bytes, 4_000_000).map_err(str::to_owned)?;
+    if (width, height) != (ref_width, ref_height) {
+        return Err(format!(
+            "size mismatch: rendered {width}x{height}, reference {ref_width}x{ref_height}"
+        ));
+    }
+    // Compare colour channels individually: the decoded images are RGBA
+    // bytes, so each pixel contributes three channel differences. A
+    // difference above 16 in a channel is a visible difference.
+    let mut total: u64 = 0;
+    let mut differing: u64 = 0;
+    let mut channels: u64 = 0;
+    for (pixel_a, pixel_b) in a.as_chunks::<4>().0.iter().zip(b.as_chunks::<4>().0.iter()) {
+        for index in 0..3 {
+            let delta = u64::from(pixel_a[index].abs_diff(pixel_b[index]));
+            total += delta;
+            channels += 1;
+            if delta > 16 {
+                differing += 1;
+            }
+        }
+    }
+    let mean = if channels == 0 {
+        0.0
+    } else {
+        total as f64 / channels as f64
+    };
+    let percent = if channels == 0 {
+        0.0
+    } else {
+        differing as f64 * 100.0 / channels as f64
+    };
+    Ok((mean, percent))
+}
+
 fn design(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
-        Some("shot") => not_implemented("design shot", "the CPUI test harness is not wired yet"),
-        Some("diff") => not_implemented("design diff", "image comparison is not wired yet"),
-        Some("check") => not_implemented("design check", "image comparison is not wired yet"),
-        _ => Err("usage: cargo xtask design shot|diff|check".to_owned()),
+        Some("shot") => {
+            let id = args
+                .get(1)
+                .ok_or("usage: cargo xtask design shot <screen-id> [--theme dark|light]")?;
+            let screen = shot_screen(id)?;
+            let theme = theme_arg(&args[1..]);
+            let out = render_shot(screen, &theme)?;
+            println!("wrote {out}");
+            Ok(())
+        }
+        Some("diff") => {
+            let id = args
+                .get(1)
+                .ok_or("usage: cargo xtask design diff <screen-id> [--theme dark|light]")?;
+            let screen = shot_screen(id)?;
+            let theme = theme_arg(&args[1..]);
+            let rendered = shot_path(screen, &theme);
+            if !Path::new(&rendered).exists() {
+                render_shot(screen, &theme)?;
+            }
+            let (mean, percent) = diff_images(&rendered, screen.reference)?;
+            println!(
+                "{} ({theme}): mean channel difference {mean:.2}, {percent:.2}% of channels differ by more than 16",
+                screen.id
+            );
+            Ok(())
+        }
+        Some("check") => {
+            // Screens recorded as matched in designs/MANIFEST.md must stay
+            // within tolerance; pending screens are reported only.
+            const MAX_MEAN: f64 = 12.0;
+            const MAX_PERCENT: f64 = 15.0;
+            let manifest = fs::read_to_string("designs/MANIFEST.md")
+                .map_err(|e| format!("reading designs/MANIFEST.md: {e}"))?;
+            let matched = |id: &str| {
+                manifest.lines().any(|line| {
+                    line.starts_with(&format!("| {id} |")) && line.contains(" matched ")
+                })
+            };
+            let mut failures: Vec<String> = Vec::new();
+            for screen in SHOT_SCREENS {
+                for theme in ["dark", "light"] {
+                    let out = render_shot(screen, theme)?;
+                    println!("{out}");
+                }
+                let rendered = shot_path(screen, "dark");
+                let is_matched = matched(screen.id);
+                match diff_images(&rendered, screen.reference) {
+                    Ok((mean, percent)) => {
+                        println!(
+                            "  {} dark vs reference: mean {mean:.2}, {percent:.2}% channels differ >16",
+                            screen.id
+                        );
+                        if is_matched && (mean > MAX_MEAN || percent > MAX_PERCENT) {
+                            failures.push(format!(
+                                "{} exceeds tolerance: mean {mean:.2} > {MAX_MEAN} or {percent:.2}% > {MAX_PERCENT}%",
+                                screen.id
+                            ));
+                        }
+                    }
+                    Err(error) => {
+                        println!("  {} dark vs reference: {error}", screen.id);
+                        if is_matched {
+                            failures.push(format!("{} could not be compared: {error}", screen.id));
+                        }
+                    }
+                }
+            }
+            if failures.is_empty() {
+                Ok(())
+            } else {
+                Err(format!(
+                    "design check failed:\n{}",
+                    failures
+                        .iter()
+                        .map(|failure| format!("  {failure}"))
+                        .collect::<Vec<_>>()
+                        .join("\n")
+                ))
+            }
+        }
+        _ => Err("usage: cargo xtask design shot|diff|check [--theme dark|light]".to_owned()),
     }
 }
 
@@ -291,7 +479,9 @@ fn phase_todos() -> Result<(), String> {
 
     for file in files.lines() {
         let path = Path::new(file);
-        if !is_source_file(path) {
+        // AGENTS.md is the specification itself, not source: it legitimately
+        // quotes the deferred-capability comment format as an example.
+        if file == "AGENTS.md" || !is_source_file(path) {
             continue;
         }
         let Ok(bytes) = fs::read(path) else {

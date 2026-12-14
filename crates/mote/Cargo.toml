@@ -10,6 +10,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+mote-app = { version = "0.1.0", path = "../mote-app" }
 mote-version = { version = "0.1.0", path = "../mote-version" }
 
 [lints]
