@@ -381,8 +381,15 @@ fn lint_commits(range: &str) -> Result<(), String> {
         && !title.trim().is_empty()
     {
         checked += 1;
-        for problem in validate_subject(&title) {
-            failures.push(format!("pull request title: {problem}"));
+        // The prescribed titles for a promotion or a release are not
+        // Conventional Commit subjects; they still carry the forbidden
+        // wording check below.
+        let prescribed = title.trim() == "Update main with verified changes from dev"
+            || title.trim().starts_with("Release v");
+        if !prescribed {
+            for problem in validate_subject(&title) {
+                failures.push(format!("pull request title: {problem}"));
+            }
         }
         for problem in forbidden_wording(&title) {
             failures.push(format!("pull request title: {problem}"));
