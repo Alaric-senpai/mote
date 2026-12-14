@@ -17,7 +17,8 @@
         "required_status_checks": [
           { "context": "fmt" }, { "context": "clippy" },
           { "context": "test (ubuntu-latest)" }, { "context": "test (windows-latest)" },
-          { "context": "doc" }, { "context": "deny" }, { "context": "build" },
+          { "context": "doc" }, { "context": "deny" },
+          { "context": "build (ubuntu-latest)" }, { "context": "build (windows-latest)" },
           { "context": "site" }, { "context": "commits" }, { "context": "dco" } ] } }
   ],
   "bypass_actors": []
