@@ -1,0 +1,21 @@
+Mote
+Copyright (C) 2026 Charles Kagenou
+
+Mote is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later
+version. See LICENSE for the full text.
+
+Mote incorporates third-party software. The components linked into release
+builds and their licenses are:
+
+- CPUI, Copyright the CPUI contributors, Apache License 2.0.
+- CPUI Ghostty, Copyright the CPUI contributors, Apache License 2.0.
+- libgit2, Copyright the libgit2 contributors, GNU General Public License
+  version 2 with a linking exception.
+
+Release packages include the Inter and JetBrains Mono typefaces, Copyright the
+Inter and JetBrains Mono project authors, SIL Open Font License 1.1.
+
+The complete third-party notice, generated from the release dependency graph,
+is distributed with every package as THIRD_PARTY_NOTICES.html.

@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Issue #87 Detail</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes mote-orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .mote-orbit-ring {
+      animation: mote-orbit 1.4s linear infinite;
+    }
+    .mote-dot-glow {
+      box-shadow: 0 0 8px rgba(242, 200, 121, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+
+      <button type="button" class="h-6 px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="dense">Open source</span>
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+
+      <div class="flex items-center gap-xs pl-xs border-l border-dark-border">
+        <div class="h-6 px-sm rounded-sm bg-dark-surface-2 border border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary">
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+          <span data-design-text-token="dense">mote-core</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="w-[340px] h-6 px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center justify-between text-dense text-dark-text-secondary transition-colors duration-state-change ease-state-change">
+      <span class="flex items-center gap-sm">
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span data-design-text-token="dense">Search or run a command…</span>
+      </span>
+      <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+K</kbd>
+    </button>
+
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="flex items-center -space-x-1.5">
+          <div title="elena-dev (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">EV</div>
+          <div title="acme-corp (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">AC</div>
+          <div title="elena-oss (Codeberg)" class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-accent">EO</div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-dark-success"></span>
+      </div>
+
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <button type="button" aria-label="Minimize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Close window" class="w-6 h-6 rounded-sm hover:bg-dark-diff-removed-bg hover:text-dark-danger flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY: 48px RAIL + ISSUE DETAIL -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- 2. LEFT ICON RAIL (48px) -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <!-- Inbox (active) -->
+        <button type="button" aria-label="Inbox" aria-current="page" class="relative w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 3. MAIN ISSUE DETAIL + COLLAPSED TERMINAL DOCK -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+      <!-- Contextual Top Bar (48px) -->
+      <div class="h-[48px] bg-dark-surface-1 border-b border-dark-border px-lg flex items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-sm min-w-0">
+          <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-dense text-dark-text-primary shrink-0">← Inbox</button>
+          <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary shrink-0">Codeberg</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary shrink-0">elena-dev/mote-core #87</span>
+          <span data-design-text-token="meta" class="px-sm py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success text-meta font-emphasis shrink-0">Open</span>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" class="h-[28px] px-md rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-dense text-dark-text-primary">Open on Codeberg</button>
+          <button type="button" class="h-[28px] px-md rounded bg-dark-accent text-dark-on-accent hover:bg-dark-accent-hover font-emphasis text-dense">Create branch / worktree</button>
+        </div>
+      </div>
+
+      <!-- Content Grid (8 cols thread + 4 cols metadata) -->
+      <div class="flex-1 grid grid-cols-12 min-h-0">
+
+        <!-- Left (8 cols): Issue Body & Comments -->
+        <main class="col-span-8 p-xl flex flex-col gap-lg overflow-y-auto">
+          <div class="flex flex-col gap-xs">
+            <h1 data-design-text-token="page-title" class="font-title text-page-title text-dark-text-primary">
+              NTFS worktree lock detection fails when path contains trailing slash
+            </h1>
+            <div class="flex items-center gap-sm text-meta text-dark-text-secondary">
+              <span class="text-dark-text-primary font-emphasis">@sora-k</span>
+              <span>opened 3 hours ago</span>
+              <span>·</span>
+              <span class="tabular-nums">2 comments</span>
+            </div>
+          </div>
+
+          <!-- Issue Description Card -->
+          <article class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between border-b border-dark-border pb-sm">
+              <div class="flex items-center gap-sm">
+                <div class="w-6 h-6 rounded-full bg-dark-surface-3 flex items-center justify-center text-meta font-emphasis text-dark-text-primary">SK</div>
+                <span data-design-text-token="dense" class="font-emphasis text-dense text-dark-text-primary">Sora K. (@sora-k)</span>
+                <span data-design-text-token="meta" class="text-meta text-dark-text-secondary">Author</span>
+              </div>
+              <span data-design-text-token="meta" class="text-meta text-dark-text-secondary tabular-nums">Dec 12, 04:12</span>
+            </div>
+
+            <div class="flex flex-col gap-sm text-body text-dark-text-primary">
+              <p>
+                On Windows 11, adding an existing worktree whose path ends with a backslash causes Mote&#39;s lock check to report the worktree as unlocked even when <code class="px-xs rounded-sm bg-dark-surface-2 font-mono text-mono-sm">git worktree lock</code> is active.
+              </p>
+              <div class="p-sm rounded bg-dark-bg-base border border-dark-border font-mono text-mono-sm text-dark-text-secondary">
+                <div>$ mote worktree status C:\repos\api-gateway-auth\</div>
+                <div class="text-dark-danger">expected: locked (&#34;Rebasing PR #412&#34;), got: unlocked</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Comment 1 -->
+          <article class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-sm">
+            <div class="flex items-center justify-between border-b border-dark-border pb-sm">
+              <div class="flex items-center gap-sm">
+                <div class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-accent flex items-center justify-center text-meta font-emphasis text-dark-accent">EV</div>
+                <span data-design-text-token="dense" class="font-emphasis text-dense text-dark-text-primary">Elena Vance (@elena-dev)</span>
+                <span data-design-text-token="meta" class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">Maintainer</span>
+              </div>
+              <span data-design-text-token="meta" class="text-meta text-dark-text-secondary tabular-nums">Dec 12, 05:08</span>
+            </div>
+            <p class="text-body text-dark-text-primary">
+              Reproduced locally. Normalizing the trailing separator before reading <code class="px-xs rounded-sm bg-dark-surface-2 font-mono text-mono-sm">.git/worktrees/&lt;name&gt;/locked</code> fixes it on both NTFS and ext4.
+            </p>
+          </article>
+
+          <!-- Linked Event -->
+          <div class="px-md py-sm rounded bg-dark-surface-1 border border-dark-border flex items-center justify-between text-dense">
+            <span class="flex items-center gap-sm">
+              <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow"></span>
+              <span class="text-dark-text-secondary"><span class="text-dark-text-primary font-emphasis">@elena-dev</span> referenced commit <span class="font-mono text-mono-sm text-dark-accent">7b1e09d</span></span>
+            </span>
+            <span class="text-meta text-dark-text-secondary tabular-nums">2h ago</span>
+          </div>
+
+          <!-- Comment Composer -->
+          <section class="rounded-lg bg-dark-surface-1 border border-dark-border p-md flex flex-col gap-sm">
+            <textarea rows="3" aria-label="Write a comment" placeholder="Write a comment…" class="p-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent"></textarea>
+            <div class="flex items-center justify-end gap-sm">
+              <button type="button" class="h-[28px] px-md rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-dense text-dark-text-primary">Close issue</button>
+              <button type="button" class="h-[28px] px-md rounded bg-dark-accent text-dark-on-accent hover:bg-dark-accent-hover font-emphasis text-dense">Comment</button>
+            </div>
+          </section>
+        </main>
+
+        <!-- Right (4 cols): Metadata Sidebar -->
+        <aside aria-label="Issue metadata" class="col-span-4 bg-dark-surface-1 border-l border-dark-border p-lg flex flex-col gap-lg">
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="meta" class="text-meta font-emphasis text-dark-text-secondary">Assignees</span>
+            <div class="flex items-center gap-sm">
+              <div class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-accent flex items-center justify-center text-meta font-emphasis text-dark-accent">EV</div>
+              <span data-design-text-token="dense" class="text-dense text-dark-text-primary">Elena Vance (@elena-dev)</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-dark-border">
+            <span data-design-text-token="meta" class="text-meta font-emphasis text-dark-text-secondary">Labels</span>
+            <div class="flex flex-wrap gap-xs">
+              <span class="px-sm py-0.5 rounded-sm bg-dark-diff-removed-bg text-dark-danger text-meta font-emphasis">bug</span>
+              <span class="px-sm py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-dark-info text-meta">windows</span>
+              <span class="px-sm py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary text-meta">worktrees</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-dark-border">
+            <span data-design-text-token="meta" class="text-meta font-emphasis text-dark-text-secondary">Linked pull requests</span>
+            <div class="p-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+              <div class="flex flex-col">
+                <span data-design-text-token="dense" class="font-emphasis text-dense text-dark-text-primary">PR #415 · Fix NTFS lock path</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-accent">fix/ntfs-worktree-lock</span>
+              </div>
+              <span data-design-text-token="meta" class="text-meta text-dark-success">Open</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-xs pt-md border-t border-dark-border">
+            <span data-design-text-token="meta" class="text-meta font-emphasis text-dark-text-secondary">Milestone</span>
+            <span data-design-text-token="dense" class="text-dense text-dark-text-primary tabular-nums">v0.9.5 · 82% complete</span>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- 4. COLLAPSED TERMINAL DOCK HANDLE -->
+      <button type="button" class="h-[28px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-dense text-dark-text-secondary hover:bg-dark-surface-2 hover:text-dark-text-primary transition-colors duration-state-change ease-state-change shrink-0">
+        <span class="flex items-center gap-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span data-design-text-token="dense" class="tabular-nums">Terminal — 2 sessions</span>
+        </span>
+        <span class="flex items-center gap-sm">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+`</kbd>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <span class="flex items-center gap-xs text-dark-success">
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span>
+        <span>Online</span>
+      </span>
+      <span class="flex items-center gap-xs text-dark-text-primary">
+        <span class="relative w-3 h-3 rounded-full border border-dark-border mote-orbit-ring inline-block">
+          <span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span>
+        </span>
+        <span class="tabular-nums">Fetching 4 repos…</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-md">
+      <span>Active: <span class="text-dark-text-primary">@elena-oss</span> · Codeberg</span>
+      <span class="flex items-center gap-xs font-mono text-mono-sm text-dark-text-primary tabular-nums">
+        <span>v0.9.4</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+      </span>
+    </div>
+  </footer>
+
+
+
+</body></html>

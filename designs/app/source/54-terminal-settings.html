@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Terminal Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow { box-shadow: 0 0 8px rgba(242, 200, 121, 0.55); }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+      <span class="text-dense text-dark-text-secondary">Settings · Terminal</span>
+    </div>
+
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="flex items-center -space-x-1.5">
+          <div title="personal (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">PR</div>
+          <div title="work (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">WK</div>
+          <div title="codeberg" class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-accent">CB</div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-dark-success"></span>
+      </div>
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <button type="button" aria-label="Minimize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 flex items-center justify-center">–</button>
+        <button type="button" aria-label="Maximize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 flex items-center justify-center">□</button>
+        <button type="button" aria-label="Close window" class="w-6 h-6 rounded-sm hover:bg-dark-diff-removed-bg hover:text-dark-danger flex items-center justify-center">×</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY: 48px RAIL + 240px SETTINGS NAV + SETTINGS CONTENT -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- 2. LEFT ICON RAIL (48px) -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Settings Category Sidebar (240px) -->
+    <aside aria-label="Settings categories" class="w-[240px] bg-dark-surface-1 border-r border-dark-border p-md flex flex-col gap-md shrink-0">
+      <label class="relative flex items-center">
+        <span class="sr-only">Search settings</span>
+        <input type="search" placeholder="Search settings…" class="w-full h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+      </label>
+
+      <div class="flex flex-col gap-1 text-dense">
+        <button type="button" class="h-[32px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Appearance &amp; Density</button>
+        <button type="button" class="h-[32px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Git &amp; Signing</button>
+        <button type="button" class="h-[32px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Diff &amp; Editor</button>
+        <button type="button" class="h-[32px] px-sm rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent font-emphasis text-left">Terminal</button>
+        <button type="button" class="h-[32px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Keybindings</button>
+        <button type="button" class="h-[32px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Network &amp; Cache</button>
+      </div>
+    </aside>
+
+    <!-- Main Terminal Settings Content -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <div class="flex-1 overflow-y-auto p-xl flex flex-col gap-lg">
+
+        <!-- Pinned Live Preview Card -->
+        <section class="rounded-lg bg-dark-surface-1 border border-dark-border-strong p-md flex flex-col gap-sm shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="text-dense font-emphasis text-dark-text-primary">Live Terminal Preview</span>
+            <span class="text-meta text-dark-text-secondary font-mono">Mote Warm Dark · JetBrains Mono 12px · Block cursor</span>
+          </div>
+          <div class="p-md rounded bg-dark-bg-base border border-dark-border font-mono text-mono-md leading-relaxed">
+            <div><span class="text-dark-success">elena@dev</span>:<span class="text-dark-info">~/src/api-gateway</span> <span class="text-dark-accent">(main)</span>$ git status -sb</div>
+            <div><span class="text-dark-accent">## main...origin/main [ahead 1]</span></div>
+            <div><span class="text-dark-warning"> M</span> src/auth/refresh.rs <span class="text-dark-text-secondary">→</span> <span class="text-dark-info">!== &gt;=</span> (ligatures active) <span class="inline-block w-2 h-4 bg-dark-accent align-middle"></span></div>
+          </div>
+        </section>
+
+        <!-- Section 1: Shell -->
+        <section class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-md">
+          <h2 class="text-section-title font-semibold text-dark-text-primary border-b border-dark-border pb-sm">Shell</h2>
+          <div class="grid grid-cols-2 gap-md text-dense">
+            <label class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Default shell</span>
+              <select class="h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+                <option selected>zsh (/bin/zsh)</option>
+                <option>bash (/bin/bash)</option>
+                <option>fish (/usr/bin/fish)</option>
+                <option>nu (/usr/bin/nu)</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Custom shell path</span>
+              <input type="text" value="/usr/local/bin/zsh" class="h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Shell arguments</span>
+              <input type="text" value="--login -i" class="h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Working directory rule</span>
+              <select class="h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+                <option selected>Current repository root</option>
+                <option>Last active directory</option>
+                <option>Home directory (~)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between pt-xs">
+            <div>
+              <div class="text-dense font-emphasis text-dark-text-primary">Start as login shell</div>
+              <div class="text-meta text-dark-text-secondary">Sources ~/.zprofile and PATH exports on session launch</div>
+            </div>
+            <button type="button" aria-pressed="true" class="w-10 h-5 rounded-full bg-dark-accent p-0.5 flex justify-end items-center">
+              <span class="w-4 h-4 rounded-full bg-dark-on-accent"></span>
+            </button>
+          </div>
+
+          <!-- Environment Variables Table -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-dense text-dark-text-secondary">Environment variables</span>
+              <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-primary">+ Add variable</button>
+            </div>
+            <div class="rounded bg-dark-surface-2 border border-dark-border divide-y divide-dark-border font-mono text-mono-sm">
+              <div class="h-[32px] px-md flex items-center justify-between">
+                <span class="text-dark-accent">RUST_LOG</span>
+                <span class="text-dark-text-primary">api_gateway=debug,tower_http=info</span>
+              </div>
+              <div class="h-[32px] px-md flex items-center justify-between">
+                <span class="text-dark-accent">COLORTERM</span>
+                <span class="text-dark-text-primary">truecolor</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Appearance -->
+        <section class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between border-b border-dark-border pb-sm">
+            <h2 class="text-section-title font-semibold text-dark-text-primary">Appearance</h2>
+            <div class="flex items-center gap-sm">
+              <span class="px-sm py-0.5 rounded-sm bg-dark-diff-added-bg border border-dark-success/40 text-meta text-dark-success">Imported 12 settings, 2 unsupported</span>
+              <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent text-dense text-dark-accent font-emphasis">Import Ghostty config</button>
+            </div>
+          </div>
+
+          <div class="text-meta text-dark-text-secondary font-mono">Detected Ghostty config: ~/.config/ghostty/config</div>
+
+          <div class="grid grid-cols-2 gap-md text-dense">
+            <div class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Color theme</span>
+              <div class="flex items-center gap-sm">
+                <select class="flex-1 h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+                  <option selected>Mote Warm Dark</option>
+                  <option>Catppuccin Mocha</option>
+                  <option>Gruvbox Dark</option>
+                </select>
+                <!-- ANSI Swatch Strip -->
+                <div class="flex items-center gap-0.5 p-1 rounded-sm bg-dark-bg-base border border-dark-border">
+                  <span class="w-3 h-4 rounded-sm bg-dark-danger"></span>
+                  <span class="w-3 h-4 rounded-sm bg-dark-success"></span>
+                  <span class="w-3 h-4 rounded-sm bg-dark-accent"></span>
+                  <span class="w-3 h-4 rounded-sm bg-dark-info"></span>
+                  <span class="w-3 h-4 rounded-sm bg-dark-conflict"></span>
+                </div>
+              </div>
+            </div>
+
+            <label class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Font family</span>
+              <select class="h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+                <option selected>JetBrains Mono</option>
+                <option>Berkeley Mono</option>
+                <option>Iosevka Term</option>
+              </select>
+            </label>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-dark-text-secondary">Font size</span>
+                <span class="font-mono text-mono-sm text-dark-accent tabular-nums">12 px</span>
+              </div>
+              <input type="range" min="10" max="20" value="12" class="accent-dark-accent">
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-dark-text-secondary">Line height</span>
+                <span class="font-mono text-mono-sm text-dark-accent tabular-nums">1.45</span>
+              </div>
+              <input type="range" min="1.0" max="1.8" step="0.05" value="1.45" class="accent-dark-accent">
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Cursor style &amp; blink</span>
+              <div class="flex items-center gap-xs">
+                <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent text-dense text-dark-accent">Block</button>
+                <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-secondary">Bar</button>
+                <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-secondary">Underline</button>
+                <span class="ml-auto text-meta text-dark-text-primary">Blink: On</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-dark-text-secondary">Background opacity</span>
+                <span class="text-meta text-dark-warning">Not supported in CPU rendering</span>
+              </div>
+              <input type="range" min="50" max="100" value="100" disabled class="cursor-not-allowed">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-dense pt-xs">
+            <span>Font ligatures &amp; minimum contrast enforcement (4.5:1)</span>
+            <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-success">Both enabled</span>
+          </div>
+        </section>
+
+        <!-- Section 3: Behavior & Keybindings -->
+        <section class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-md">
+          <h2 class="text-section-title font-semibold text-dark-text-primary border-b border-dark-border pb-sm">Behavior &amp; Keybindings</h2>
+          <div class="grid grid-cols-2 gap-sm text-dense">
+            <div class="h-[36px] px-md rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+              <span>Scrollback buffer</span>
+              <span class="font-mono text-mono-sm text-dark-accent tabular-nums">25,000 lines</span>
+            </div>
+            <div class="h-[36px] px-md rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+              <span>Copy on select</span>
+              <span class="text-dark-success">Enabled</span>
+            </div>
+            <div class="h-[36px] px-md rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+              <span>Multi-line paste confirmation</span>
+              <span class="text-dark-success">Enabled</span>
+            </div>
+            <div class="h-[36px] px-md rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+              <span>Bell mode</span>
+              <span class="text-dark-text-secondary">Visual flash</span>
+            </div>
+            <div class="h-[36px] px-md rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+              <span>Clickable links &amp; semantic prompt</span>
+              <span class="text-dark-success">Enabled</span>
+            </div>
+            <div class="h-[36px] px-md rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+              <span>Restore sessions &amp; confirm close</span>
+              <span class="text-dark-success">Enabled</span>
+            </div>
+          </div>
+
+          <div class="rounded bg-dark-surface-2 border border-dark-border divide-y divide-dark-border text-dense">
+            <div class="h-[32px] px-md flex items-center justify-between">
+              <span>Toggle terminal dock / full-screen</span>
+              <kbd class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-primary">Ctrl+` / Ctrl+Shift+Enter</kbd>
+            </div>
+            <div class="h-[32px] px-md flex items-center justify-between">
+              <span>Split pane right / down</span>
+              <kbd class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-primary">Ctrl+Shift+D / Ctrl+Shift+E</kbd>
+            </div>
+            <div class="h-[32px] px-md flex items-center justify-between">
+              <span>Jump to previous semantic prompt</span>
+              <kbd class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-primary">Ctrl+Shift+Up</kbd>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Sticky Footer -->
+      <div class="h-[48px] bg-dark-surface-1 border-t border-dark-border px-xl flex items-center justify-between shrink-0">
+        <button type="button" class="h-[28px] px-md rounded bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">Reset to defaults</button>
+        <div class="flex items-center gap-sm">
+          <span class="text-meta text-dark-text-secondary">2 unsaved terminal changes</span>
+          <button type="button" class="h-[28px] px-md rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent">Apply</button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0">
+    <span>Settings · Terminal</span>
+    <span>Mote v0.3.2</span>
+  </footer>
+
+
+
+</body></html>

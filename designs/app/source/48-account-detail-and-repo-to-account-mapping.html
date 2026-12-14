@@ -1,0 +1,309 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Account Detail and Repo-to-Account Mapping</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow { box-shadow: 0 0 8px rgba(242, 200, 121, 0.55); }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+      <span class="text-dense text-dark-text-secondary">Accounts / @work (GitHub)</span>
+    </div>
+    <span class="text-meta text-dark-text-secondary">3 accounts connected</span>
+  </header>
+
+  <!-- BODY -->
+  <div class="flex-1 flex min-h-0">
+    <!-- Left Icon Rail -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Left Accounts List (240px) -->
+    <aside aria-label="Accounts list" class="w-[240px] bg-dark-surface-1 border-r border-dark-border p-sm flex flex-col justify-between shrink-0 text-dense">
+      <div class="flex flex-col gap-xs">
+        <div class="px-sm py-xs text-meta text-dark-text-secondary font-emphasis">Connected accounts</div>
+        <button type="button" class="h-[36px] px-sm rounded bg-dark-accent-subtle border border-dark-accent flex items-center justify-between text-left">
+          <span class="flex items-center gap-xs font-emphasis text-dark-accent"><span class="w-2 h-2 rounded-full bg-dark-success"></span>@work</span>
+          <span class="text-meta text-dark-text-secondary">GitHub</span>
+        </button>
+        <button type="button" class="h-[36px] px-sm rounded hover:bg-dark-surface-2 flex items-center justify-between text-left">
+          <span class="flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-dark-success"></span>@personal</span>
+          <span class="text-meta text-dark-text-secondary">GitHub</span>
+        </button>
+        <button type="button" class="h-[36px] px-sm rounded hover:bg-dark-surface-2 flex items-center justify-between text-left">
+          <span class="flex items-center gap-xs"><span class="w-2 h-2 rounded-full bg-dark-warning"></span>@codeberg</span>
+          <span class="text-meta text-dark-text-secondary">Codeberg</span>
+        </button>
+      </div>
+      <button type="button" class="h-[32px] rounded bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">+ Add account</button>
+    </aside>
+
+    <!-- Right Account Detail + Mapping -->
+    <main class="flex-1 p-lg overflow-y-auto flex flex-col gap-md">
+      <!-- Account Header -->
+      <div class="flex items-center justify-between pb-md border-b border-dark-border">
+        <div class="flex items-center gap-md">
+          <div class="w-10 h-10 rounded-full bg-dark-surface-3 flex items-center justify-center font-emphasis text-dark-text-primary">EV</div>
+          <div class="flex flex-col">
+            <div class="flex items-center gap-sm">
+              <h1 data-design-text-token="section-title" class="font-title text-section-title text-dark-text-primary">@work · Elena Vance</h1>
+              <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-meta text-dark-success">Connected</span>
+              <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">GitHub</span>
+            </div>
+            <span class="font-mono text-mono-sm text-dark-text-secondary">elena@acme-corp.dev · API 4,812 / 5,000 (resets in 38m)</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-xs">
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">Reauthenticate</button>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-diff-removed-bg border border-dark-danger/40 text-dense text-dark-danger">Disconnect</button>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex items-center gap-md border-b border-dark-border text-dense">
+        <span class="pb-sm border-b-2 border-transparent text-dark-text-secondary">Overview</span>
+        <span class="pb-sm border-b-2 border-dark-accent font-emphasis text-dark-accent">Repositories &amp; Mapping</span>
+        <span class="pb-sm border-b-2 border-transparent text-dark-text-secondary">Organizations (3)</span>
+        <span class="pb-sm border-b-2 border-transparent text-dark-text-secondary">Keys &amp; tokens</span>
+        <span class="pb-sm border-b-2 border-transparent text-dark-text-secondary">Activity</span>
+      </div>
+
+      <!-- Warning: Token expiry + Mismatch banner -->
+      <div class="grid grid-cols-2 gap-sm text-dense">
+        <div class="rounded bg-dark-surface-1 border border-dark-warning/50 px-md py-sm flex items-center justify-between">
+          <span class="text-dark-warning">Token expires in 6 days (scopes: repo, read:org)</span>
+          <button type="button" class="text-dark-accent font-emphasis hover:underline">Renew</button>
+        </div>
+        <div class="rounded bg-dark-diff-removed-bg border border-dark-danger/50 px-md py-sm flex items-center justify-between">
+          <span class="text-dark-danger">3 repos use an account without push access</span>
+          <button type="button" class="text-dark-accent font-emphasis hover:underline">Fix automatically</button>
+        </div>
+      </div>
+
+      <!-- Repo-to-Account Mapping Table -->
+      <div class="rounded-lg bg-dark-surface-1 border border-dark-border overflow-hidden text-dense">
+        <div class="h-[32px] px-md bg-dark-surface-2 border-b border-dark-border grid grid-cols-[180px_1fr_130px_120px_90px_64px] items-center gap-sm text-meta text-dark-text-secondary font-emphasis">
+          <span>Repository</span>
+          <span>Remote URL</span>
+          <span>Account</span>
+          <span>Method</span>
+          <span>Status</span>
+          <span>Action</span>
+        </div>
+        <div class="divide-y divide-dark-border">
+          <div class="h-[36px] px-md grid grid-cols-[180px_1fr_130px_120px_90px_64px] items-center gap-sm">
+            <span class="font-emphasis">api-gateway</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary truncate">https://github.com/acme-corp/api-gateway.git</span>
+            <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-meta">@work ▾</span>
+            <span class="text-meta text-dark-text-secondary">HTTPS token</span>
+            <span class="text-meta text-dark-success">Verified</span>
+            <button type="button" class="text-meta text-dark-accent">Test</button>
+          </div>
+          <div class="h-[36px] px-md grid grid-cols-[180px_1fr_130px_120px_90px_64px] items-center gap-sm">
+            <span class="font-emphasis">mobile-app</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary truncate">git@github.com:elena-dev/mobile-app.git</span>
+            <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-meta">@personal ▾</span>
+            <span class="text-meta text-dark-text-secondary">SSH key</span>
+            <span class="text-meta text-dark-warning">Mismatch</span>
+            <button type="button" class="text-meta text-dark-accent">Test</button>
+          </div>
+          <div class="h-[36px] px-md grid grid-cols-[180px_1fr_130px_120px_90px_64px] items-center gap-sm">
+            <span class="font-emphasis">docs-site</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary truncate">https://codeberg.org/elena-oss/docs-site.git</span>
+            <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-meta">@codeberg ▾</span>
+            <span class="text-meta text-dark-text-secondary">HTTPS token</span>
+            <span class="text-meta text-dark-danger">Failing</span>
+            <button type="button" class="text-meta text-dark-accent">Test</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auto-detect rules + SSH/Identity summary -->
+      <div class="grid grid-cols-2 gap-md">
+        <div class="rounded-lg bg-dark-surface-1 border border-dark-border p-md flex flex-col gap-sm text-dense">
+          <div class="flex items-center justify-between">
+            <span class="font-emphasis text-dark-text-primary">Auto-detect rules</span>
+            <button type="button" class="text-meta text-dark-accent hover:underline">+ Add rule</button>
+          </div>
+          <div class="font-mono text-mono-sm text-dark-text-secondary flex flex-col gap-xs">
+            <div class="p-xs rounded-sm bg-dark-surface-2 flex justify-between"><span>github.com/acme-corp/*</span><span class="text-dark-accent">→ @work</span></div>
+            <div class="p-xs rounded-sm bg-dark-surface-2 flex justify-between"><span>git@codeberg.org:*</span><span class="text-dark-info">→ @codeberg</span></div>
+          </div>
+          <input type="text" placeholder="Test a URL…" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+        </div>
+
+        <div class="rounded-lg bg-dark-surface-1 border border-dark-border p-md flex flex-col gap-sm text-dense">
+          <span class="font-emphasis text-dark-text-primary">Identity &amp; SSH key</span>
+          <div class="text-meta text-dark-text-secondary">Commit email: <span class="font-mono text-dark-text-primary">elena@acme-corp.dev</span> (Default)</div>
+          <div class="text-meta text-dark-text-secondary">Signing key: <span class="font-mono text-dark-text-primary">SHA256:9xK2mP8qR4tL0vQ4</span> · Last used 14m ago</div>
+          <div class="flex items-center justify-between text-meta pt-xs">
+            <span class="text-dark-text-secondary">Orgs: acme-corp (14), acme-infra (6)</span>
+            <button type="button" class="text-dark-accent hover:underline">Test SSH connection</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <span class="flex items-center gap-xs text-dark-success"><span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span><span>Online</span></span>
+    <span>Active: <span class="text-dark-text-primary">@work</span> · GitHub</span>
+  </footer>
+
+
+</body></html>

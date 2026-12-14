@@ -1,0 +1,13 @@
+[package]
+name = "mote-gitcli"
+description = "Supervises the system Git command line for operations that libgit2 does not provide."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true

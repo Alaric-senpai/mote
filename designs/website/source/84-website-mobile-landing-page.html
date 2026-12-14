@@ -1,0 +1,191 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Mobile Landing</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow { box-shadow: 0 0 12px rgba(242, 200, 121, 0.7); }
+    .mobile-app-crop { transform: scale(0.245); transform-origin: top left; width: 1440px; height: 900px; }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body antialiased w-[390px] mx-auto border-x border-dark-border">
+
+  <!-- Mobile Top Bar -->
+  <header class="sticky top-0 z-40 h-[56px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between">
+    <a href="#" class="flex items-center gap-sm"><span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-title text-emphasis font-semibold">Mote</span></a>
+    <div class="flex items-center gap-sm">
+      <a href="#" class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta">★ 4.8k</a>
+      <button type="button" aria-label="Menu" class="w-8 h-8 rounded bg-dark-surface-2 border border-dark-border flex items-center justify-center">☰</button>
+    </div>
+  </header>
+
+  <main class="px-md py-lg flex flex-col gap-xl">
+    <!-- Desktop App Banner -->
+    <div class="p-sm rounded-lg bg-dark-surface-1 border border-dark-accent/50 flex flex-col gap-xs text-meta">
+      <div class="font-emphasis text-dark-accent">Mote is a desktop app (Windows &amp; Linux)</div>
+      <div class="flex gap-xs">
+        <input type="email" placeholder="Email me the download link" class="flex-1 h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+        <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-accent text-dark-on-accent font-emphasis shrink-0">Send</button>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="flex flex-col gap-sm text-center">
+      <span class="mx-auto px-sm py-0.5 rounded-full bg-dark-accent-subtle text-meta text-dark-accent">Mote 0.3 is here</span>
+      <h1 class="font-title text-[36px] leading-tight font-semibold">Every repo. Every account. One quiet place.</h1>
+      <p class="text-dense text-dark-text-secondary">Worktrees, unlimited accounts, multi-repo workspaces and a built-in terminal.</p>
+      <a href="#" class="h-[40px] w-full rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent flex items-center justify-center">Download for Desktop</a>
+      <a href="#" class="text-dense text-dark-accent underline">Read the docs</a>
+      <div class="text-meta text-dark-text-secondary">Free · Windows &amp; Linux · macOS coming soon</div>
+
+      <!-- Cropped App Frame -->
+      <div class="mt-sm rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[354px] h-[220px] relative">
+        <iframe src="../repository-workspace/RepositoryWorkspace.html" title="Mote Workspace Preview" class="mobile-app-crop border-0 pointer-events-none" tabindex="-1"></iframe>
+      </div>
+    </section>
+
+    <!-- 2x2 Stat Grid -->
+    <section class="grid grid-cols-2 gap-sm text-center text-dense">
+      <div class="p-sm rounded bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-accent">Unlimited</div><div class="text-meta text-dark-text-secondary">Accounts</div></div>
+      <div class="p-sm rounded bg-dark-surface-1 border border-dark-border"><div class="font-emphasis">3 providers</div><div class="text-meta text-dark-text-secondary">GitHub, GitLab, Codeberg</div></div>
+      <div class="p-sm rounded bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-success">Zero telemetry</div><div class="text-meta text-dark-text-secondary">Private by default</div></div>
+      <div class="p-sm rounded bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-info">Native Rust</div><div class="text-meta text-dark-text-secondary">CPU-rendered</div></div>
+    </section>
+
+    <!-- Open Menu Drawer State Preview -->
+    <section class="p-md rounded-lg bg-dark-surface-1 border border-dark-border-strong flex flex-col gap-sm text-dense">
+      <div class="flex items-center justify-between border-b border-dark-border pb-xs"><span class="font-emphasis">Navigation Menu (Open State)</span><span>×</span></div>
+      <a href="#">Features</a><a href="#">Compare</a><a href="#">Pricing</a><a href="#">Docs</a><a href="#">Changelog</a>
+      <div class="pt-xs border-t border-dark-border flex items-center justify-between">
+        <span class="text-meta text-dark-text-secondary">Dark theme</span>
+        <a href="#" class="h-[32px] px-md rounded bg-dark-accent text-meta font-emphasis text-dark-on-accent flex items-center">Download</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-dark-border bg-dark-surface-1 p-md text-meta text-dark-text-secondary flex flex-col gap-xs">
+    <div class="flex justify-between"><span>Made by DevCharles</span><span>[LICENSE]</span></div>
+  </footer>
+
+
+
+</body></html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Interactive Rebase</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes mote-orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .mote-orbit-ring {
+      animation: mote-orbit 1.4s linear infinite;
+    }
+    .mote-dot-glow {
+      box-shadow: 0 0 8px rgba(242, 200, 121, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+
+      <button type="button" class="h-6 px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="dense">Client work</span>
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+
+      <div class="flex items-center gap-xs pl-xs border-l border-dark-border">
+        <div class="h-6 px-sm rounded-sm bg-dark-surface-2 border border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary">
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+          <span data-design-text-token="dense">api-gateway</span>
+          <button type="button" aria-label="Close api-gateway tab" class="text-dark-text-secondary hover:text-dark-text-primary ml-xs">×</button>
+        </div>
+        <div class="h-6 px-sm rounded-sm bg-dark-surface-1 border border-dark-border hover:bg-dark-surface-2 flex items-center gap-xs text-dense text-dark-text-secondary hover:text-dark-text-primary cursor-pointer">
+          <span data-design-text-token="dense">docs-site</span>
+          <button type="button" aria-label="Close docs-site tab" class="text-dark-text-secondary hover:text-dark-text-primary ml-xs">×</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="w-[340px] h-6 px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center justify-between text-dense text-dark-text-secondary transition-colors duration-state-change ease-state-change">
+      <span class="flex items-center gap-sm">
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span data-design-text-token="dense">Search or run a command…</span>
+      </span>
+      <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+K</kbd>
+    </button>
+
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="flex items-center -space-x-1.5">
+          <div title="elena-dev (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">EV</div>
+          <div title="acme-corp (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">AC</div>
+          <div title="elena-oss (Codeberg)" class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-accent">EO</div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-dark-success"></span>
+      </div>
+
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <button type="button" aria-label="Minimize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Close window" class="w-6 h-6 rounded-sm hover:bg-dark-diff-removed-bg hover:text-dark-danger flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY: 48px RAIL + 260px SIDEBAR + INTERACTIVE REBASE WORKSPACE -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- 2. LEFT ICON RAIL (48px) -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 3. CONTEXT SIDEBAR (260px) -->
+    <aside aria-label="Repository refs" class="w-[260px] bg-dark-surface-1 border-r border-dark-border flex flex-col shrink-0 min-h-0">
+      <div class="p-md border-b border-dark-border flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <span data-design-text-token="dense" class="font-emphasis text-dense text-dark-text-primary">acme-corp/api-gateway</span>
+          <span data-design-text-token="meta" class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@acme-corp</span>
+        </div>
+        <div class="px-sm py-xs rounded-sm bg-dark-accent-subtle border border-dark-accent flex items-center justify-between text-meta text-dark-accent">
+          <span>Interactive rebase</span>
+          <span class="font-mono text-mono-sm tabular-nums">5 → 2</span>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-sm flex flex-col gap-md text-dense">
+        <div class="flex flex-col gap-0.5">
+          <div class="px-sm py-xs text-meta text-dark-text-secondary font-emphasis">Source branch</div>
+          <div class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-dark-accent">feat/auth</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">5 commits</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <div class="px-sm py-xs text-meta text-dark-text-secondary font-emphasis">Onto base</div>
+          <div class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-dark-info">origin/main</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">7b1e09d</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-xs border-t border-dark-border pt-sm px-sm text-meta text-dark-text-secondary">
+          <span class="font-emphasis text-dark-text-primary">Quick actions</span>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-left text-dark-text-primary">Squash all into first</button>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-left text-dark-text-primary">Auto-apply fixup! commits</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 4. INTERACTIVE REBASE MAIN AREA + COLLAPSED TERMINAL DOCK -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+      <!-- Rebase Action Toolbar (48px) -->
+      <div class="h-[48px] bg-dark-surface-1 border-b border-dark-border px-lg flex items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-sm">
+          <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+          <h1 data-design-text-token="section-title" class="font-title text-section-title text-dark-text-primary">Interactive Rebase</h1>
+          <span data-design-text-token="mono-sm" class="px-sm py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-secondary">feat/auth → origin/main</span>
+        </div>
+
+        <div class="flex items-center gap-sm shrink-0">
+          <button type="button" class="h-[28px] px-md rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-dense text-dark-text-primary">Reset</button>
+          <button type="button" class="h-[28px] px-md rounded bg-dark-diff-removed-bg border border-dark-border hover:border-dark-danger text-dense text-dark-danger">Abort</button>
+          <button type="button" class="h-[28px] px-md rounded bg-dark-accent text-dark-on-accent hover:bg-dark-accent-hover font-emphasis text-dense">Start rebase (2 commits)</button>
+        </div>
+      </div>
+
+      <!-- 2-Column Rebase Editor -->
+      <div class="flex-1 grid grid-cols-12 min-h-0">
+
+        <!-- Left (7 cols): Commit Todo Stack -->
+        <main class="col-span-7 border-r border-dark-border p-lg flex flex-col gap-md overflow-y-auto">
+          <div class="flex items-center justify-between text-meta text-dark-text-secondary">
+            <span data-design-text-token="meta" class="font-emphasis text-dark-text-primary">Rebase plan (applied top to bottom)</span>
+            <span data-design-text-token="meta">Drag rows or press <kbd class="px-xs rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm">Alt+↑↓</kbd> to reorder</span>
+          </div>
+
+          <div class="flex flex-col gap-xs">
+            <!-- Row 1: Pick (Selected) -->
+            <div class="p-sm rounded-lg bg-dark-accent-subtle border border-dark-accent flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="text-meta text-dark-text-secondary font-mono cursor-grab">⋮⋮</span>
+                <select aria-label="Action for a94f2c1" class="h-[28px] px-sm rounded-sm bg-dark-surface-1 border border-dark-accent text-meta font-emphasis text-dark-accent focus:outline-none focus:ring-1 focus:ring-dark-accent">
+                  <option selected>Pick</option>
+                  <option>Reword</option>
+                  <option>Squash</option>
+                  <option>Fixup</option>
+                  <option>Drop</option>
+                </select>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="dense" class="font-emphasis text-dense text-dark-text-primary truncate">Add PKCE token refresh for Codeberg OAuth</span>
+                  <span data-design-text-token="meta" class="text-meta text-dark-text-secondary">Elena · 14m · 4 files (+142 −38)</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-accent tabular-nums shrink-0">a94f2c1</span>
+            </div>
+
+            <!-- Row 2: Fixup -->
+            <div class="p-sm rounded-lg bg-dark-surface-1 border border-dark-border hover:bg-dark-surface-2 flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="text-meta text-dark-text-secondary font-mono cursor-grab">⋮⋮</span>
+                <select aria-label="Action for f102c88" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-meta font-emphasis text-dark-info focus:outline-none focus:ring-1 focus:ring-dark-accent">
+                  <option>Pick</option>
+                  <option>Reword</option>
+                  <option>Squash</option>
+                  <option selected>Fixup</option>
+                  <option>Drop</option>
+                </select>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="dense" class="text-dense text-dark-text-primary truncate">fixup! typo in PKCE verifier length</span>
+                  <span data-design-text-token="meta" class="text-meta text-dark-text-secondary">Melts into a94f2c1 · message discarded</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">f102c88</span>
+            </div>
+
+            <!-- Row 3: Reword -->
+            <div class="p-sm rounded-lg bg-dark-surface-1 border border-dark-border hover:bg-dark-surface-2 flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="text-meta text-dark-text-secondary font-mono cursor-grab">⋮⋮</span>
+                <select aria-label="Action for 3d81a04" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-meta font-emphasis text-dark-warning focus:outline-none focus:ring-1 focus:ring-dark-accent">
+                  <option>Pick</option>
+                  <option selected>Reword</option>
+                  <option>Squash</option>
+                  <option>Fixup</option>
+                  <option>Drop</option>
+                </select>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="dense" class="text-dense text-dark-text-primary truncate">Wire keyring fallback when libsecret is unavailable</span>
+                  <span data-design-text-token="meta" class="text-meta text-dark-text-secondary">Elena · 1h · message edited</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">3d81a04</span>
+            </div>
+
+            <!-- Row 4: Squash -->
+            <div class="p-sm rounded-lg bg-dark-surface-1 border border-dark-border hover:bg-dark-surface-2 flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="text-meta text-dark-text-secondary font-mono cursor-grab">⋮⋮</span>
+                <select aria-label="Action for 9c4e110" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-meta font-emphasis text-dark-success focus:outline-none focus:ring-1 focus:ring-dark-accent">
+                  <option>Pick</option>
+                  <option>Reword</option>
+                  <option selected>Squash</option>
+                  <option>Fixup</option>
+                  <option>Drop</option>
+                </select>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="dense" class="text-dense text-dark-text-primary truncate">wip: handle locked gnome-keyring prompt</span>
+                  <span data-design-text-token="meta" class="text-meta text-dark-text-secondary">Squashes into 3d81a04 · combines messages</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">9c4e110</span>
+            </div>
+
+            <!-- Row 5: Drop -->
+            <div class="p-sm rounded-lg bg-dark-diff-removed-bg border border-dark-border flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm min-w-0">
+                <span class="text-meta text-dark-text-secondary font-mono cursor-grab">⋮⋮</span>
+                <select aria-label="Action for 0e2a714" class="h-[28px] px-sm rounded-sm bg-dark-surface-1 border border-dark-danger text-meta font-emphasis text-dark-danger focus:outline-none focus:ring-1 focus:ring-dark-accent">
+                  <option>Pick</option>
+                  <option>Reword</option>
+                  <option>Squash</option>
+                  <option>Fixup</option>
+                  <option selected>Drop</option>
+                </select>
+                <div class="flex flex-col min-w-0">
+                  <span data-design-text-token="dense" class="text-dense text-dark-text-secondary line-through truncate">temp debug log for oauth callback</span>
+                  <span data-design-text-token="meta" class="text-meta text-dark-danger">Commit will be omitted from history</span>
+                </div>
+              </div>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">0e2a714</span>
+            </div>
+          </div>
+        </main>
+
+        <!-- Right (5 cols): Live Resulting History & Message Editor -->
+        <aside aria-label="Resulting history preview" class="col-span-5 bg-dark-surface-1 p-lg flex flex-col gap-md overflow-y-auto">
+          <div class="flex items-center justify-between pb-sm border-b border-dark-border">
+            <h2 data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">Resulting history preview</h2>
+            <span data-design-text-token="meta" class="px-sm py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success text-meta font-emphasis">No conflicts predicted</span>
+          </div>
+
+          <!-- Resulting Graph -->
+          <div class="rounded-lg bg-dark-bg-base border border-dark-border p-md flex flex-col gap-sm">
+            <div class="flex items-center gap-sm text-dense">
+              <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow shrink-0"></span>
+              <span class="font-mono text-mono-sm text-dark-accent">new-HEAD</span>
+              <span class="text-dark-text-primary truncate">Add PKCE token refresh for Codeberg OAuth</span>
+            </div>
+            <div class="ml-1 pl-md border-l border-dark-border flex items-center gap-sm text-dense">
+              <span class="w-2 h-2 rounded-full bg-lane-2 shrink-0"></span>
+              <span class="font-mono text-mono-sm text-dark-text-secondary">rewritten</span>
+              <span class="text-dark-text-primary truncate">Wire keyring fallback + locked prompt handling</span>
+            </div>
+            <div class="ml-1 pl-md border-l border-dark-border flex items-center gap-sm text-dense">
+              <span class="w-2 h-2 rounded-full bg-lane-1 shrink-0"></span>
+              <span class="font-mono text-mono-sm text-dark-info">7b1e09d</span>
+              <span class="text-dark-text-secondary truncate">origin/main · Fix worktree lock detection</span>
+            </div>
+          </div>
+
+          <!-- Commit Message Editor for Selected Commit -->
+          <div class="flex flex-col gap-xs pt-sm border-t border-dark-border">
+            <span data-design-text-token="meta" class="text-meta font-emphasis text-dark-text-primary">Selected commit message (a94f2c1)</span>
+            <input type="text" value="Add PKCE token refresh for Codeberg OAuth" class="h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+            <textarea rows="4" aria-label="Commit description" class="p-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">Stores refresh tokens per-account in the OS keychain and retries expired requests once before prompting re-authentication.</textarea>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- 5. COLLAPSED TERMINAL DOCK HANDLE -->
+      <button type="button" class="h-[28px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-dense text-dark-text-secondary hover:bg-dark-surface-2 hover:text-dark-text-primary transition-colors duration-state-change ease-state-change shrink-0">
+        <span class="flex items-center gap-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span data-design-text-token="dense" class="tabular-nums">Terminal — 2 sessions</span>
+        </span>
+        <span class="flex items-center gap-sm">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+`</kbd>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 6. STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <span class="flex items-center gap-xs text-dark-success">
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span>
+        <span>Online</span>
+      </span>
+      <span class="flex items-center gap-xs text-dark-text-primary">
+        <span class="relative w-3 h-3 rounded-full border border-dark-border mote-orbit-ring inline-block">
+          <span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span>
+        </span>
+        <span class="tabular-nums">Fetching 4 repos…</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-md">
+      <span>Active: <span class="text-dark-text-primary">@acme-corp</span> · GitHub</span>
+      <span class="flex items-center gap-xs font-mono text-mono-sm text-dark-text-primary tabular-nums">
+        <span>v0.9.4</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+      </span>
+    </div>
+  </footer>
+
+
+
+</body></html>

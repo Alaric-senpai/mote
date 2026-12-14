@@ -1,0 +1,13 @@
+[package]
+name = "mote-providers"
+description = "The provider abstraction and adapters for GitHub, Forgejo, Gitea and GitLab."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true

@@ -1,0 +1,648 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — api-gateway (Changes &amp; Diff Viewer)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes mote-orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .mote-orbit-ring {
+      animation: mote-orbit 1.4s linear infinite;
+    }
+    .mote-dot-glow {
+      box-shadow: 0 0 8px rgba(242, 200, 121, 0.55);
+    }
+    .word-added {
+      background-color: rgba(111, 207, 151, 0.28);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+    .word-removed {
+      background-color: rgba(235, 111, 111, 0.28);
+      border-radius: 2px;
+      padding: 0 2px;
+    }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+
+      <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="dense">Client work</span>
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+
+      <!-- Open Repo Tabs -->
+      <div class="flex items-center gap-xs pl-xs border-l border-dark-border">
+        <div class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary">
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow" title="3 uncommitted changes"></span>
+          <span>api-gateway</span>
+          <button type="button" aria-label="Close api-gateway tab" class="text-dark-text-secondary hover:text-dark-text-primary ml-xs">×</button>
+        </div>
+        <div class="h-[24px] px-sm rounded-sm bg-dark-surface-1 border border-dark-border hover:bg-dark-surface-2 flex items-center gap-xs text-dense text-dark-text-secondary hover:text-dark-text-primary cursor-pointer">
+          <span>docs-site</span>
+          <button type="button" aria-label="Close docs-site tab" class="text-dark-text-secondary hover:text-dark-text-primary ml-xs">×</button>
+        </div>
+        <button type="button" aria-label="Open repository tab" class="w-[24px] h-[24px] rounded-sm bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong flex items-center justify-center text-dark-text-secondary hover:text-dark-text-primary transition-colors duration-state-change ease-state-change">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="w-[340px] h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center justify-between text-dense text-dark-text-secondary transition-colors duration-state-change ease-state-change">
+      <span class="flex items-center gap-sm">
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span data-design-text-token="dense">Search or run a command…</span>
+      </span>
+      <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+K</kbd>
+    </button>
+
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="flex items-center -space-x-1.5">
+          <div title="elena-dev (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">EV</div>
+          <div title="acme-corp (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">AC</div>
+          <div title="elena-oss (Codeberg)" class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-accent">EO</div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-dark-success" title="Accounts synced"></span>
+      </div>
+
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <button type="button" aria-label="Minimize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Close window" class="w-6 h-6 rounded-sm hover:bg-dark-diff-removed-bg hover:text-dark-danger flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY: 48px RAIL + 260px SIDEBAR + DIFF VIEWER + 320px STAGING INSPECTOR -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- 2. LEFT ICON RAIL (48px) -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 3. CONTEXT SIDEBAR (260px) -->
+    <aside aria-label="Repository refs and sections" class="w-[260px] bg-dark-surface-1 border-r border-dark-border flex flex-col shrink-0 min-h-0">
+      <div class="p-md border-b border-dark-border flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-xs">
+            <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+            <span class="font-emphasis text-dense text-dark-text-primary">acme-corp/api-gateway</span>
+          </div>
+          <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@acme-corp</span>
+        </div>
+
+        <label class="relative flex items-center mt-xs">
+          <span class="sr-only">Filter refs</span>
+          <svg class="w-3.5 h-3.5 text-dark-text-secondary absolute left-sm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="search" placeholder="Filter branches, tags, PRs…" class="w-full h-[28px] pl-7 pr-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+        </label>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-sm flex flex-col gap-md text-dense">
+        <div class="flex flex-col gap-0.5">
+          <div class="px-sm py-xs flex items-center justify-between text-meta text-dark-text-secondary font-emphasis">
+            <span>Local branches</span>
+            <span class="font-mono text-mono-sm tabular-nums">3</span>
+          </div>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-accent-subtle text-dark-text-primary flex items-center justify-between text-left">
+            <span class="flex items-center gap-sm min-w-0">
+              <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow shrink-0"></span>
+              <span class="font-mono text-mono-sm text-dark-accent truncate">feat/auth</span>
+            </span>
+            <span class="font-mono text-mono-sm text-dark-info tabular-nums">↑2</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-primary flex items-center justify-between text-left">
+            <span class="flex items-center gap-sm min-w-0">
+              <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+              <span class="font-mono text-mono-sm truncate">main</span>
+            </span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">↓1</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-between text-left">
+            <span class="flex items-center gap-sm min-w-0">
+              <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="3" x2="6" y2="15"></line><circle cx="18" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M18 9a9 9 0 0 1-9 9"></path></svg>
+              <span class="font-mono text-mono-sm truncate">fix/rate-limit</span>
+            </span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <div class="px-sm py-xs flex items-center justify-between text-meta text-dark-text-secondary font-emphasis">
+            <span>Remotes (origin)</span>
+            <span class="font-mono text-mono-sm tabular-nums">2</span>
+          </div>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary hover:text-dark-text-primary flex items-center gap-sm text-left">
+            <span class="w-2 h-2 rounded-full bg-lane-1 shrink-0"></span>
+            <span class="font-mono text-mono-sm truncate">origin/main</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary hover:text-dark-text-primary flex items-center gap-sm text-left">
+            <span class="w-2 h-2 rounded-full bg-lane-2 shrink-0"></span>
+            <span class="font-mono text-mono-sm truncate">origin/feat/auth</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-0.5">
+          <div class="px-sm py-xs flex items-center justify-between text-meta text-dark-text-secondary font-emphasis">
+            <span>Worktrees</span>
+            <span class="font-mono text-mono-sm tabular-nums">2</span>
+          </div>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-primary flex items-center justify-between text-left">
+            <span class="font-mono text-mono-sm truncate">../api-gateway-auth</span>
+            <span class="text-meta text-dark-warning tabular-nums">3</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-between text-left">
+            <span class="font-mono text-mono-sm truncate">../api-gateway-hotfix</span>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-0.5 border-t border-dark-border pt-sm">
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+            <span>Tags</span>
+            <span class="font-mono text-mono-sm tabular-nums">14</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+            <span>Stashes</span>
+            <span class="font-mono text-mono-sm tabular-nums">1</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+            <span>Submodules</span>
+            <span class="font-mono text-mono-sm tabular-nums">1</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-primary">
+            <span>Pull requests</span>
+            <span class="px-xs rounded-sm bg-dark-accent-subtle text-dark-accent font-mono text-mono-sm tabular-nums">3</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+            <span>Issues</span>
+            <span class="font-mono text-mono-sm tabular-nums">5</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 4. MAIN WORKSPACE AREA + TERMINAL DOCK -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+      <!-- 40px Repo Toolbar -->
+      <div class="h-[40px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-xs">
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary">
+            <span>Fetch</span>
+            <kbd class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+Shift+F</kbd>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary">
+            <span>Pull</span>
+          </button>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary">
+            <span>Push ↑2</span>
+          </button>
+          <div class="w-px h-4 bg-dark-border mx-xs"></div>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-dense text-dark-text-primary">Branch</button>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-dense text-dark-text-primary">Stash</button>
+          <button type="button" class="h-[28px] px-sm rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 text-dense">Undo</button>
+        </div>
+
+        <div class="flex items-center gap-sm">
+          <div role="tablist" aria-label="Workspace view" class="inline-flex p-0.5 rounded bg-dark-surface-2 border border-dark-border gap-0.5">
+            <button role="tab" aria-selected="false" class="h-[24px] px-sm rounded-sm text-dark-text-secondary hover:text-dark-text-primary text-meta">Commit graph</button>
+            <button role="tab" aria-selected="true" class="h-[24px] px-sm rounded-sm bg-dark-accent-subtle text-dark-accent font-emphasis text-meta tabular-nums">Changes (3)</button>
+          </div>
+          <label class="relative flex items-center w-48">
+            <span class="sr-only">Filter changed files</span>
+            <svg class="w-3.5 h-3.5 text-dark-text-secondary absolute left-sm pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="search" placeholder="Filter changed files…" class="w-full h-[28px] pl-7 pr-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+          </label>
+        </div>
+      </div>
+
+      <!-- Center Split: Diff Viewer (Fluid) + 320px Changes & Commit Box -->
+      <div class="flex-1 flex min-h-0">
+
+        <!-- DIFF VIEWER (Fluid) -->
+        <main class="flex-1 bg-dark-bg-base flex flex-col min-w-0 min-h-0">
+          <!-- File Header Bar -->
+          <div class="h-[36px] px-md bg-dark-surface-1 border-b border-dark-border flex items-center justify-between gap-md shrink-0">
+            <div class="flex items-center gap-sm min-w-0">
+              <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-dark-warning font-mono text-mono-sm">M</span>
+              <span class="font-mono text-mono-md text-dark-text-primary truncate">src/auth/rate_limit.rs</span>
+              <span class="font-mono text-mono-sm tabular-nums"><span class="text-dark-success">+24</span> <span class="text-dark-danger">−8</span></span>
+            </div>
+            <div class="flex items-center gap-sm shrink-0">
+              <div role="group" aria-label="Diff layout" class="inline-flex p-0.5 rounded bg-dark-surface-2 border border-dark-border gap-0.5">
+                <button type="button" aria-pressed="true" class="h-6 px-sm rounded-sm bg-dark-accent-subtle text-dark-accent font-emphasis text-meta">Unified</button>
+                <button type="button" aria-pressed="false" class="h-6 px-sm rounded-sm text-dark-text-secondary hover:text-dark-text-primary text-meta">Split</button>
+              </div>
+              <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong text-meta text-dark-text-secondary hover:text-dark-text-primary">Whole file</button>
+            </div>
+          </div>
+
+          <!-- Diff Hunk 1 -->
+          <div class="flex-1 overflow-y-auto font-mono text-mono-md">
+            <!-- Hunk Header -->
+            <div class="h-[28px] px-md bg-dark-surface-2 border-b border-dark-border flex items-center justify-between text-mono-sm">
+              <span class="text-dark-info">@@ -38,9 +38,14 @@ impl SlidingWindowLimiter {</span>
+              <div class="flex items-center gap-xs">
+                <button type="button" class="px-sm py-0.5 rounded-sm bg-dark-surface-1 border border-dark-border hover:border-dark-border-strong text-meta text-dark-text-primary">Stage hunk</button>
+                <button type="button" class="px-sm py-0.5 rounded-sm bg-dark-diff-removed-bg border border-dark-danger text-meta text-dark-danger">Discard hunk</button>
+              </div>
+            </div>
+
+            <!-- Context + Diff Lines -->
+            <div class="divide-y divide-dark-bg-base">
+              <div class="flex items-center px-sm hover:bg-dark-surface-1">
+                <span class="w-4 shrink-0"></span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">38</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">38</span>
+                <span class="w-5 text-center text-dark-text-secondary select-none"> </span>
+                <span class="text-dark-text-secondary">    pub fn check_quota(&amp;mut self, account_id: &amp;str) -&gt; Result&lt;QuotaState, RateError&gt; {</span>
+              </div>
+              <div class="flex items-center px-sm hover:bg-dark-surface-1">
+                <span class="w-4 shrink-0"></span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">39</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">39</span>
+                <span class="w-5 text-center text-dark-text-secondary select-none"> </span>
+                <span class="text-dark-text-secondary">        let now = Instant::now();</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-removed-bg">
+                <input type="checkbox" aria-label="Stage removed line 40" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-danger text-mono-sm tabular-nums select-none">40</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-5 text-center text-dark-danger select-none">-</span>
+                <span class="text-dark-text-primary">        let window = <span class="word-removed">Duration::from_secs(60)</span>;</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-removed-bg">
+                <input type="checkbox" aria-label="Stage removed line 41" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-danger text-mono-sm tabular-nums select-none">41</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-5 text-center text-dark-danger select-none">-</span>
+                <span class="text-dark-text-primary">        let retry = <span class="word-removed">false</span>;</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-added-bg">
+                <input type="checkbox" checked aria-label="Stage added line 40" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-10 text-right pr-sm text-dark-success text-mono-sm tabular-nums select-none">40</span>
+                <span class="w-5 text-center text-dark-success select-none">+</span>
+                <span class="text-dark-text-primary">        let window = <span class="word-added">self.config.window_duration()</span>;</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-added-bg">
+                <input type="checkbox" checked aria-label="Stage added line 41" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-10 text-right pr-sm text-dark-success text-mono-sm tabular-nums select-none">41</span>
+                <span class="w-5 text-center text-dark-success select-none">+</span>
+                <span class="text-dark-text-primary">        let retry = <span class="word-added">self.config.allow_burst_retry</span>;</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-added-bg">
+                <input type="checkbox" checked aria-label="Stage added line 42" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-10 text-right pr-sm text-dark-success text-mono-sm tabular-nums select-none">42</span>
+                <span class="w-5 text-center text-dark-success select-none">+</span>
+                <span class="text-dark-text-primary">        let bucket = self.buckets.entry(account_id.to_owned()).or_default();</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-added-bg">
+                <input type="checkbox" checked aria-label="Stage added line 43" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-10 text-right pr-sm text-dark-success text-mono-sm tabular-nums select-none">43</span>
+                <span class="w-5 text-center text-dark-success select-none">+</span>
+                <span class="text-dark-text-primary">        bucket.prune_before(now - window);</span>
+              </div>
+              <div class="flex items-center px-sm hover:bg-dark-surface-1">
+                <span class="w-4 shrink-0"></span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">42</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">44</span>
+                <span class="w-5 text-center text-dark-text-secondary select-none"> </span>
+                <span class="text-dark-text-secondary">        if bucket.len() &gt;= self.config.max_requests {</span>
+              </div>
+              <div class="flex items-center px-sm hover:bg-dark-surface-1">
+                <span class="w-4 shrink-0"></span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">43</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">45</span>
+                <span class="w-5 text-center text-dark-text-secondary select-none"> </span>
+                <span class="text-dark-text-secondary">            return Err(RateError::LimitExceeded { retry_after: window });</span>
+              </div>
+              <div class="flex items-center px-sm hover:bg-dark-surface-1">
+                <span class="w-4 shrink-0"></span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">44</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">46</span>
+                <span class="w-5 text-center text-dark-text-secondary select-none"> </span>
+                <span class="text-dark-text-secondary">        }</span>
+              </div>
+            </div>
+
+            <!-- Hunk 2 -->
+            <div class="h-[28px] px-md bg-dark-surface-2 border-y border-dark-border flex items-center justify-between text-mono-sm mt-md">
+              <span class="text-dark-info">@@ -71,5 +73,7 @@ impl SlidingWindowLimiter {</span>
+              <div class="flex items-center gap-xs">
+                <button type="button" class="px-sm py-0.5 rounded-sm bg-dark-surface-1 border border-dark-border hover:border-dark-border-strong text-meta text-dark-text-primary">Stage hunk</button>
+                <button type="button" class="px-sm py-0.5 rounded-sm bg-dark-diff-removed-bg border border-dark-danger text-meta text-dark-danger">Discard hunk</button>
+              </div>
+            </div>
+
+            <div class="divide-y divide-dark-bg-base">
+              <div class="flex items-center px-sm hover:bg-dark-surface-1">
+                <span class="w-4 shrink-0"></span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">71</span>
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm tabular-nums select-none">73</span>
+                <span class="w-5 text-center text-dark-text-secondary select-none"> </span>
+                <span class="text-dark-text-secondary">    pub fn remaining(&amp;self, account_id: &amp;str) -&gt; usize {</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-added-bg">
+                <input type="checkbox" aria-label="Stage added line 74" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-10 text-right pr-sm text-dark-success text-mono-sm tabular-nums select-none">74</span>
+                <span class="w-5 text-center text-dark-success select-none">+</span>
+                <span class="text-dark-text-primary">        let used = self.buckets.get(account_id).map_or(0, VecDeque::len);</span>
+              </div>
+              <div class="flex items-center px-sm bg-dark-diff-added-bg">
+                <input type="checkbox" aria-label="Stage added line 75" class="w-3 h-3 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent shrink-0">
+                <span class="w-10 text-right pr-sm text-dark-text-secondary text-mono-sm select-none"></span>
+                <span class="w-10 text-right pr-sm text-dark-success text-mono-sm tabular-nums select-none">75</span>
+                <span class="w-5 text-center text-dark-success select-none">+</span>
+                <span class="text-dark-text-primary">        self.config.max_requests.saturating_sub(used)</span>
+              </div>
+            </div>
+          </div>
+        </main>
+
+        <!-- 5. RIGHT INSPECTOR (320px): STAGING + COMMIT BOX -->
+        <aside aria-label="Staging and commit inspector" class="w-[320px] bg-dark-surface-1 border-l border-dark-border flex flex-col shrink-0 min-h-0">
+          <!-- Staged / Unstaged File Lists -->
+          <div class="flex-1 overflow-y-auto p-md flex flex-col gap-md">
+            <!-- Staged -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between text-meta">
+                <span class="font-emphasis text-dark-text-primary tabular-nums">Staged changes (1)</span>
+                <button type="button" class="text-dark-text-secondary hover:text-dark-text-primary">Unstage all</button>
+              </div>
+              <label class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border flex items-center justify-between text-dense cursor-pointer">
+                <span class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent focus:ring-dark-accent focus:ring-offset-0">
+                  <span class="font-mono text-mono-sm text-dark-success shrink-0">A</span>
+                  <span class="font-mono text-mono-sm text-dark-text-primary truncate">src/auth/pkce.rs</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-success tabular-nums shrink-0">+84</span>
+              </label>
+            </div>
+
+            <!-- Unstaged -->
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center justify-between text-meta">
+                <span class="font-emphasis text-dark-text-primary tabular-nums">Unstaged changes (2)</span>
+                <div class="flex items-center gap-sm">
+                  <button type="button" class="text-dark-danger hover:underline">Discard</button>
+                  <button type="button" class="text-dark-accent hover:text-dark-accent-hover">Stage all</button>
+                </div>
+              </div>
+              <label class="h-[28px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent flex items-center justify-between text-dense cursor-pointer">
+                <span class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" class="w-3.5 h-3.5 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent focus:ring-dark-accent focus:ring-offset-0">
+                  <span class="font-mono text-mono-sm text-dark-warning shrink-0">M</span>
+                  <span class="font-mono text-mono-sm text-dark-text-primary truncate">src/auth/rate_limit.rs</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">+24 −8</span>
+              </label>
+              <label class="h-[28px] px-sm rounded-sm hover:bg-dark-surface-3 flex items-center justify-between text-dense cursor-pointer">
+                <span class="flex items-center gap-sm min-w-0">
+                  <input type="checkbox" class="w-3.5 h-3.5 rounded-sm bg-dark-surface-1 border-dark-border-strong text-dark-accent focus:ring-dark-accent focus:ring-offset-0">
+                  <span class="font-mono text-mono-sm text-dark-warning shrink-0">M</span>
+                  <span class="font-mono text-mono-sm text-dark-text-primary truncate">src/providers/codeberg.rs</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">+11 −3</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Commit Box (pinned bottom) -->
+          <div class="p-md border-t border-dark-border bg-dark-surface-1 flex flex-col gap-sm">
+            <div class="flex items-center justify-between text-meta">
+              <span class="font-emphasis text-dark-text-primary">Commit message</span>
+              <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">44/72</span>
+            </div>
+            <input type="text" value="feat(auth): add sliding-window rate limiter" aria-label="Commit summary" class="w-full h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+            <textarea rows="3" placeholder="Optional description…" aria-label="Commit description" class="w-full p-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent resize-none"></textarea>
+
+            <div class="flex items-center justify-between text-meta text-dark-text-secondary">
+              <label class="flex items-center gap-xs cursor-pointer">
+                <input type="checkbox" class="w-3.5 h-3.5 rounded-sm bg-dark-surface-2 border-dark-border-strong text-dark-accent focus:ring-dark-accent focus:ring-offset-0">
+                <span>Amend</span>
+              </label>
+              <label class="flex items-center gap-xs cursor-pointer">
+                <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-dark-surface-2 border-dark-border-strong text-dark-accent focus:ring-dark-accent focus:ring-offset-0">
+                <span>Sign commit (SSH)</span>
+              </label>
+            </div>
+
+            <div class="flex items-center gap-xs pt-xs">
+              <button type="button" class="flex-1 min-w-0 h-[28px] px-sm rounded bg-dark-accent text-dark-on-accent hover:bg-dark-accent-hover active:bg-dark-accent-pressed font-emphasis text-dense flex items-center justify-center gap-xs">
+                <span class="truncate">Commit 1 file</span>
+                <kbd class="font-mono text-mono-sm px-xs rounded-sm bg-dark-accent-pressed text-dark-on-accent shrink-0">Ctrl+Enter</kbd>
+              </button>
+              <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 text-dense text-dark-text-primary">Commit &amp; Push</button>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- 6. COLLAPSED TERMINAL DOCK HANDLE -->
+      <button type="button" class="h-[28px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-dense text-dark-text-secondary hover:bg-dark-surface-2 hover:text-dark-text-primary transition-colors duration-state-change ease-state-change shrink-0">
+        <span class="flex items-center gap-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span data-design-text-token="dense" class="tabular-nums">Terminal — 2 sessions</span>
+        </span>
+        <span class="flex items-center gap-sm">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+`</kbd>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 7. STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <span class="flex items-center gap-xs text-dark-success">
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span>
+        <span>Online</span>
+      </span>
+      <span class="flex items-center gap-xs text-dark-text-primary">
+        <span class="relative w-3 h-3 rounded-full border border-dark-border mote-orbit-ring inline-block">
+          <span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span>
+        </span>
+        <span class="tabular-nums">Fetching 4 repos…</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-md">
+      <span>Active: <span class="text-dark-text-primary">@acme-corp</span> · GitHub</span>
+      <span class="flex items-center gap-xs font-mono text-mono-sm text-dark-text-primary tabular-nums">
+        <span>v0.9.4</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow" title="Update available"></span>
+      </span>
+    </div>
+  </footer>
+
+
+
+</body></html>

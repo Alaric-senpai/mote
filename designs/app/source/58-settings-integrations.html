@@ -1,0 +1,350 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Settings: Integrations</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow { box-shadow: 0 0 8px rgba(242, 200, 121, 0.55); }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+      <span class="text-dense text-dark-text-secondary">Settings · Integrations</span>
+    </div>
+    <div class="flex items-center gap-md">
+      <div class="flex items-center -space-x-1.5">
+        <div title="personal (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">PR</div>
+        <div title="work (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">WK</div>
+        <div title="codeberg" class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-accent">CB</div>
+      </div>
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <button type="button" aria-label="Minimize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 flex items-center justify-center">–</button>
+        <button type="button" aria-label="Maximize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 flex items-center justify-center">□</button>
+        <button type="button" aria-label="Close window" class="w-6 h-6 rounded-sm hover:bg-dark-diff-removed-bg hover:text-dark-danger flex items-center justify-center">×</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex-1 flex min-h-0">
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <aside aria-label="Settings categories" class="w-[240px] bg-dark-surface-1 border-r border-dark-border p-sm flex flex-col gap-0.5 shrink-0 text-dense overflow-y-auto">
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">General</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Appearance</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Git</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Accounts and providers</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">SSH and credentials</button>
+      <button type="button" class="h-[28px] px-sm rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent font-emphasis text-left">Integrations</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Terminal</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Workspaces</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Notifications</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Keyboard shortcuts</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Performance</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Privacy</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">Advanced</button>
+      <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 text-dark-text-secondary text-left">About</button>
+    </aside>
+
+    <main class="flex-1 overflow-y-auto p-xl">
+      <div class="max-w-[760px] mx-auto flex flex-col gap-lg">
+        <div class="flex items-start justify-between gap-md">
+          <div>
+            <h1 class="text-page-title font-semibold text-dark-text-primary">Integrations</h1>
+            <p class="text-dense text-dark-text-secondary">Connect external editors, diff/merge tools, file manager, browser, protocol handlers, and CLI.</p>
+          </div>
+          <label class="relative shrink-0">
+            <span class="sr-only">Search settings</span>
+            <input type="search" placeholder="Search settings" class="w-[220px] h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+          </label>
+        </div>
+
+        <!-- Detection Banner -->
+        <div class="h-[40px] px-md rounded-lg bg-dark-diff-added-bg border border-dark-success/40 flex items-center justify-between text-dense">
+          <span class="text-dark-success font-emphasis">✓ Detected 4 tools on this system (Zed, VS Code, Neovim, Meld)</span>
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary shrink-0 whitespace-nowrap">Rescan</button>
+        </div>
+
+        <!-- External Editor -->
+        <section class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-md">
+          <h2 class="text-section-title font-semibold text-dark-text-primary border-b border-dark-border pb-sm">External editor</h2>
+          <div class="flex items-center justify-between gap-md">
+            <div>
+              <div class="text-dense font-emphasis text-dark-text-primary flex items-center gap-xs"><span>Editor</span><button type="button" title="Reset to default" class="text-dark-accent text-meta">↺</button></div>
+              <div class="text-meta text-dark-text-secondary">Used when opening files from changes, tree, or blame</div>
+            </div>
+            <select class="w-[200px] h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+              <option>VS Code</option>
+              <option selected>Zed</option>
+              <option>Neovim</option>
+              <option>JetBrains</option>
+              <option>Sublime</option>
+              <option>Custom</option>
+            </select>
+          </div>
+
+          <div class="flex items-center justify-between gap-md">
+            <div>
+              <div class="text-dense font-emphasis text-dark-text-primary">Command template</div>
+              <div class="text-meta text-dark-text-secondary">Supports {file} and {line} placeholders</div>
+            </div>
+            <div class="flex items-center gap-xs">
+              <input type="text" value="zed {file}:{line}" class="w-[220px] h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+              <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary shrink-0 whitespace-nowrap">Test</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-md">
+            <div>
+              <div class="text-dense font-emphasis text-dark-text-primary">Open at line</div>
+              <div class="text-meta text-dark-text-secondary">Jump directly to the clicked diff or blame line</div>
+            </div>
+            <button type="button" aria-pressed="true" class="w-10 h-5 rounded-full bg-dark-accent p-0.5 flex justify-end items-center shrink-0"><span class="w-4 h-4 rounded-full bg-dark-on-accent"></span></button>
+          </div>
+        </section>
+
+        <!-- Merge & Diff Tools + File Manager + Browser -->
+        <section class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-md">
+          <h2 class="text-section-title font-semibold text-dark-text-primary border-b border-dark-border pb-sm">Merge, diff, file manager &amp; browser</h2>
+          <div class="grid grid-cols-2 gap-md text-dense">
+            <label class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Merge tool</span>
+              <select class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+                <option selected>Built-in</option><option>Meld</option><option>Beyond Compare</option><option>KDiff3</option><option>VS Code</option><option>Custom</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="text-dark-text-secondary">Diff tool</span>
+              <select class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+                <option selected>Built-in</option><option>Meld</option><option>Beyond Compare</option><option>KDiff3</option><option>VS Code</option><option>Custom</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-md">
+            <div>
+              <div class="text-dense font-emphasis text-dark-text-primary">Prompt before launching external diff/merge tool</div>
+              <div class="text-meta text-dark-text-secondary">Confirm before handing off conflict files</div>
+            </div>
+            <button type="button" aria-pressed="false" class="w-10 h-5 rounded-full bg-dark-surface-3 border border-dark-border p-0.5 flex justify-start items-center shrink-0"><span class="w-4 h-4 rounded-full bg-dark-text-secondary"></span></button>
+          </div>
+
+          <div class="flex items-center justify-between gap-md">
+            <div>
+              <div class="text-dense font-emphasis text-dark-text-primary">File manager</div>
+              <div class="text-meta text-dark-text-secondary">Used for &#34;Reveal in file manager&#34;</div>
+            </div>
+            <input type="text" value="System default (Nautilus)" class="w-[240px] h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+          </div>
+
+          <div class="flex items-center justify-between gap-md">
+            <div>
+              <div class="text-dense font-emphasis text-dark-text-primary">Open provider links in chosen browser</div>
+              <div class="text-meta text-dark-text-secondary">Default: System default (Firefox Developer Edition)</div>
+            </div>
+            <button type="button" aria-pressed="true" class="w-10 h-5 rounded-full bg-dark-accent p-0.5 flex justify-end items-center shrink-0"><span class="w-4 h-4 rounded-full bg-dark-on-accent"></span></button>
+          </div>
+        </section>
+
+        <!-- Protocol Handling, CLI & Extras -->
+        <section class="rounded-lg bg-dark-surface-1 border border-dark-border p-lg flex flex-col gap-md">
+          <h2 class="text-section-title font-semibold text-dark-text-primary border-b border-dark-border pb-sm">Protocol handling, CLI &amp; provider extras</h2>
+
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="text-dense font-emphasis text-dark-text-primary">Handle git clone links (mote://)</span>
+              <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-meta text-dark-success">Registered</span>
+            </div>
+            <button type="button" aria-pressed="true" class="w-10 h-5 rounded-full bg-dark-accent p-0.5 flex justify-end items-center shrink-0"><span class="w-4 h-4 rounded-full bg-dark-on-accent"></span></button>
+          </div>
+
+          <div class="flex items-center justify-between gap-md">
+            <div class="flex items-center gap-sm">
+              <span class="text-dense font-emphasis text-dark-text-primary">Add &#34;Open in Mote&#34; to file manager context menu</span>
+              <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">Not registered</span>
+            </div>
+            <button type="button" aria-pressed="false" class="w-10 h-5 rounded-full bg-dark-surface-3 border border-dark-border p-0.5 flex justify-start items-center shrink-0"><span class="w-4 h-4 rounded-full bg-dark-text-secondary"></span></button>
+          </div>
+
+          <div class="p-sm rounded bg-dark-surface-2 border border-dark-border flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-dark-text-primary">CLI: /usr/local/bin/mote</span>
+              <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-accent text-meta font-emphasis text-dark-on-accent shrink-0 whitespace-nowrap">Install mote command</button>
+            </div>
+            <pre class="p-xs rounded bg-dark-bg-base font-mono text-mono-sm text-dark-text-secondary">mote .
+mote clone git@github.com:acme/api-gateway.git</pre>
+          </div>
+
+          <div class="flex items-center justify-between gap-md">
+            <span class="text-dense font-emphasis text-dark-text-primary">Show provider badges in the graph</span>
+            <button type="button" aria-pressed="true" class="w-10 h-5 rounded-full bg-dark-accent p-0.5 flex justify-end items-center shrink-0"><span class="w-4 h-4 rounded-full bg-dark-on-accent"></span></button>
+          </div>
+          <div class="flex items-center justify-between gap-md">
+            <span class="text-dense font-emphasis text-dark-text-primary">Link issue references in commit messages</span>
+            <button type="button" aria-pressed="true" class="w-10 h-5 rounded-full bg-dark-accent p-0.5 flex justify-end items-center shrink-0"><span class="w-4 h-4 rounded-full bg-dark-on-accent"></span></button>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0">
+    <span>Settings · Integrations</span>
+    <span>Mote v0.3.2</span>
+  </footer>
+
+
+
+</body></html>

@@ -1,0 +1,427 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Full-Screen Terminal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes mote-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .mote-orbit-ring { animation: mote-orbit 1.4s linear infinite; }
+    .mote-dot-glow { box-shadow: 0 0 8px rgba(242, 200, 121, 0.55); }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+      <span class="text-dense text-dark-text-secondary">Terminal Workspace · Full-Screen</span>
+    </div>
+
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="flex items-center -space-x-1.5">
+          <div title="personal (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">PR</div>
+          <div title="work (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">WK</div>
+          <div title="codeberg" class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-accent">CB</div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-dark-success" title="All accounts synced"></span>
+      </div>
+
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <button type="button" aria-label="Minimize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Close window" class="w-6 h-6 rounded-sm hover:bg-dark-diff-removed-bg hover:text-dark-danger flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY: 48px LEFT RAIL + FULL-SCREEN TERMINAL (no sidebar/inspector) -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- 2. LEFT ICON RAIL (48px) -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 3. TERMINAL WORKSPACE -->
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+
+      <!-- Session Tab Bar (36px) -->
+      <div class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-xs">
+          <!-- Tab 1 (Active) -->
+          <div class="h-[28px] px-sm rounded-sm bg-dark-bg-base border border-dark-border border-b-dark-accent flex items-center gap-sm text-dense">
+            <span class="font-mono text-mono-sm text-dark-accent">zsh</span>
+            <span class="font-emphasis text-dark-text-primary">api-gateway · main</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-success" title="Process running"></span>
+            <button type="button" aria-label="Close tab" class="text-dark-text-secondary hover:text-dark-text-primary">×</button>
+          </div>
+          <!-- Tab 2 -->
+          <div class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border flex items-center gap-sm text-dense text-dark-text-secondary">
+            <span class="font-mono text-mono-sm text-dark-info">nu</span>
+            <span>api-gateway · feat/auth-refresh</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-orbit-ring" title="Command active"></span>
+          </div>
+          <!-- Tab 3 -->
+          <div class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border flex items-center gap-sm text-dense text-dark-text-secondary">
+            <span class="font-mono text-mono-sm text-dark-text-secondary">bash</span>
+            <span>docs-site</span>
+          </div>
+
+          <!-- + New Session Dropdown Anchor -->
+          <div class="relative">
+            <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary">
+              <span>+</span>
+              <svg class="w-3 h-3 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <!-- Open dropdown menu -->
+            <div class="absolute left-0 top-[32px] z-30 w-[224px] rounded-md bg-dark-surface-2 border border-dark-border-strong shadow-xl py-xs flex flex-col text-dense">
+              <button type="button" class="h-[28px] px-md hover:bg-dark-surface-3 flex items-center justify-between text-left text-dark-text-primary">
+                <span>New terminal</span>
+                <kbd class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+Shift+T</kbd>
+              </button>
+              <button type="button" class="h-[28px] px-md hover:bg-dark-surface-3 flex items-center justify-between text-left text-dark-text-primary">
+                <span>New in worktree…</span>
+                <span class="text-meta text-dark-text-secondary">▸</span>
+              </button>
+              <div class="my-xs border-t border-dark-border"></div>
+              <div class="px-md py-0.5 text-meta text-dark-text-secondary">Choose shell</div>
+              <div class="px-md py-xs flex flex-wrap gap-xs">
+                <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle border border-dark-accent text-meta text-dark-accent font-mono">zsh</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-3 border border-dark-border text-meta text-dark-text-primary font-mono">bash</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-3 border border-dark-border text-meta text-dark-text-primary font-mono">fish</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-3 border border-dark-border text-meta text-dark-text-primary font-mono">PowerShell</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-3 border border-dark-border text-meta text-dark-text-primary font-mono">nu</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Split & Maximize Controls -->
+        <div class="flex items-center gap-xs">
+          <button type="button" title="Search scrollback (Ctrl+Shift+F)" class="h-[28px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent text-dense text-dark-accent flex items-center gap-xs">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <span>Find</span>
+          </button>
+          <button type="button" title="Split right" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">Split ◫</button>
+          <button type="button" title="Split down" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">Split ⊟</button>
+          <button type="button" title="Jump to previous prompt" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">↑ Prompt</button>
+          <button type="button" title="Restore to dock" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">Restore Dock</button>
+        </div>
+      </div>
+
+      <!-- Search-in-scrollback Bar (40px) -->
+      <div class="h-[40px] bg-dark-surface-2 border-b border-dark-border px-md flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-sm">
+          <label class="relative flex items-center">
+            <span class="sr-only">Search terminal scrollback</span>
+            <input type="text" value="refresh_token" class="w-[260px] h-[28px] px-sm rounded-sm bg-dark-bg-base border border-dark-border font-mono text-mono-sm text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+          </label>
+          <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">2 of 5 matches</span>
+          <button type="button" class="h-[24px] px-xs rounded-sm bg-dark-surface-3 border border-dark-border text-meta text-dark-text-primary">↑</button>
+          <button type="button" class="h-[24px] px-xs rounded-sm bg-dark-surface-3 border border-dark-border text-meta text-dark-text-primary">↓</button>
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent text-meta text-dark-accent font-mono">.*</button>
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-3 border border-dark-border text-meta text-dark-text-primary font-mono">Aa</button>
+        </div>
+        <span class="text-meta text-dark-text-secondary">CPU-rendered grid · JetBrains Mono 12px · 120×42</span>
+      </div>
+
+      <!-- Two Split Panes Side-by-Side -->
+      <div class="flex-1 grid grid-cols-2 min-h-0 bg-dark-bg-base">
+
+        <!-- LEFT PANE: git log --oneline --graph -->
+        <section class="border-r border-dark-border flex flex-col min-h-0 relative">
+          <!-- Pane Header (32px) -->
+          <div class="h-[32px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-sm font-mono text-mono-sm">
+              <span class="text-dark-accent font-emphasis">~/src/api-gateway</span>
+              <span class="px-xs rounded-sm bg-dark-surface-2 border border-dark-border text-dark-info">main</span>
+              <span class="text-dark-warning" title="2 modified files">● 2 dirty</span>
+            </div>
+            <span class="text-meta text-dark-text-secondary">Pane 1 (Active)</span>
+          </div>
+
+          <!-- Terminal Output with Semantic Prompt Gutter + Scrollbar Match Marks -->
+          <div class="flex-1 p-md font-mono text-mono-md leading-relaxed overflow-y-auto relative pr-lg">
+            <!-- Semantic Prompt Block 1 -->
+            <div class="flex items-start gap-sm">
+              <button type="button" title="Jump to prompt (exit 0)" class="w-4 text-dark-success text-center shrink-0 select-none">❯</button>
+              <div class="flex-1">
+                <div><span class="text-dark-success">elena@dev</span>:<span class="text-dark-info">~/src/api-gateway</span> <span class="text-dark-accent">(main*)</span>$ git log --oneline --graph -n 10</div>
+              </div>
+            </div>
+            <div class="pl-6 flex flex-col gap-0.5 mt-1">
+              <div><span class="text-dark-danger">*</span> <span class="text-dark-warning">a4f91c2</span> <span class="text-dark-accent">(HEAD -&gt; main, origin/main)</span> feat(auth): rotate <mark class="bg-dark-accent-subtle text-dark-accent px-0.5 rounded-sm">refresh_token</mark> family</div>
+              <div><span class="text-dark-danger">*</span> <span class="text-dark-warning">8c21d09</span> fix(redis): handle <mark class="bg-dark-accent text-dark-on-accent px-0.5 rounded-sm">refresh_token</mark> TTL race</div>
+              <div><span class="text-dark-danger">|</span><span class="text-dark-info">\</span></div>
+              <div><span class="text-dark-danger">|</span> <span class="text-dark-info">*</span> <span class="text-dark-warning">3e7b901</span> <span class="text-dark-info">(origin/feat/rate-limit)</span> chore: bump tower-http 0.6.2</div>
+              <div><span class="text-dark-danger">|</span> <span class="text-dark-info">*</span> <span class="text-dark-warning">19d44a0</span> test: add token bucket burst assertions</div>
+              <div><span class="text-dark-danger">|</span><span class="text-dark-info">/</span></div>
+              <div><span class="text-dark-danger">*</span> <span class="text-dark-warning">f018b3c</span> docs: link <span class="underline decoration-dark-info text-dark-info cursor-pointer">https://docs.mote.dev/auth/tokens</span></div>
+              <div><span class="text-dark-danger">*</span> <span class="text-dark-warning">71a20ee</span> refactor(jwt): extract <span class="bg-dark-accent-subtle text-dark-text-primary px-0.5">src/auth/token_store.rs:142</span></div>
+            </div>
+
+            <!-- Floating Tooltip on Clickable URL & Selection Copy -->
+            <div class="mt-md pl-6 flex items-center gap-md">
+              <div class="px-sm py-xs rounded bg-dark-surface-2 border border-dark-border-strong text-meta text-dark-text-primary shadow-lg">
+                Ctrl+click to open <span class="font-mono text-dark-info">https://docs.mote.dev/auth/tokens</span>
+              </div>
+              <button type="button" class="h-[24px] px-sm rounded bg-dark-accent text-dark-on-accent font-body text-meta font-emphasis shadow-lg">
+                Copy selection
+              </button>
+            </div>
+
+            <!-- Semantic Prompt Block 2 -->
+            <div class="flex items-start gap-sm mt-lg">
+              <button type="button" title="Jump to prompt (active)" class="w-4 text-dark-accent text-center shrink-0 select-none">❯</button>
+              <div class="flex-1">
+                <span class="text-dark-success">elena@dev</span>:<span class="text-dark-info">~/src/api-gateway</span> <span class="text-dark-accent">(main*)</span>$ <span class="inline-block w-2 h-4 bg-dark-accent align-middle"></span>
+              </div>
+            </div>
+
+            <!-- Scrollbar Track with Search Match Marks -->
+            <div class="absolute top-0 right-0 bottom-0 w-3 bg-dark-surface-1 border-l border-dark-border">
+              <span class="block w-full h-1.5 bg-dark-accent mt-12"></span>
+              <span class="block w-full h-1.5 bg-dark-accent mt-2"></span>
+              <span class="block w-full h-1.5 bg-dark-accent mt-16"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- RIGHT PANE: cargo test -->
+        <section class="flex flex-col min-h-0 relative">
+          <!-- Pane Header (32px) -->
+          <div class="h-[32px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-sm font-mono text-mono-sm">
+              <span class="text-dark-text-primary">~/src/api-gateway</span>
+              <span class="px-xs rounded-sm bg-dark-surface-2 border border-dark-border text-dark-accent">feat/auth-refresh</span>
+              <span class="text-dark-success">clean</span>
+            </div>
+            <span class="text-meta text-dark-text-secondary">Pane 2</span>
+          </div>
+
+          <div class="flex-1 p-md font-mono text-mono-md leading-relaxed overflow-y-auto">
+            <div class="flex items-start gap-sm">
+              <button type="button" title="Jump to prompt (exit 101)" class="w-4 text-dark-danger text-center shrink-0 select-none">❯</button>
+              <div class="flex-1">
+                <span class="text-dark-success">elena@dev</span>:<span class="text-dark-info">~/src/api-gateway</span> <span class="text-dark-accent">(feat/auth-refresh)</span>$ cargo test --test e2e_auth
+              </div>
+            </div>
+            <div class="pl-6 flex flex-col gap-0.5 mt-1">
+              <div class="text-dark-text-secondary">   Compiling api-gateway v0.4.0 (/home/elena/src/api-gateway)</div>
+              <div class="text-dark-text-secondary">    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.41s</div>
+              <div class="text-dark-text-secondary">     Running tests/e2e_auth.rs (target/debug/deps/e2e_auth-9c2a1b)</div>
+              <div class="mt-1">running 8 tests</div>
+              <div>test auth::rotate_single_token ... <span class="text-dark-success">ok</span></div>
+              <div>test auth::revoke_expired_session ... <span class="text-dark-success">ok</span></div>
+              <div>test auth::validate_jwt_claims ... <span class="text-dark-success">ok</span></div>
+              <div>test auth::concurrent_<mark class="bg-dark-accent-subtle text-dark-accent px-0.5 rounded-sm">refresh_token</mark>_reuse ... <span class="text-dark-danger font-emphasis">FAILED</span></div>
+              <div class="mt-2 p-sm rounded bg-dark-diff-removed-bg border border-dark-danger/40 text-dark-text-primary">
+                <div>thread &#39;auth::concurrent_refresh_token_reuse&#39; panicked at <span class="underline text-dark-info">tests/e2e_auth.rs:142:9</span>:</div>
+                <div class="text-dark-danger">assertion `left == right` failed: expected 401 Unauthorized, got 200 OK</div>
+              </div>
+              <div class="mt-2 flex items-center gap-sm text-dark-accent">
+                <span class="relative w-3 h-3 rounded-full border border-dark-border mote-orbit-ring inline-block"><span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span></span>
+                <span>Waiting for remaining 4 integration fixtures… (50%)</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Bottom Terminal Metadata & "Send to Mote" Strip (32px) -->
+      <div class="h-[32px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-dense shrink-0">
+        <div class="flex items-center gap-md font-mono text-mono-sm text-dark-text-secondary tabular-nums">
+          <span class="text-dark-text-primary">zsh 5.9</span>
+          <span>cwd: ~/src/api-gateway</span>
+          <span class="text-dark-success">exit 0</span>
+          <span>uptime: 14m 22s</span>
+          <span>UTF-8</span>
+        </div>
+
+        <div class="relative flex items-center gap-sm">
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent text-meta text-dark-accent font-emphasis flex items-center gap-xs">
+            <span>Send to Mote</span>
+            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="18 15 12 9 6 15"></polyline></svg>
+          </button>
+          <!-- Open Send-to-Mote Popover -->
+          <div class="absolute right-0 bottom-[28px] z-30 w-[208px] rounded-md bg-dark-surface-2 border border-dark-border-strong shadow-xl py-xs flex flex-col text-dense">
+            <button type="button" class="h-[28px] px-md hover:bg-dark-surface-3 text-left text-dark-text-primary">Open repo here</button>
+            <button type="button" class="h-[28px] px-md hover:bg-dark-surface-3 text-left text-dark-text-primary">Stage file under cursor</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0">
+    <div class="flex items-center gap-md">
+      <span>Terminal: 3 active sessions</span>
+      <span>api-gateway · main</span>
+    </div>
+    <div class="flex items-center gap-md tabular-nums">
+      <span>Ctrl+` toggle dock</span>
+      <span>Mote v0.3.2</span>
+    </div>
+  </footer>
+
+
+
+</body></html>

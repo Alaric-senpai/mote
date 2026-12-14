@@ -1,0 +1,13 @@
+[package]
+name = "mote-workspace"
+description = "Workspaces, multi-repository state, cross-repository search and bulk operations."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true

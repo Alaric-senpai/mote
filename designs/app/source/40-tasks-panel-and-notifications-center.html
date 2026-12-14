@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Tasks Panel and Notifications Center</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes mote-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .mote-orbit-ring { animation: mote-orbit 1.4s linear infinite; }
+    .mote-dot-glow { box-shadow: 0 0 8px rgba(242, 200, 121, 0.55); }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+      <span class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense flex items-center">api-gateway</span>
+    </div>
+    <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-primary">@work · GitHub</span>
+  </header>
+
+  <!-- BODY: RAIL + MAIN + TWO 400px DRAWER STATES (TASKS TAB & NOTIFICATIONS TAB) -->
+  <div class="flex-1 flex min-h-0">
+    <!-- Left Rail -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" aria-current="page" class="relative w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Workspace context -->
+    <main class="flex-1 p-lg flex flex-col gap-md min-w-0">
+      <h1 class="font-title text-section-title text-dark-text-primary">api-gateway · Commit graph</h1>
+      <div class="rounded-lg bg-dark-surface-1 border border-dark-border p-md flex flex-col gap-sm text-dense">
+        <div class="h-[28px] border-b border-dark-border flex items-center justify-between"><span>Rotate refresh tokens on 401</span><span class="font-mono text-mono-sm text-dark-accent">a4f91c2</span></div>
+        <div class="h-[28px] border-b border-dark-border flex items-center justify-between"><span>Add token family revocation store</span><span class="font-mono text-mono-sm text-dark-text-secondary">88b31e0</span></div>
+        <div class="h-[28px] flex items-center justify-between"><span>chore: bump axum to 0.7.9</span><span class="font-mono text-mono-sm text-dark-text-secondary">d92a11f</span></div>
+      </div>
+    </main>
+
+    <!-- DRAWER STATE A: 400px TASKS TAB -->
+    <aside aria-label="Tasks drawer" class="w-[400px] bg-dark-surface-1 border-l border-dark-border flex flex-col shrink-0 min-h-0">
+      <div class="h-[36px] px-md border-b border-dark-border flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-md h-full">
+          <span class="h-full border-b-2 border-dark-accent text-dense font-emphasis text-dark-accent flex items-center gap-xs">Tasks <span class="px-xs rounded-sm bg-dark-accent-subtle font-mono text-mono-sm">2</span></span>
+          <span class="h-full border-b-2 border-transparent text-dense text-dark-text-secondary flex items-center gap-xs">Notifications <span class="px-xs rounded-sm bg-dark-surface-2 font-mono text-mono-sm">6</span></span>
+        </div>
+        <div class="flex items-center gap-xs text-meta">
+          <button type="button" class="text-dark-text-secondary hover:text-dark-text-primary">Pause all</button>
+          <button type="button" class="text-dark-accent hover:underline">Clear completed</button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-md flex flex-col gap-md text-dense">
+        <!-- Running -->
+        <div class="flex flex-col gap-xs">
+          <span class="text-meta text-dark-text-secondary font-emphasis">Running</span>
+
+          <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-emphasis">Fetching 4 repos</span>
+              <span class="font-mono text-mono-sm text-dark-accent tabular-nums">3 / 4</span>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-dark-surface-1 overflow-hidden"><div class="h-full w-3/4 bg-dark-accent"></div></div>
+            <div class="text-meta text-dark-text-secondary">api-gateway ✓ · mobile-app ✓ · docs-site (fetching…)</div>
+          </div>
+
+          <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex flex-col gap-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-emphasis">Cloning api-gateway</span>
+              <button type="button" class="text-meta text-dark-danger hover:underline">Cancel</button>
+            </div>
+            <div class="h-1.5 w-full rounded-full bg-dark-surface-1 overflow-hidden"><div class="h-full w-2/3 bg-dark-accent"></div></div>
+            <div class="flex items-center justify-between font-mono text-mono-sm text-dark-text-secondary tabular-nums">
+              <span>68%</span><span>14.2 MB/s</span>
+            </div>
+          </div>
+
+          <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex items-center justify-between">
+            <span class="flex items-center gap-sm">
+              <span class="relative w-3.5 h-3.5 rounded-full border border-dark-border mote-orbit-ring inline-block"><span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span></span>
+              <span>Pushing <span class="font-mono">feat/auth-refresh</span></span>
+            </span>
+            <span class="text-meta text-dark-text-secondary">Running</span>
+          </div>
+
+          <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex items-center justify-between text-dark-text-secondary">
+            <span>Pulling <span class="font-mono text-dark-text-primary">docs-site</span></span>
+            <span class="text-meta">Queued</span>
+          </div>
+        </div>
+
+        <!-- Failed -->
+        <div class="flex flex-col gap-xs">
+          <span class="text-meta text-dark-danger font-emphasis">Failed</span>
+          <div class="rounded bg-dark-diff-removed-bg border border-dark-danger/40 p-sm flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-0.5 min-w-0">
+              <span class="text-dense text-dark-danger font-emphasis">Push mobile-app rejected</span>
+              <span class="text-meta text-dark-text-secondary truncate">non-fast-forward updates on origin/main</span>
+            </div>
+            <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary shrink-0">Retry</button>
+          </div>
+        </div>
+
+        <!-- Completed -->
+        <div class="flex flex-col gap-xs">
+          <span class="text-meta text-dark-text-secondary font-emphasis">Completed</span>
+          <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex items-center justify-between">
+            <div>
+              <div class="text-dense text-dark-text-primary">Fetched origin/api-gateway</div>
+              <div class="text-meta text-dark-text-secondary">1m ago</div>
+            </div>
+            <button type="button" class="text-meta text-dark-accent hover:underline">View</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- DRAWER STATE B: 400px NOTIFICATIONS TAB -->
+    <aside aria-label="Notifications drawer" class="w-[400px] bg-dark-surface-1 border-l border-dark-border flex flex-col shrink-0 min-h-0">
+      <div class="h-[36px] px-md border-b border-dark-border flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-md h-full">
+          <span class="h-full border-b-2 border-transparent text-dense text-dark-text-secondary flex items-center gap-xs">Tasks <span class="px-xs rounded-sm bg-dark-surface-2 font-mono text-mono-sm">2</span></span>
+          <span class="h-full border-b-2 border-dark-accent text-dense font-emphasis text-dark-accent flex items-center gap-xs">Notifications <span class="px-xs rounded-sm bg-dark-accent-subtle font-mono text-mono-sm">6</span></span>
+        </div>
+        <button type="button" class="text-meta text-dark-accent hover:underline">Mark all read</button>
+      </div>
+
+      <!-- Filter chips -->
+      <div class="px-md py-xs border-b border-dark-border flex items-center gap-xs flex-wrap shrink-0">
+        <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle border border-dark-accent text-meta text-dark-accent">All</span>
+        <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-meta text-dark-text-secondary">Mentions</span>
+        <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-meta text-dark-text-secondary">Reviews</span>
+        <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-meta text-dark-text-secondary">Checks</span>
+        <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-meta text-dark-text-secondary">Sync errors</span>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-md flex flex-col gap-sm text-dense">
+        <span class="text-meta text-dark-text-secondary font-emphasis">Today</span>
+
+        <!-- Review request (with hover actions) -->
+        <div class="rounded bg-dark-accent-subtle border border-dark-accent p-sm flex flex-col gap-xs">
+          <div class="flex items-center justify-between text-meta">
+            <span class="flex items-center gap-xs"><span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow"></span><span class="text-dark-text-primary font-emphasis">GitHub · @work</span></span>
+            <span class="text-dark-text-secondary">4m</span>
+          </div>
+          <div class="font-emphasis text-dark-text-primary">Review requested on #214</div>
+          <div class="flex items-center justify-between text-meta text-dark-text-secondary">
+            <span>mobile-app</span>
+            <div class="flex items-center gap-xs text-dark-text-primary">
+              <button type="button" class="hover:underline">Open</button>
+              <button type="button" class="hover:underline">Mark done</button>
+              <button type="button" class="hover:underline">Mute</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Check failed -->
+        <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex flex-col gap-xs">
+          <div class="flex items-center justify-between text-meta">
+            <span class="text-dark-danger">Check failed · GitHub @work</span>
+            <span class="text-dark-text-secondary">22m</span>
+          </div>
+          <div class="text-dark-text-primary">cargo test failed on #415 (api-gateway)</div>
+        </div>
+
+        <!-- Sync error (auth expired + Reconnect) -->
+        <div class="rounded bg-dark-diff-removed-bg border border-dark-danger/40 p-sm flex items-center justify-between gap-sm">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <span class="text-meta text-dark-danger font-emphasis">Sync error · Codeberg @codeberg</span>
+            <span class="text-meta text-dark-text-secondary truncate">Token expired for docs-site</span>
+          </div>
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-accent text-meta font-emphasis text-dark-on-accent shrink-0">Reconnect</button>
+        </div>
+
+        <span class="text-meta text-dark-text-secondary font-emphasis pt-xs">Earlier</span>
+
+        <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex flex-col gap-0.5 text-meta">
+          <span class="text-dark-text-primary">Mentioned in #142 · PR #410 merged · Issue #48 assigned</span>
+          <span class="text-dark-text-secondary">GitHub @personal · Update v0.9.5 available</span>
+        </div>
+
+        <!-- Empty-state example beneath -->
+        <div class="rounded bg-dark-surface-2/50 border border-dark-border p-sm flex items-center gap-sm text-meta text-dark-text-secondary mt-auto">
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow shrink-0"></span>
+          <span>Empty-state preview: You’re all caught up.</span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- STATUS BAR (24px) WITH HIGHLIGHTED ENTRY POINTS -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <span class="flex items-center gap-xs text-dark-success"><span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span><span>Online</span></span>
+      <button type="button" class="px-xs rounded-sm bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center gap-xs font-emphasis">
+        <span class="relative w-2.5 h-2.5 rounded-full border border-dark-accent mote-orbit-ring inline-block"><span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span></span>
+        <span class="tabular-nums">2 running</span>
+      </button>
+    </div>
+    <div class="flex items-center gap-md">
+      <span>Active: <span class="text-dark-text-primary">@work</span> · GitHub</span>
+      <button type="button" class="px-xs rounded-sm bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center gap-xs font-emphasis tabular-nums">
+        <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+        <span>6</span>
+      </button>
+    </div>
+  </footer>
+
+
+</body></html>

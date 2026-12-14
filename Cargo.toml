@@ -1,0 +1,63 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/mote",
+    "crates/mote-app",
+    "crates/mote-core",
+    "crates/mote-gitcli",
+    "crates/mote-accounts",
+    "crates/mote-providers",
+    "crates/mote-workspace",
+    "crates/mote-terminal",
+    "crates/mote-config",
+    "crates/mote-update",
+    "crates/mote-version",
+    "xtask",
+]
+default-members = [
+    "crates/mote",
+    "crates/mote-app",
+    "crates/mote-core",
+    "crates/mote-gitcli",
+    "crates/mote-accounts",
+    "crates/mote-providers",
+    "crates/mote-workspace",
+    "crates/mote-terminal",
+    "crates/mote-config",
+    "crates/mote-update",
+    "crates/mote-version",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "GPL-3.0-or-later"
+authors = ["Charles Kagenou <ckagenou96@gmail.com>"]
+repository = "https://github.com/Alaric-senpai/mote"
+
+[workspace.dependencies]
+cpui = "=0.3.0"
+cpui-render = "=0.3.0"
+cpui-icons = "=0.3.0"
+cpui-ghostty = "=0.2.0"
+cpui-test = "=0.3.0"
+git2 = "=0.21.0"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+dbg_macro = "deny"
+todo = "warn"
+undocumented_unsafe_blocks = "deny"
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.release.package."*"]
+opt-level = 2

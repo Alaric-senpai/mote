@@ -1,0 +1,25 @@
+# Build output
+/target/
+/sites/node_modules/
+/sites/dist/
+
+# Local development notes and references
+/docs/
+/doclinks.txt
+
+# Environment files and credentials
+.env*
+*.pem
+*.key
+
+# Local tooling state
+.mote-agent/
+
+# Snapshot artifacts
+*.new.png
+*.diff.png
+
+# Owner-only working files
+Mote kickoff.md
+mote-master.jpeg
+/assets

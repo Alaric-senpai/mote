@@ -1,0 +1,45 @@
+# Performance budgets for Mote.
+#
+# `enforced` holds the gates that continuous integration applies today. They
+# start from CPUI's published reference numbers so that a fresh application is
+# held to a measured, credible floor. `target` holds the product targets. When a
+# target is tighter than the framework floor, the conflict is tracked rather
+# than hidden: the enforced gate stays at the measured baseline plus a ten
+# percent allowance until the floor moves.
+#
+# `cargo xtask bench --baseline` records measured numbers in `[baseline]`.
+
+[enforced]
+# CPUI 0.3.0 reference: 28 MB idle visible window; ceiling 30 MB.
+idle_memory_visible_mb = 30.0
+# CPUI 0.3.0 reference: `hello` executable 2.97 MB; ceiling 3.0 MB.
+hello_executable_mb = 3.0
+# CPUI 0.3.0 reference: 52 to 69 ms from run to window; ceiling 100 ms.
+run_to_window_ms = 100.0
+
+[target]
+cold_start_to_first_frame_ms = 200.0
+memory_one_repository_mb = 15.0
+memory_twenty_repositories_mb = 100.0
+memory_idle_hidden_mb = 10.0
+graph_scroll_frame_ms = 2.0
+keystroke_to_frame_ms = 8.0
+status_fifty_thousand_files_s = 1.0
+open_repository_first_two_hundred_commits_ms = 150.0
+# Executable size is tracked and gated at a ten percent regression.
+executable_size_regression_percent = 10.0
+
+[reference.linux]
+os = "Linux"
+architecture = "x86_64"
+
+[reference.windows]
+os = "Windows"
+architecture = "x86_64"
+
+[baseline]
+machine = "Linux x86_64 (measured 2026-12-14)"
+# Empty shell: `mote` currently prints its version and exits; no window is
+# opened yet, so memory and run-to-window figures are not measured here.
+# Release binary size on disk after `cargo build --release -p mote`:
+empty_shell_executable_mb = 0.29

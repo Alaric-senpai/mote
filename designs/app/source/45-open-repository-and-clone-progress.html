@@ -1,0 +1,308 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Open Repository and Clone Progress</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes mote-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .mote-orbit-ring { animation: mote-orbit 1.4s linear infinite; }
+    .mote-dot-glow { box-shadow: 0 0 8px rgba(242, 200, 121, 0.55); }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+      <span class="text-dense text-dark-text-secondary">Open Repository &amp; Clone Progress</span>
+    </div>
+    <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-primary">@work · GitHub</span>
+  </header>
+
+  <!-- BODY -->
+  <div class="flex-1 flex min-h-0">
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <main class="flex-1 p-lg overflow-y-auto flex items-start gap-lg justify-center">
+
+      <!-- LEFT: OPEN REPOSITORY DIALOG (640px) -->
+      <section aria-label="Open repository dialog" class="w-[640px] rounded-lg bg-dark-surface-1 border border-dark-border-strong shadow-[0_8px_24px_rgba(0,0,0,0.4)] flex flex-col shrink-0">
+        <div class="px-lg py-md border-b border-dark-border flex items-center justify-between">
+          <h1 data-design-text-token="section-title" class="font-title text-section-title text-dark-text-primary">Open repository</h1>
+          <div class="flex items-center gap-xs text-dense">
+            <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-2 text-dark-text-secondary">Recent</button>
+            <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-2 text-dark-text-secondary">Browse folders</button>
+            <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent text-dark-accent font-emphasis">Discovered</button>
+          </div>
+        </div>
+
+        <div class="p-md flex flex-col gap-md">
+          <!-- Scan bar -->
+          <div class="flex items-center gap-xs">
+            <input type="text" value="~/code" aria-label="Scan folder path" class="flex-1 h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+            <button type="button" class="h-[32px] px-md rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary shrink-0">Scan</button>
+          </div>
+
+          <!-- Discovered checklist -->
+          <div class="flex flex-col gap-xs text-dense">
+            <label class="h-[36px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-sm min-w-0">
+                <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm text-dark-accent">
+                <span class="font-emphasis text-dark-text-primary">api-gateway</span>
+                <span class="font-mono text-mono-sm text-dark-text-secondary truncate">~/code/acme-corp/api-gateway</span>
+              </span>
+              <span class="flex items-center gap-xs text-meta shrink-0">
+                <span class="font-mono text-dark-accent">feat/auth</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-1 text-dark-warning">dirty</span>
+              </span>
+            </label>
+            <label class="h-[36px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-sm min-w-0">
+                <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm text-dark-accent">
+                <span class="font-emphasis text-dark-text-primary">mobile-app</span>
+                <span class="font-mono text-mono-sm text-dark-text-secondary truncate">~/code/personal/mobile-app</span>
+              </span>
+              <span class="flex items-center gap-xs text-meta shrink-0">
+                <span class="font-mono text-dark-text-secondary">main</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success">clean</span>
+              </span>
+            </label>
+            <label class="h-[36px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between cursor-pointer">
+              <span class="flex items-center gap-sm min-w-0">
+                <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm text-dark-accent">
+                <span class="font-emphasis text-dark-text-primary">docs-site</span>
+                <span class="font-mono text-mono-sm text-dark-text-secondary truncate">~/code/oss/docs-site</span>
+              </span>
+              <span class="flex items-center gap-xs text-meta shrink-0">
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-1 text-dark-text-secondary">@codeberg</span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Folder tree preview (Browse) + Drop zone hint -->
+          <div class="rounded border border-dashed border-dark-border-strong p-sm flex items-center justify-between text-meta text-dark-text-secondary">
+            <span>Drop a folder here to open or initialize</span>
+            <span class="font-mono">Git folders marked with branch icon</span>
+          </div>
+        </div>
+
+        <div class="px-lg py-md border-t border-dark-border flex items-center justify-between">
+          <button type="button" class="h-[32px] px-md rounded text-dense text-dark-text-secondary">Cancel</button>
+          <button type="button" class="h-[32px] px-lg rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent">Add selected (5)</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: CLONE PROGRESS VIEW -->
+      <section aria-label="Clone progress view" class="flex-1 rounded-lg bg-dark-surface-1 border border-dark-border-strong shadow-[0_8px_24px_rgba(0,0,0,0.4)] flex flex-col min-w-[440px]">
+        <div class="px-lg py-md border-b border-dark-border flex items-center justify-between">
+          <div class="flex flex-col gap-0.5 min-w-0">
+            <h2 class="font-title text-section-title text-dark-text-primary">Cloning api-gateway</h2>
+            <span class="font-mono text-mono-sm text-dark-text-secondary truncate">https://github.com/acme-corp/api-gateway.git → ~/code/api-gateway</span>
+          </div>
+          <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-primary shrink-0">GitHub · @work</span>
+        </div>
+
+        <div class="p-md flex flex-col gap-sm text-dense">
+          <!-- Staged progress list -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between text-dark-success"><span>✓ Connecting</span><span class="text-meta">0.2s</span></div>
+            <div class="flex items-center justify-between text-dark-success"><span>✓ Counting objects</span><span class="font-mono text-meta tabular-nums">12,480</span></div>
+            <div class="flex flex-col gap-xs p-sm rounded bg-dark-surface-2 border border-dark-accent">
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-xs text-dark-accent font-emphasis">
+                  <span class="relative w-3 h-3 rounded-full border border-dark-accent mote-orbit-ring inline-block"><span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span></span>
+                  <span>Receiving objects</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-text-primary tabular-nums">63% · 4.2 MB/s</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-dark-surface-1 overflow-hidden"><div class="h-full w-3/5 bg-dark-accent"></div></div>
+              <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">128 MB of 204 MB</span>
+            </div>
+            <div class="flex items-center justify-between text-dark-text-secondary"><span>○ Resolving deltas</span></div>
+            <div class="flex items-center justify-between text-dark-text-secondary"><span>○ Checking out files</span></div>
+            <div class="flex items-center justify-between text-dark-text-secondary"><span>○ Initializing submodules</span></div>
+          </div>
+
+          <!-- Log disclosure -->
+          <div class="rounded bg-dark-bg-base border border-dark-border p-sm font-mono text-mono-sm text-dark-text-secondary">
+            <div>remote: Enumerating objects: 12480, done.</div>
+            <div>Receiving objects: 63% (7862/12480), 128.0 MiB | 4.20 MiB/s</div>
+          </div>
+
+          <!-- Failure & Success variants -->
+          <div class="rounded bg-dark-diff-removed-bg border border-dark-danger/40 px-sm py-xs flex items-center justify-between text-meta">
+            <span class="text-dark-danger">Clone failed — authentication required</span>
+            <span class="flex items-center gap-sm"><button type="button" class="text-dark-text-primary underline">Switch account</button><button type="button" class="text-dark-accent font-emphasis">Retry</button></span>
+          </div>
+          <div class="rounded bg-dark-diff-added-bg border border-dark-success/40 px-sm py-xs flex items-center justify-between text-meta">
+            <span class="text-dark-success">Cloned successfully</span>
+            <span class="flex items-center gap-sm"><button type="button" class="text-dark-text-primary underline">Open in terminal</button><button type="button" class="text-dark-accent font-emphasis">Open repository</button></span>
+          </div>
+        </div>
+
+        <div class="px-lg py-sm border-t border-dark-border flex items-center justify-between">
+          <button type="button" class="h-[28px] px-md rounded text-dense text-dark-text-secondary">Cancel</button>
+          <button type="button" class="h-[28px] px-md rounded bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary">Run in background</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <span class="flex items-center gap-xs text-dark-success"><span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span><span>Online</span></span>
+    <span>Active: <span class="text-dark-text-primary">@work</span> · GitHub</span>
+  </footer>
+
+
+</body></html>

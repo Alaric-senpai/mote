@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Multi-Repo Workspaces and Terminal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow { box-shadow: 0 0 12px rgba(242, 200, 121, 0.65); }
+    .app-frame-scale { transform: scale(0.6666); transform-origin: top left; width: 1440px; height: 900px; }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body antialiased">
+
+  <header class="sticky top-0 z-40 h-[64px] bg-dark-surface-1/95 backdrop-blur border-b border-dark-border">
+    <div class="max-w-[1200px] mx-auto h-full px-lg flex items-center justify-between">
+      <div class="flex items-center gap-2xl">
+        <a href="#" class="flex items-center gap-sm"><span class="w-3 h-3 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-title text-section-title font-semibold tracking-tight">Mote</span></a>
+        <nav aria-label="Primary" class="flex items-center gap-xl text-dense text-dark-text-secondary">
+          <a href="#" class="text-dark-accent font-emphasis">Features</a>
+          <a href="#" class="hover:text-dark-text-primary">Compare</a>
+          <a href="#" class="hover:text-dark-text-primary">Pricing</a>
+          <a href="#" class="hover:text-dark-text-primary">Docs</a>
+          <a href="#" class="hover:text-dark-text-primary">Changelog</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Toggle theme" class="w-8 h-8 rounded bg-dark-surface-2 border border-dark-border text-dark-text-secondary flex items-center justify-center">☾</button>
+        <a href="#" class="h-[36px] px-md rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent flex items-center shrink-0 whitespace-nowrap">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Jump Nav -->
+  <div class="bg-dark-surface-1 border-b border-dark-border">
+    <div class="max-w-[1200px] mx-auto px-lg h-[44px] flex items-center gap-lg text-dense">
+      <a href="#workspaces" class="text-dark-accent font-emphasis">Multi-repo workspaces</a>
+      <a href="#terminal" class="text-dark-text-secondary hover:text-dark-text-primary">Built-in terminal</a>
+      <a href="#shortcuts" class="text-dark-text-secondary hover:text-dark-text-primary">Keyboard shortcuts</a>
+    </div>
+  </div>
+
+  <main class="max-w-[1200px] mx-auto px-lg py-20 flex flex-col gap-24">
+    <!-- Section A: Multi-repo workspaces -->
+    <section id="workspaces" class="flex flex-col items-center gap-lg text-center">
+      <span class="px-sm py-0.5 rounded-full bg-dark-accent-subtle border border-dark-accent/50 text-meta text-dark-accent font-emphasis">Multi-repo workspaces</span>
+      <h1 class="font-title text-[56px] leading-tight font-semibold">See every repo at once.</h1>
+      <p class="text-[18px] text-dark-text-secondary max-w-[660px]">Track api-gateway, mobile-app, and docs-site in a single workspace. Fetch all, pull all, or check out matching branches together.</p>
+      <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[960px] h-[600px] relative shadow-2xl">
+        <iframe src="../workspaces/Workspaces.html" title="Mote Workspaces" class="app-frame-scale border-0 pointer-events-none" tabindex="-1"></iframe>
+      </div>
+
+      <div class="grid grid-cols-3 gap-lg w-full text-left text-dense mt-md">
+        <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border">
+          <div class="font-emphasis text-dark-text-primary mb-xs">Bulk actions</div>
+          <p class="text-dark-text-secondary">Fetch all, Pull all, or Checkout branch across selected repositories in one click.</p>
+        </div>
+        <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border">
+          <div class="font-emphasis text-dark-text-primary mb-xs">Cross-repo search demo</div>
+          <div class="font-mono text-mono-sm text-dark-accent">query: &#34;refresh_token&#34; → 34 commits · 58 files</div>
+        </div>
+        <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border">
+          <div class="font-emphasis text-dark-text-primary mb-xs">Bulk results panel</div>
+          <div class="text-dark-success">api-gateway ✓ · mobile-app ✓ · docs-site ✓</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section B: Built-in terminal -->
+    <section id="terminal" class="flex flex-col items-center gap-lg text-center border-t border-dark-border pt-20">
+      <span class="px-sm py-0.5 rounded-full bg-dark-accent-subtle border border-dark-accent/50 text-meta text-dark-accent font-emphasis">Built-in terminal</span>
+      <h2 class="font-title text-[48px] leading-tight font-semibold">A real terminal, right where you work.</h2>
+      <p class="text-[18px] text-dark-text-secondary max-w-[660px]">Ghostty-quality CPU rendering, per-repo and per-worktree sessions, split panes, clickable file paths, and instant scrollback search.</p>
+      <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[960px] h-[600px] relative shadow-2xl">
+        <iframe src="../terminal-dock/TerminalDock.html" title="Mote Terminal Dock" class="app-frame-scale border-0 pointer-events-none" tabindex="-1"></iframe>
+      </div>
+
+      <div class="grid grid-cols-3 gap-md w-full text-left text-dense">
+        <div class="p-md rounded bg-dark-surface-1 border border-dark-border">Ghostty-quality CPU rendering</div>
+        <div class="p-md rounded bg-dark-surface-1 border border-dark-border">Per-repo and per-worktree sessions</div>
+        <div class="p-md rounded bg-dark-surface-1 border border-dark-border">Imports your Ghostty theme &amp; config</div>
+        <div class="p-md rounded bg-dark-surface-1 border border-dark-border">Clickable URLs and file paths</div>
+        <div class="p-md rounded bg-dark-surface-1 border border-dark-border">Horizontal &amp; vertical split panes</div>
+        <div class="p-md rounded bg-dark-surface-1 border border-dark-border">Regex scrollback search</div>
+      </div>
+    </section>
+
+    <!-- Shared Keyboard Shortcuts Mini Grid & CTA -->
+    <section id="shortcuts" class="p-xl rounded-lg bg-dark-surface-1 border border-dark-border flex items-center justify-between">
+      <div class="grid grid-cols-3 gap-lg text-dense">
+        <div><kbd class="font-mono text-mono-sm text-dark-accent">Ctrl+`</kbd> <span class="text-dark-text-secondary ml-xs">Toggle terminal dock</span></div>
+        <div><kbd class="font-mono text-mono-sm text-dark-accent">Ctrl+Shift+D</kbd> <span class="text-dark-text-secondary ml-xs">Split pane right</span></div>
+        <div><kbd class="font-mono text-mono-sm text-dark-accent">Ctrl+Shift+F</kbd> <span class="text-dark-text-secondary ml-xs">Cross-repo search</span></div>
+      </div>
+      <a href="#" class="h-[40px] px-lg rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent flex items-center shrink-0 whitespace-nowrap">Download Mote</a>
+    </section>
+  </main>
+
+  <footer class="border-t border-dark-border bg-dark-bg-base py-16">
+    <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-12">
+      <div class="grid grid-cols-5 gap-xl">
+        <div class="flex flex-col gap-sm"><div class="flex items-center gap-sm"><span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-emphasis">Mote</span></div><p class="text-meta text-dark-text-secondary">A fast, quiet desktop Git client.</p></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Product</span><a href="#">Features</a><a href="#">Download</a><a href="#">Pricing</a><a href="#">Changelog</a><a href="#">Roadmap</a></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Resources</span><a href="#">Docs</a><a href="#">Compare</a><a href="#">FAQ</a><a href="#">Blog</a></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Company</span><a href="#">About</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Legal</span><a href="#">Terms</a><a href="#">Privacy policy</a></div>
+      </div>
+      <div class="pt-lg border-t border-dark-border flex items-center justify-between text-meta text-dark-text-secondary">
+        <span>Made by DevCharles · © 2026 Mote</span>
+        <div class="flex items-center gap-md">
+          <select aria-label="Language" class="h-[24px] px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent"><option selected>English</option></select>
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary">Dark theme</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

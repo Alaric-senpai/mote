@@ -1,0 +1,538 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Branch Compare</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow {
+      box-shadow: 0 0 8px rgba(242, 200, 121, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+      <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border flex items-center gap-xs text-dense text-dark-text-primary shrink-0">
+        <span>Client work</span>
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <div class="flex items-center gap-xs pl-xs border-l border-dark-border">
+        <div class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+          <span>api-gateway</span>
+        </div>
+        <div class="h-[24px] px-sm rounded-sm bg-dark-surface-1 border border-dark-border flex items-center text-dense text-dark-text-secondary shrink-0">
+          <span>mobile-app</span>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="w-[340px] h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border flex items-center justify-between text-dense text-dark-text-secondary">
+      <span>Search or run a command…</span>
+      <kbd class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+K</kbd>
+    </button>
+
+    <div class="flex items-center gap-md">
+      <div class="flex items-center -space-x-1.5">
+        <div class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">EV</div>
+        <div class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">AC</div>
+      </div>
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <span class="w-6 h-6 rounded-sm flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
+        <span class="w-6 h-6 rounded-sm flex items-center justify-center"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg></span>
+        <span class="w-6 h-6 rounded-sm flex items-center justify-center"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- 2. LEFT ICON RAIL (48px) -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Home" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <button type="button" aria-label="Repositories" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+      <div class="flex flex-col items-center gap-sm">
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 3. CONTEXT SIDEBAR (260px) -->
+    <aside aria-label="Repository sections" class="w-[260px] bg-dark-surface-1 border-r border-dark-border flex flex-col shrink-0 min-h-0">
+      <div class="p-md border-b border-dark-border flex flex-col gap-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-emphasis text-dense text-dark-text-primary truncate">acme-corp/api-gateway</span>
+          <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary shrink-0">@acme-corp</span>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-sm flex flex-col gap-0.5 text-dense">
+        <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+          <span>Changes</span>
+          <span class="font-mono text-mono-sm text-dark-warning tabular-nums">4</span>
+        </button>
+        <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+          <span>Commit graph</span>
+        </button>
+        <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+          <span>Branches</span>
+          <span class="font-mono text-mono-sm tabular-nums">33</span>
+        </button>
+        <button type="button" aria-current="page" class="h-[28px] px-sm rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-between font-emphasis">
+          <span>Branch compare</span>
+        </button>
+        <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-3 flex items-center justify-between text-dark-text-secondary hover:text-dark-text-primary">
+          <span>Worktrees</span>
+          <span class="font-mono text-mono-sm tabular-nums">2</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- 4. MAIN COMPARE AREA -->
+    <div class="flex-1 flex flex-col min-w-0 min-h-0">
+
+      <!-- COMPARE HEADER -->
+      <div class="bg-dark-surface-1 border-b border-dark-border px-md py-sm flex items-center justify-between gap-md shrink-0">
+        <div class="flex items-center gap-sm flex-wrap">
+          <div class="flex items-center gap-xs">
+            <span class="text-meta text-dark-text-secondary">Base</span>
+            <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center gap-xs font-mono text-mono-sm text-dark-text-primary shrink-0">
+              <span>main</span>
+              <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
+
+          <button type="button" aria-label="Swap base and compare branches" class="w-[28px] h-[28px] rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center justify-center text-dark-text-secondary hover:text-dark-text-primary shrink-0">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+          </button>
+
+          <div class="flex items-center gap-xs">
+            <span class="text-meta text-dark-text-secondary">Compare</span>
+            <button type="button" class="h-[28px] px-sm rounded-sm bg-dark-accent-subtle border border-dark-accent flex items-center gap-xs font-mono text-mono-sm text-dark-accent shrink-0">
+              <span>feat/auth-refresh</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-md pl-md border-l border-dark-border text-dense tabular-nums">
+            <span class="font-mono text-mono-sm text-dark-info">12 ahead</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary">2 behind</span>
+            <span class="font-mono text-mono-sm text-dark-text-primary">8 files</span>
+            <span class="font-mono text-mono-sm text-dark-success">+340</span>
+            <span class="font-mono text-mono-sm text-dark-danger">−96</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-xs shrink-0">
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong text-dense text-dark-text-primary shrink-0">Copy range</button>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong text-dense text-dark-text-primary shrink-0">Cherry-pick selected</button>
+          <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong text-dense text-dark-text-primary shrink-0">Merge</button>
+          <button type="button" class="h-[28px] px-md rounded bg-dark-accent hover:bg-dark-accent-hover text-dense font-emphasis text-dark-on-accent shrink-0">Create pull request</button>
+        </div>
+      </div>
+
+      <!-- TABS BAR -->
+      <div class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-md h-full" role="tablist">
+          <button type="button" role="tab" aria-selected="false" onclick="showTab(&#39;commits&#39;)" id="tab-commits" class="h-full border-b-2 border-transparent text-dense text-dark-text-secondary hover:text-dark-text-primary flex items-center gap-xs">
+            <span>Commits</span>
+            <span class="font-mono text-mono-sm tabular-nums px-xs rounded-sm bg-dark-surface-2">14</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" onclick="showTab(&#39;files&#39;)" id="tab-files" class="h-full border-b-2 border-dark-accent text-dense font-emphasis text-dark-accent flex items-center gap-xs">
+            <span>Files</span>
+            <span class="font-mono text-mono-sm tabular-nums px-xs rounded-sm bg-dark-accent-subtle">8</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" onclick="showTab(&#39;files&#39;)" id="tab-diff" class="h-full border-b-2 border-transparent text-dense text-dark-text-secondary hover:text-dark-text-primary flex items-center gap-xs">
+            <span>Diff</span>
+          </button>
+        </div>
+        <span class="font-mono text-mono-sm text-dark-text-secondary">main..feat/auth-refresh</span>
+      </div>
+
+      <!-- FILES TAB (ACTIVE): Changed-file tree + Unified diff -->
+      <div id="panel-files" class="flex-1 flex min-h-0">
+        <!-- Changed-file tree (260px) -->
+        <div class="w-[260px] bg-dark-surface-1 border-r border-dark-border flex flex-col shrink-0 min-h-0">
+          <div class="h-[32px] px-md border-b border-dark-border flex items-center justify-between text-meta text-dark-text-secondary font-emphasis">
+            <span>Changed files (8)</span>
+            <span class="font-mono text-mono-sm">Unified</span>
+          </div>
+          <div class="flex-1 overflow-y-auto p-sm flex flex-col gap-0.5 text-dense">
+            <button type="button" class="h-[28px] px-sm rounded bg-dark-accent-subtle text-dark-text-primary flex items-center justify-between gap-xs text-left">
+              <span class="flex items-center gap-xs min-w-0">
+                <span class="font-mono text-mono-sm text-dark-warning shrink-0">M</span>
+                <span class="font-mono text-mono-sm truncate">src/auth/refresh.rs</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-success tabular-nums shrink-0">+84 −18</span>
+            </button>
+            <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-between gap-xs text-left">
+              <span class="flex items-center gap-xs min-w-0">
+                <span class="font-mono text-mono-sm text-dark-success shrink-0">A</span>
+                <span class="font-mono text-mono-sm truncate">src/auth/family_store.rs</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-success tabular-nums shrink-0">+112</span>
+            </button>
+            <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-between gap-xs text-left">
+              <span class="flex items-center gap-xs min-w-0">
+                <span class="font-mono text-mono-sm text-dark-warning shrink-0">M</span>
+                <span class="font-mono text-mono-sm truncate">src/middleware/jwt.rs</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">+48 −22</span>
+            </button>
+            <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-between gap-xs text-left">
+              <span class="flex items-center gap-xs min-w-0">
+                <span class="font-mono text-mono-sm text-dark-warning shrink-0">M</span>
+                <span class="font-mono text-mono-sm truncate">src/routes/session.rs</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums shrink-0">+34 −14</span>
+            </button>
+            <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-between gap-xs text-left">
+              <span class="flex items-center gap-xs min-w-0">
+                <span class="font-mono text-mono-sm text-dark-danger shrink-0">D</span>
+                <span class="font-mono text-mono-sm truncate">src/auth/legacy_pat.rs</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-danger tabular-nums shrink-0">−42</span>
+            </button>
+            <button type="button" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-between gap-xs text-left">
+              <span class="flex items-center gap-xs min-w-0">
+                <span class="font-mono text-mono-sm text-dark-success shrink-0">A</span>
+                <span class="font-mono text-mono-sm truncate">tests/refresh_rotation.rs</span>
+              </span>
+              <span class="font-mono text-mono-sm text-dark-success tabular-nums shrink-0">+62</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Unified Diff Preview Pane -->
+        <div class="flex-1 bg-dark-bg-base flex flex-col min-w-0 min-h-0">
+          <div class="h-[32px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-dark-text-primary">src/auth/refresh.rs</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">+84 −18 · 2 hunks</span>
+          </div>
+
+          <div class="flex-1 overflow-y-auto font-mono text-mono-md">
+            <!-- Hunk 1 -->
+            <div class="px-md py-xs bg-dark-surface-2 border-y border-dark-border text-mono-sm text-dark-info">
+              @@ -42,8 +42,12 @@ pub async fn rotate_token(store: &amp;FamilyStore, token: &amp;str) -&gt; Result&lt;TokenPair&gt; {
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-bg-base text-dark-text-secondary">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">42</span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">42</span>
+              <span class="px-md py-0.5">    let claims = decode_refresh(token)?;</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-removed-bg text-dark-danger">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">43</span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-md py-0.5 min-w-0 truncate">-   if <span class="bg-dark-danger/25 text-dark-text-primary px-0.5 rounded-sm">store.is_expired(&amp;claims.jti)</span> {</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-added-bg text-dark-success">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">43</span>
+              <span class="px-md py-0.5 min-w-0 truncate">+   if <span class="bg-dark-success/25 text-dark-text-primary px-0.5 rounded-sm">store.was_rotated(&amp;claims.jti).await?</span> {</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-added-bg text-dark-success">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">44</span>
+              <span class="px-md py-0.5 min-w-0 truncate">+       store.revoke_family(&amp;claims.family_id).await?;</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-added-bg text-dark-success">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">45</span>
+              <span class="px-md py-0.5 min-w-0 truncate">+       return Err(AuthError::ReuseDetected);</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-bg-base text-dark-text-secondary">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">44</span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">46</span>
+              <span class="px-md py-0.5 min-w-0 truncate">    }</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-removed-bg text-dark-danger">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">45</span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-md py-0.5 min-w-0 truncate">-   let next = issue_pair(&amp;claims.sub, <span class="bg-dark-danger/25 text-dark-text-primary px-0.5 rounded-sm">3600</span>)?;</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-added-bg text-dark-success">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">47</span>
+              <span class="px-md py-0.5 min-w-0 truncate">+   let next = issue_pair(&amp;claims.sub, <span class="bg-dark-success/25 text-dark-text-primary px-0.5 rounded-sm">claims.family_id, TTL_SECONDS</span>)?;</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-added-bg text-dark-success">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">48</span>
+              <span class="px-md py-0.5">+   store.record_rotation(&amp;claims.jti, &amp;next.refresh_jti).await?;</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-bg-base text-dark-text-secondary">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">46</span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">49</span>
+              <span class="px-md py-0.5">    Ok(next)</span>
+            </div>
+
+            <!-- Hunk 2 -->
+            <div class="px-md py-xs bg-dark-surface-2 border-y border-dark-border text-mono-sm text-dark-info mt-sm">
+              @@ -88,5 +92,7 @@ fn issue_pair(sub: &amp;str, family_id: Uuid, ttl: u64) -&gt; Result&lt;TokenPair&gt; {
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-bg-base text-dark-text-secondary">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">88</span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">92</span>
+              <span class="px-md py-0.5">    let jti = Uuid::new_v4();</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-diff-added-bg text-dark-success">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums"></span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">93</span>
+              <span class="px-md py-0.5">+   let leeway = Duration::seconds(15);</span>
+            </div>
+            <div class="grid grid-cols-[44px_44px_1fr] bg-dark-bg-base text-dark-text-secondary">
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">89</span>
+              <span class="px-sm py-0.5 text-right border-r border-dark-border tabular-nums">94</span>
+              <span class="px-md py-0.5">    sign_jwt(sub, family_id, jti, ttl)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMMITS TAB (HIDDEN BY DEFAULT) -->
+      <div id="panel-commits" class="hidden flex-1 grid grid-cols-2 divide-x divide-dark-border min-h-0">
+        <div class="flex flex-col min-h-0">
+          <div class="h-[32px] px-md bg-dark-surface-1 border-b border-dark-border flex items-center justify-between text-dense font-emphasis">
+            <span>Only in base (main)</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">2</span>
+          </div>
+          <div class="p-sm flex flex-col gap-xs">
+            <div class="h-[36px] px-sm rounded bg-dark-surface-1 border border-dark-border flex items-center justify-between gap-sm text-dense">
+              <div class="flex items-center gap-sm min-w-0">
+                <input type="checkbox" class="w-3.5 h-3.5 rounded-sm bg-dark-surface-2 border-dark-border-strong text-dark-accent">
+                <span class="w-2 h-2 rounded-full bg-lane-1 shrink-0"></span>
+                <span class="font-mono text-mono-sm text-dark-text-secondary shrink-0">d92a11f</span>
+                <span class="truncate">chore: bump axum to 0.7.9</span>
+              </div>
+              <span class="text-meta text-dark-text-secondary shrink-0">MK · 2h</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col min-h-0">
+          <div class="h-[32px] px-md bg-dark-surface-1 border-b border-dark-border flex items-center justify-between text-dense font-emphasis">
+            <span>Only in compare (feat/auth-refresh)</span>
+            <span class="font-mono text-mono-sm text-dark-info tabular-nums">12</span>
+          </div>
+          <div class="p-sm flex flex-col gap-xs">
+            <div class="h-[36px] px-sm rounded bg-dark-surface-1 border border-dark-border flex items-center justify-between gap-sm text-dense">
+              <div class="flex items-center gap-sm min-w-0">
+                <input type="checkbox" checked class="w-3.5 h-3.5 rounded-sm bg-dark-surface-2 border-dark-border-strong text-dark-accent">
+                <span class="w-2 h-2 rounded-full bg-lane-2 shrink-0"></span>
+                <span class="font-mono text-mono-sm text-dark-accent shrink-0">a4f91c2</span>
+                <span class="truncate">Rotate refresh tokens on 401</span>
+              </div>
+              <span class="text-meta text-dark-text-secondary shrink-0">EV · 14m</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. RIGHT INSPECTOR (320px) — Selected file details -->
+    <aside aria-label="Selected file details" class="w-[320px] bg-dark-surface-1 border-l border-dark-border flex flex-col shrink-0 min-h-0">
+      <div class="p-md border-b border-dark-border flex flex-col gap-xs">
+        <span class="text-meta text-dark-text-secondary font-emphasis">File details</span>
+        <div class="font-mono text-dense text-dark-text-primary break-all">src/auth/refresh.rs</div>
+        <div class="flex items-center gap-sm text-meta">
+          <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-dark-warning">Modified</span>
+          <span class="font-mono text-mono-sm text-dark-success tabular-nums">+84</span>
+          <span class="font-mono text-mono-sm text-dark-danger tabular-nums">−18</span>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-md flex flex-col gap-md text-dense">
+        <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex flex-col gap-xs">
+          <span class="text-meta text-dark-text-secondary">Touched by 3 commits</span>
+          <div class="flex items-center justify-between py-xs border-b border-dark-border">
+            <span class="truncate">Rotate refresh tokens on 401</span>
+            <span class="font-mono text-mono-sm text-dark-accent shrink-0">a4f91c2</span>
+          </div>
+          <div class="flex items-center justify-between py-xs border-b border-dark-border">
+            <span class="truncate">Add token family revocation</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary shrink-0">88b31e0</span>
+          </div>
+          <div class="flex items-center justify-between py-xs">
+            <span class="truncate">Handle clock skew in JWT leeway</span>
+            <span class="font-mono text-mono-sm text-dark-text-secondary shrink-0">5c02d9a</span>
+          </div>
+        </div>
+
+        <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex flex-col gap-xs">
+          <span class="text-meta text-dark-text-secondary">Mergeability</span>
+          <span class="text-dense text-dark-success">No conflicts with main</span>
+        </div>
+      </div>
+
+      <div class="p-md border-t border-dark-border flex flex-col gap-sm">
+        <button type="button" class="h-[32px] rounded bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong text-dense text-dark-text-primary">Open file history &amp; blame</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 6. STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <span class="flex items-center gap-xs text-dark-success"><span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span><span>Online</span></span>
+      <span>Comparing main..feat/auth-refresh</span>
+    </div>
+    <div class="flex items-center gap-md">
+      <span>Active: <span class="text-dark-text-primary">@acme-corp</span> · GitHub</span>
+      <span class="font-mono text-mono-sm text-dark-text-primary tabular-nums">v0.9.4</span>
+    </div>
+  </footer>
+
+  <script>
+    function showTab(name) {
+      document.getElementById('panel-files').classList.toggle('hidden', name !== 'files');
+      document.getElementById('panel-commits').classList.toggle('hidden', name !== 'commits');
+    }
+  </script>
+
+
+</body></html>

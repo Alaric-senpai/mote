@@ -1,0 +1,263 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Everything a Git client should do</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow { box-shadow: 0 0 12px rgba(242, 200, 121, 0.65); }
+    .app-frame-scale { transform: scale(0.6666); transform-origin: top left; width: 1440px; height: 900px; }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body antialiased">
+
+  <header class="sticky top-0 z-40 h-[64px] bg-dark-surface-1/95 backdrop-blur border-b border-dark-border">
+    <div class="max-w-[1200px] mx-auto h-full px-lg flex items-center justify-between">
+      <div class="flex items-center gap-2xl">
+        <a href="#" class="flex items-center gap-sm"><span class="w-3 h-3 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-title text-section-title font-semibold tracking-tight">Mote</span></a>
+        <nav aria-label="Primary" class="flex items-center gap-xl text-dense text-dark-text-secondary">
+          <a href="#" class="text-dark-accent font-emphasis">Features</a>
+          <a href="#" class="hover:text-dark-text-primary">Compare</a>
+          <a href="#" class="hover:text-dark-text-primary">Pricing</a>
+          <a href="#" class="hover:text-dark-text-primary">Docs</a>
+          <a href="#" class="hover:text-dark-text-primary">Changelog</a>
+        </nav>
+      </div>
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Toggle theme" class="w-8 h-8 rounded bg-dark-surface-2 border border-dark-border text-dark-text-secondary flex items-center justify-center">☾</button>
+        <a href="#" class="h-[36px] px-md rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent flex items-center shrink-0 whitespace-nowrap">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="pt-20 pb-12 text-center">
+      <div class="max-w-[1200px] mx-auto px-lg">
+        <h1 class="font-title text-[56px] leading-tight font-semibold text-dark-text-primary">Everything a Git client should do</h1>
+        <p class="mt-md text-[18px] text-dark-text-secondary max-w-[680px] mx-auto">From line-level staging and interactive rebase to multi-repo workspaces and a Ghostty-grade terminal.</p>
+      </div>
+    </section>
+
+    <!-- Sticky In-Page Tab Bar -->
+    <div class="sticky top-[64px] z-30 bg-dark-surface-1 border-y border-dark-border">
+      <div class="max-w-[1200px] mx-auto px-lg h-[48px] flex items-center gap-lg text-dense">
+        <a href="#core-git" class="px-sm py-xs rounded-sm bg-dark-accent-subtle text-dark-accent font-emphasis">Core Git</a>
+        <a href="#collaboration" class="text-dark-text-secondary hover:text-dark-text-primary">Collaboration</a>
+        <a href="#workspaces" class="text-dark-text-secondary hover:text-dark-text-primary">Workspaces</a>
+        <a href="#terminal" class="text-dark-text-secondary hover:text-dark-text-primary">Terminal</a>
+        <a href="#privacy-speed" class="text-dark-text-secondary hover:text-dark-text-primary">Privacy and speed</a>
+      </div>
+    </div>
+
+    <div class="max-w-[1200px] mx-auto px-lg py-16 flex flex-col gap-16">
+      <!-- Core Git -->
+      <section id="core-git" class="flex flex-col gap-md">
+        <h2 class="text-[24px] font-semibold text-dark-text-primary">Core Git</h2>
+        <div class="grid grid-cols-3 gap-md text-dense">
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Commit graph</div><p class="text-dark-text-secondary mt-xs">Multi-lane branch history with glowing HEAD mote.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Line-level staging</div><p class="text-dark-text-secondary mt-xs">Stage or discard individual hunks and lines.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Diff and blame</div><p class="text-dark-text-secondary mt-xs">Split and unified diffs with inline commit blame.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Branches manager</div><p class="text-dark-text-secondary mt-xs">Compare, merge, prune, and track upstream divergence.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Interactive rebase</div><p class="text-dark-text-secondary mt-xs">Reorder, squash, fixup, and reword visually.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Conflict resolver</div><p class="text-dark-text-secondary mt-xs">3-way merge editor with ours, theirs, and manual edits.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Stash and patches</div><p class="text-dark-text-secondary mt-xs">Inspect stash diffs, apply partially, or export patches.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Reflog and recovery</div><p class="text-dark-text-secondary mt-xs">Recover lost commits and undo accidental resets.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="flex items-center justify-between"><span class="font-emphasis text-dark-text-primary">Gitflow tools</span><span class="px-xs rounded-sm bg-dark-surface-2 text-meta text-dark-text-secondary">Coming later</span></div><p class="text-dark-text-secondary mt-xs">Structured feature, release, and hotfix workflows.</p></div>
+        </div>
+      </section>
+
+      <!-- Collaboration -->
+      <section id="collaboration" class="flex flex-col gap-md">
+        <h2 class="text-[24px] font-semibold text-dark-text-primary">Collaboration</h2>
+        <div class="grid grid-cols-3 gap-md text-dense">
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Pull requests</div><p class="text-dark-text-secondary mt-xs">Create, filter, and merge PRs across all accounts.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Code review</div><p class="text-dark-text-secondary mt-xs">Inline comments, suggestions, and approval status.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Issues</div><p class="text-dark-text-secondary mt-xs">Triage issues and create branches straight from an issue.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="flex items-center justify-between"><span class="font-emphasis text-dark-text-primary">Unified inbox</span><span class="px-xs rounded-sm bg-dark-accent-subtle text-meta text-dark-accent">New</span></div><p class="text-dark-text-secondary mt-xs">Every review request and mention in one feed.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Checks and CI</div><p class="text-dark-text-secondary mt-xs">Inspect workflow logs and re-run failed jobs.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Releases</div><p class="text-dark-text-secondary mt-xs">Tag versions, sign releases, and upload artifacts.</p></div>
+        </div>
+      </section>
+
+      <!-- Workspaces, Accounts, Terminal -->
+      <section id="workspaces" class="flex flex-col gap-md">
+        <h2 class="text-[24px] font-semibold text-dark-text-primary">Workspaces, Accounts &amp; Terminal</h2>
+        <div class="grid grid-cols-3 gap-md text-dense">
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Worktrees</div><p class="text-dark-text-secondary mt-xs">Check out multiple branches in parallel folders.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Multi-repo workspaces</div><p class="text-dark-text-secondary mt-xs">Monitor api-gateway, mobile-app, and docs-site together.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Cross-repo search</div><p class="text-dark-text-secondary mt-xs">Search commits, diffs, and files across repositories.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Unlimited accounts</div><p class="text-dark-text-secondary mt-xs">Run personal, work, and codeberg simultaneously.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Built-in terminal</div><p class="text-dark-text-secondary mt-xs">Ghostty-quality splits, links, and scrollback search.</p></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border"><div class="font-emphasis text-dark-text-primary">Command palette</div><p class="text-dark-text-secondary mt-xs">Every action and shortcut one Ctrl+K away.</p></div>
+        </div>
+      </section>
+
+      <!-- See it in action carousel -->
+      <section id="terminal" class="flex flex-col gap-md items-center">
+        <h2 class="text-[28px] font-semibold text-dark-text-primary">See it in action</h2>
+        <div class="flex items-center gap-xs text-meta">
+          <span class="px-sm py-xs rounded-sm bg-dark-accent text-dark-on-accent font-emphasis">1. Home</span>
+          <span class="px-sm py-xs rounded-sm bg-dark-surface-2 text-dark-text-secondary">2. Repository Workspace</span>
+          <span class="px-sm py-xs rounded-sm bg-dark-surface-2 text-dark-text-secondary">3. Worktrees</span>
+          <span class="px-sm py-xs rounded-sm bg-dark-surface-2 text-dark-text-secondary">4. Unified Inbox</span>
+          <span class="px-sm py-xs rounded-sm bg-dark-surface-2 text-dark-text-secondary">5. Terminal Dock</span>
+        </div>
+        <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[960px] h-[600px] relative">
+          <iframe src="../home/Home.html" title="Mote Home" class="app-frame-scale border-0 pointer-events-none" tabindex="-1"></iframe>
+        </div>
+      </section>
+
+      <!-- CTA Band -->
+      <section id="privacy-speed" class="p-xl rounded-lg bg-dark-surface-1 border border-dark-border flex items-center justify-between">
+        <div>
+          <h2 class="text-[28px] font-semibold text-dark-text-primary">Ready to try Mote?</h2>
+          <p class="text-dense text-dark-text-secondary">Free for Windows and Linux. macOS coming soon.</p>
+        </div>
+        <div class="flex items-center gap-sm">
+          <a href="#" class="h-[40px] px-lg rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent flex items-center shrink-0 whitespace-nowrap">Download</a>
+          <a href="#" class="h-[40px] px-lg rounded bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary flex items-center shrink-0 whitespace-nowrap">Read the docs</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-t border-dark-border bg-dark-bg-base py-16">
+    <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-12">
+      <div class="grid grid-cols-5 gap-xl">
+        <div class="flex flex-col gap-sm"><div class="flex items-center gap-sm"><span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-emphasis">Mote</span></div><p class="text-meta text-dark-text-secondary">A fast, quiet desktop Git client.</p></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Product</span><a href="#">Features</a><a href="#">Download</a><a href="#">Pricing</a><a href="#">Changelog</a><a href="#">Roadmap</a></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Resources</span><a href="#">Docs</a><a href="#">Compare</a><a href="#">FAQ</a><a href="#">Blog</a></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Company</span><a href="#">About</a><a href="#">Privacy</a><a href="#">Contact</a></div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary"><span class="font-emphasis text-dark-text-primary mb-xs">Legal</span><a href="#">Terms</a><a href="#">Privacy policy</a></div>
+      </div>
+      <div class="pt-lg border-t border-dark-border flex items-center justify-between text-meta text-dark-text-secondary">
+        <span>Made by DevCharles · © 2026 Mote</span>
+        <div class="flex items-center gap-md">
+          <select aria-label="Language" class="h-[24px] px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent"><option selected>English</option></select>
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary">Dark theme</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

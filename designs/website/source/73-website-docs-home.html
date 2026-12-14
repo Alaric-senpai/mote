@@ -1,0 +1,233 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Documentation</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>.mote-dot-glow { box-shadow: 0 0 12px rgba(242, 200, 121, 0.65); }</style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body antialiased">
+
+  <!-- Docs Top Bar -->
+  <header class="sticky top-0 z-40 h-[64px] bg-dark-surface-1/95 backdrop-blur border-b border-dark-border">
+    <div class="max-w-[1200px] mx-auto h-full px-lg flex items-center justify-between gap-md">
+      <div class="flex items-center gap-md">
+        <a href="#" class="flex items-center gap-sm"><span class="w-3 h-3 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-title text-section-title font-semibold tracking-tight">Mote</span></a>
+        <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-meta font-emphasis text-dark-accent">Docs</span>
+        <select aria-label="Docs version" class="h-[28px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+          <option selected>0.3.x</option>
+          <option>0.2.x</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-sm">
+        <label class="relative">
+          <span class="sr-only">Search docs</span>
+          <input type="search" placeholder="Search docs… Ctrl+K" class="w-[280px] h-[32px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+        </label>
+        <a href="#" class="h-[32px] px-md rounded-sm bg-dark-surface-2 border border-dark-border text-dense text-dark-text-primary flex items-center shrink-0 whitespace-nowrap">GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-[1200px] mx-auto px-lg py-12 flex gap-xl">
+    <!-- Collapsed Tree Preview Sidebar -->
+    <aside aria-label="Docs navigation" class="w-[220px] shrink-0 hidden lg:flex flex-col gap-xs text-dense border-r border-dark-border pr-md">
+      <div class="text-meta font-emphasis text-dark-text-secondary uppercase tracking-wider mb-xs">Sections</div>
+      <a href="#" class="h-[28px] px-sm rounded bg-dark-accent-subtle text-dark-accent font-emphasis flex items-center">▸ Docs Home</a>
+      <a href="#" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary flex items-center">▸ Getting started</a>
+      <a href="#" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary flex items-center">▸ Accounts &amp; providers</a>
+      <a href="#" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary flex items-center">▸ Worktrees</a>
+      <a href="#" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary flex items-center">▸ Terminal</a>
+      <a href="#" class="h-[28px] px-sm rounded hover:bg-dark-surface-2 text-dark-text-secondary flex items-center">▸ Troubleshooting</a>
+    </aside>
+
+    <main class="flex-1 flex flex-col gap-16 min-w-0">
+      <!-- Hero -->
+      <section class="flex flex-col gap-md">
+        <h1 class="font-title text-[48px] leading-tight font-semibold">Mote documentation</h1>
+        <p class="text-[18px] text-dark-text-secondary max-w-[640px]">Guides, workflows, keyboard references, and troubleshooting for Windows and Linux.</p>
+        <div class="flex items-center gap-sm mt-xs">
+          <input type="search" placeholder="Search documentation…" class="w-[460px] h-[40px] px-md rounded bg-dark-surface-1 border border-dark-border text-body text-dark-text-primary placeholder:text-dark-text-secondary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent">
+        </div>
+        <div class="flex flex-wrap items-center gap-xs text-meta text-dark-text-secondary">
+          <span>Suggested:</span>
+          <a href="#" class="px-sm py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary">clone a repo</a>
+          <a href="#" class="px-sm py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary">add a second account</a>
+          <a href="#" class="px-sm py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary">create a worktree</a>
+        </div>
+      </section>
+
+      <!-- Quick Start Cards (4) -->
+      <section class="grid grid-cols-4 gap-md text-dense">
+        <a href="#" class="p-md rounded-lg bg-dark-surface-1 border border-dark-border hover:border-dark-accent flex flex-col gap-xs"><span class="font-emphasis text-dark-accent">1. Install</span><span class="text-meta text-dark-text-secondary">Windows &amp; Linux packages</span></a>
+        <a href="#" class="p-md rounded-lg bg-dark-surface-1 border border-dark-border hover:border-dark-accent flex flex-col gap-xs"><span class="font-emphasis text-dark-accent">2. Connect an account</span><span class="text-meta text-dark-text-secondary">GitHub, GitLab, Codeberg</span></a>
+        <a href="#" class="p-md rounded-lg bg-dark-surface-1 border border-dark-border hover:border-dark-accent flex flex-col gap-xs"><span class="font-emphasis text-dark-accent">3. Open your first repo</span><span class="text-meta text-dark-text-secondary">Clone or add local folder</span></a>
+        <a href="#" class="p-md rounded-lg bg-dark-surface-1 border border-dark-border hover:border-dark-accent flex flex-col gap-xs"><span class="font-emphasis text-dark-accent">4. Learn the shortcuts</span><span class="text-meta text-dark-text-secondary">Ctrl+K &amp; navigation</span></a>
+      </section>
+
+      <!-- Browse by Topic Grid (3 cols, 11 cards) -->
+      <section class="flex flex-col gap-md">
+        <h2 class="text-[24px] font-semibold">Browse by topic</h2>
+        <div class="grid grid-cols-3 gap-md text-dense">
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Getting started</div><p class="text-meta text-dark-text-secondary">Install, first launch, and UI tour.</p><a href="#" class="text-meta text-dark-accent">• Install on Linux &amp; Windows</a><a href="#" class="text-meta text-dark-accent">• First-time setup</a><a href="#" class="text-meta text-dark-accent">• Migrating from CLI</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Accounts and providers</div><p class="text-meta text-dark-text-secondary">Multiple accounts, SSH, and tokens.</p><a href="#" class="text-meta text-dark-accent">• Use two GitHub accounts</a><a href="#" class="text-meta text-dark-accent">• Connect Codeberg</a><a href="#" class="text-meta text-dark-accent">• Repo-to-account rules</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Repositories and workspaces</div><p class="text-meta text-dark-text-secondary">Group repos and run bulk actions.</p><a href="#" class="text-meta text-dark-accent">• Create a workspace</a><a href="#" class="text-meta text-dark-accent">• Cross-repo search</a><a href="#" class="text-meta text-dark-accent">• Bulk fetch &amp; pull</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Worktrees</div><p class="text-meta text-dark-text-secondary">Parallel branches without stashing.</p><a href="#" class="text-meta text-dark-accent">• Create a worktree</a><a href="#" class="text-meta text-dark-accent">• Switch with Ctrl+Shift+W</a><a href="#" class="text-meta text-dark-accent">• Prune &amp; lock</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Commits, branches and history</div><p class="text-meta text-dark-text-secondary">Graph, staging, and blame.</p><a href="#" class="text-meta text-dark-accent">• Line-level staging</a><a href="#" class="text-meta text-dark-accent">• Commit signing (SSH/GPG)</a><a href="#" class="text-meta text-dark-accent">• Reflog recovery</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Conflicts and rebasing</div><p class="text-meta text-dark-text-secondary">3-way resolver and interactive rebase.</p><a href="#" class="text-meta text-dark-accent">• Resolve merge conflicts</a><a href="#" class="text-meta text-dark-accent">• Squash &amp; reorder commits</a><a href="#" class="text-meta text-dark-accent">• Cherry-pick &amp; revert</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Pull requests and issues</div><p class="text-meta text-dark-text-secondary">Reviews, checks, and unified inbox.</p><a href="#" class="text-meta text-dark-accent">• Review a pull request</a><a href="#" class="text-meta text-dark-accent">• Inspect CI logs</a><a href="#" class="text-meta text-dark-accent">• Branch from an issue</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Terminal</div><p class="text-meta text-dark-text-secondary">Docked &amp; full-screen terminal.</p><a href="#" class="text-meta text-dark-accent">• Import Ghostty config</a><a href="#" class="text-meta text-dark-accent">• Split panes &amp; tabs</a><a href="#" class="text-meta text-dark-accent">• Semantic prompt jump</a></div>
+          <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs"><div class="font-emphasis">Settings &amp; Troubleshooting</div><p class="text-meta text-dark-text-secondary">Config, logs, and architecture.</p><a href="#" class="text-meta text-dark-accent">• Performance tuning</a><a href="#" class="text-meta text-dark-accent">• SSH agent issues</a><a href="#" class="text-meta text-dark-accent">• Contributing &amp; architecture</a></div>
+        </div>
+      </section>
+
+      <!-- Popular, What's New & Discussions -->
+      <section class="grid grid-cols-3 gap-lg text-dense">
+        <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs">
+          <div class="font-emphasis mb-xs">Popular articles</div>
+          <a href="#" class="text-dark-accent">Use two GitHub accounts at once</a>
+          <a href="#" class="text-dark-accent">Worktrees vs Stash</a>
+          <a href="#" class="text-dark-accent">Import Ghostty terminal settings</a>
+        </div>
+        <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col gap-xs">
+          <div class="font-emphasis mb-xs">What&#39;s new in the docs</div>
+          <div class="flex justify-between"><span>Multi-repo search</span><span class="text-meta text-dark-text-secondary">Dec 10</span></div>
+          <div class="flex justify-between"><span>Forgejo &amp; Codeberg CI</span><span class="text-meta text-dark-text-secondary">Dec 04</span></div>
+          <div class="flex justify-between"><span>SSH commit signing</span><span class="text-meta text-dark-text-secondary">Nov 28</span></div>
+        </div>
+        <div class="p-lg rounded-lg bg-dark-surface-1 border border-dark-accent/50 flex flex-col justify-between gap-sm">
+          <div><div class="font-emphasis">Can&#39;t find it?</div><p class="text-meta text-dark-text-secondary mt-xs">Ask the community and maintainers on GitHub Discussions.</p></div>
+          <a href="#" class="h-[32px] px-md rounded bg-dark-accent text-meta font-emphasis text-dark-on-accent flex items-center justify-center">Ask on Discussions</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="border-t border-dark-border bg-dark-bg-base py-12">
+    <div class="max-w-[1200px] mx-auto px-lg flex items-center justify-between text-meta text-dark-text-secondary">
+      <span>Made by DevCharles · © 2026 Mote · [LICENSE]</span>
+      <div class="flex items-center gap-md"><a href="#">Docs</a><a href="#">Compare</a><a href="#">Pricing</a><a href="#">Privacy</a></div>
+    </div>
+  </footer>
+
+
+
+</body></html>

@@ -1,0 +1,21 @@
+[package]
+name = "mote-app"
+description = "The CPUI user interface for Mote: windows, views, theme tokens, shortcuts and strings."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+cpui.workspace = true
+cpui-render.workspace = true
+cpui-icons.workspace = true
+
+[dev-dependencies]
+cpui-test.workspace = true
+
+[lints]
+workspace = true

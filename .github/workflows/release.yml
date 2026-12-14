@@ -1,0 +1,123 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: prepare
+    runs-on: ubuntu-latest
+    if: vars.RELEASE_AUTOMATION == 'enabled' || github.event_name == 'workflow_dispatch'
+    outputs:
+      tag: ${{ steps.detect.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Detect and verify the release tag
+        id: detect
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag="${{ inputs.tag }}"
+          else
+            tag="$(git tag --points-at HEAD^2 --list 'v*' | head -n 1)"
+          fi
+          if [ -z "$tag" ]; then
+            echo "No release tag was found for this commit."
+            echo "tag=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$(git rev-parse "$tag^{tree}")" != "$(git rev-parse 'HEAD^{tree}')" ]; then
+            echo "::error::The merged tree does not match the tag tree"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  package:
+    name: package (${{ matrix.os }})
+    needs: prepare
+    if: needs.prepare.outputs.tag != ''
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prepare.outputs.tag }}
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Generate third-party notices
+        run: cargo xtask licenses
+      - name: Build the packages
+        shell: bash
+        run: |
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            cargo xtask dist all --os windows
+          else
+            cargo xtask dist all --os linux
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: packages-${{ runner.os }}
+          path: target/dist/*
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    needs: [prepare, package]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          ref: ${{ needs.prepare.outputs.tag }}
+      - uses: actions/download-artifact@9782f5b0f8f0f0e0d0b0a1a4d4e3b1d1b2c7a0f0 # v4
+        continue-on-error: true
+        with:
+          path: target/dist
+          merge-multiple: true
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Build from the release tag
+        run: cargo xtask dist all --os linux
+      - name: Generate checksums and signatures
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          cargo xtask dist checksums
+          cargo xtask dist sign
+          cargo xtask dist manifest
+          cargo xtask dist verify target/dist
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ needs.prepare.outputs.tag }}"
+          gh release create "$tag" target/dist/* \
+            --title "Mote $tag" \
+            --notes-file "release-notes/$tag.md" \
+            --verify-tag

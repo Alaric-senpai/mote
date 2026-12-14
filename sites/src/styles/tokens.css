@@ -1,0 +1,84 @@
+/*
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ *
+ * Colour, type, spacing and radius tokens for the website. Both themes are
+ * defined here; the theme toggle sets `data-theme` on the root element.
+ * Values are provisional until the design token export is wired into the
+ * build.
+ */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-background: #101114;
+  --color-surface: #17191e;
+  --color-surface-strong: #1e2128;
+  --color-text: #e8e9ed;
+  --color-text-muted: #a3a8b3;
+  --color-border: #2a2e36;
+  --color-accent: #7cc4ff;
+  --color-accent-contrast: #0b1016;
+  --color-danger: #ff8f8f;
+
+  --font-sans:
+    "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+  --font-size-2xl: 2.5rem;
+
+  --line-height-tight: 1.2;
+  --line-height-base: 1.55;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+
+  --border-width: 1px;
+  --content-width: 72rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --color-background: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-surface-strong: #eef0f4;
+  --color-text: #16181d;
+  --color-text-muted: #555b66;
+  --color-border: #d9dde4;
+  --color-accent: #0b63b8;
+  --color-accent-contrast: #ffffff;
+  --color-danger: #a32626;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+
+    --color-background: #f7f8fa;
+    --color-surface: #ffffff;
+    --color-surface-strong: #eef0f4;
+    --color-text: #16181d;
+    --color-text-muted: #555b66;
+    --color-border: #d9dde4;
+    --color-accent: #0b63b8;
+    --color-accent-contrast: #ffffff;
+    --color-danger: #a32626;
+  }
+}

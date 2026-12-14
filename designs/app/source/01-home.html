@@ -1,0 +1,691 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes mote-orbit {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .mote-orbit-ring {
+      animation: mote-orbit 1.4s linear infinite;
+    }
+    .mote-dot-glow {
+      box-shadow: 0 0 8px rgba(242, 200, 121, 0.55);
+    }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body min-h-screen flex flex-col antialiased">
+
+  <!-- 1. CUSTOM TITLE BAR (36px) -->
+  <header class="h-[36px] bg-dark-surface-1 border-b border-dark-border px-md flex items-center justify-between shrink-0 select-none">
+    <!-- Left: Brand mark, Workspace switcher, Repo tabs (+) -->
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm pr-sm border-r border-dark-border">
+        <span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tracking-tight">Mote</span>
+      </div>
+
+      <!-- Workspace switcher dropdown -->
+      <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center gap-xs text-dense text-dark-text-primary transition-colors duration-state-change ease-state-change">
+        <span data-design-text-token="dense">All repositories</span>
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+
+      <!-- Repo tabs (none open; show "+" tab) -->
+      <div class="flex items-center gap-xs pl-xs border-l border-dark-border">
+        <button type="button" aria-label="Open repository tab" class="w-[24px] h-[24px] rounded-sm bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong flex items-center justify-center text-dark-text-secondary hover:text-dark-text-primary transition-colors duration-state-change ease-state-change">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center: Command palette trigger -->
+    <button type="button" class="w-[380px] h-[24px] px-sm rounded-sm bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong flex items-center justify-between text-dense text-dark-text-secondary transition-colors duration-state-change ease-state-change">
+      <span class="flex items-center gap-sm">
+        <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <span data-design-text-token="dense">Search or run a command…</span>
+      </span>
+      <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+K</kbd>
+    </button>
+
+    <!-- Right: Stacked account avatars (3) with sync dot + window controls -->
+    <div class="flex items-center gap-md">
+      <div class="flex items-center gap-sm">
+        <div class="flex items-center -space-x-1.5">
+          <div title="elena-dev (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">EV</div>
+          <div title="acme-corp (GitHub)" class="w-6 h-6 rounded-full bg-dark-surface-2 border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-text-primary">AC</div>
+          <div title="elena-oss (Codeberg)" class="w-6 h-6 rounded-full bg-dark-accent-subtle border border-dark-bg-base flex items-center justify-center text-meta font-emphasis text-dark-accent">EO</div>
+        </div>
+        <span class="w-2 h-2 rounded-full bg-dark-success" title="Accounts synced"></span>
+      </div>
+
+      <!-- Window controls -->
+      <div class="flex items-center gap-1 pl-sm border-l border-dark-border text-dark-text-secondary">
+        <button type="button" aria-label="Minimize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </button>
+        <button type="button" aria-label="Maximize window" class="w-6 h-6 rounded-sm hover:bg-dark-surface-3 hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg>
+        </button>
+        <button type="button" aria-label="Close window" class="w-6 h-6 rounded-sm hover:bg-dark-diff-removed-bg hover:text-dark-danger flex items-center justify-center">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BODY: 48px LEFT RAIL + MAIN AREA -->
+  <div class="flex-1 flex min-h-0">
+
+    <!-- 2. LEFT ICON RAIL (48px) -->
+    <nav aria-label="Primary navigation" class="w-[48px] bg-dark-surface-1 border-r border-dark-border py-md flex flex-col items-center justify-between shrink-0">
+      <div class="flex flex-col items-center gap-sm">
+        <!-- Home (active) -->
+        <button type="button" aria-label="Home" aria-current="page" class="w-8 h-8 rounded bg-dark-accent-subtle border border-dark-accent text-dark-accent flex items-center justify-center">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </button>
+        <!-- Repositories -->
+        <button type="button" aria-label="Repositories" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+        <!-- Workspaces -->
+        <button type="button" aria-label="Workspaces" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect></svg>
+        </button>
+        <!-- Inbox (with warm mote attention dot) -->
+        <button type="button" aria-label="Inbox (unread items)" class="relative w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"></polyline><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow absolute top-1 right-1"></span>
+        </button>
+        <!-- Terminal -->
+        <button type="button" aria-label="Terminal" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center gap-sm">
+        <!-- Accounts -->
+        <button type="button" aria-label="Accounts" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+        </button>
+        <!-- Settings -->
+        <button type="button" aria-label="Settings" class="w-8 h-8 rounded text-dark-text-secondary hover:text-dark-text-primary hover:bg-dark-surface-3 flex items-center justify-center transition-colors duration-state-change ease-state-change">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 3. MAIN AREA + COLLAPSED TERMINAL DOCK -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <main class="flex-1 p-xl flex flex-col gap-lg overflow-y-auto">
+
+        <!-- 1. Greeting row -->
+        <section class="flex items-end justify-between">
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center gap-md">
+              <h1 data-design-text-token="greeting" class="font-greeting text-greeting text-dark-text-primary">Good evening</h1>
+              <span data-design-text-token="dense" class="font-dense text-dense text-dark-text-secondary">Saturday, Dec 12</span>
+            </div>
+            <p data-design-text-token="body" class="font-body text-body text-dark-text-secondary tabular-nums">
+              3 repos need attention · 2 reviews waiting
+            </p>
+          </div>
+          <div class="flex items-center gap-sm">
+            <button type="button" class="h-[28px] px-md rounded bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong flex items-center gap-sm text-dense text-dark-text-primary transition-colors duration-state-change ease-state-change">
+              <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              <span data-design-text-token="dense">Fetch all</span>
+              <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+Shift+F</kbd>
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Quick actions row (4 cards) -->
+        <section class="grid grid-cols-4 gap-md">
+          <button type="button" class="rounded-lg bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong p-md flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-md">
+              <svg class="w-5 h-5 text-dark-accent shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">Open repository</span>
+            </div>
+            <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs py-0.5 rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+O</kbd>
+          </button>
+
+          <button type="button" class="rounded-lg bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong p-md flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-md">
+              <svg class="w-5 h-5 text-dark-info shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">Clone repository</span>
+            </div>
+            <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs py-0.5 rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+Shift+N</kbd>
+          </button>
+
+          <button type="button" class="rounded-lg bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong p-md flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-md">
+              <svg class="w-5 h-5 text-dark-success shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">Create repository</span>
+            </div>
+            <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs py-0.5 rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+N</kbd>
+          </button>
+
+          <button type="button" class="rounded-lg bg-dark-surface-2 border border-dark-border hover:bg-dark-surface-3 hover:border-dark-border-strong p-md flex items-center justify-between text-left transition-colors duration-state-change ease-state-change">
+            <div class="flex items-center gap-md">
+              <svg class="w-5 h-5 text-dark-text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect><line x1="17.5" y1="14" x2="17.5" y2="21"></line><line x1="14" y1="17.5" x2="21" y2="17.5"></line></svg>
+              <span data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">New workspace</span>
+            </div>
+            <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm px-xs py-0.5 rounded-sm bg-dark-surface-1 border border-dark-border text-dark-text-secondary">Ctrl+W</kbd>
+          </button>
+        </section>
+
+        <!-- 3. Workspaces row -->
+        <section class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <h2 data-design-text-token="section-title" class="font-title text-section-title text-dark-text-primary">Workspaces</h2>
+            <button type="button" class="text-dense text-dark-text-secondary hover:text-dark-text-primary">Manage workspaces</button>
+          </div>
+          <div class="grid grid-cols-3 gap-md">
+            <!-- Workspace 1 -->
+            <article class="rounded-lg bg-dark-surface-2 border border-dark-border p-md flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <h3 data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tabular-nums">Client work (6)</h3>
+                  <div class="flex items-center gap-1 text-dark-text-secondary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="GitLab"><path d="M22 13.5 12 21 2 13.5 4.8 4.5 8.5 11h7L19.2 4.5 22 13.5z"></path></svg>
+                  </div>
+                </div>
+                <span data-design-text-token="meta" class="font-meta text-meta text-dark-text-secondary tabular-nums">2 dirty · 4 ahead</span>
+              </div>
+              <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-3 border border-dark-border hover:border-dark-border-strong text-dense text-dark-text-primary font-emphasis shrink-0">Open all</button>
+            </article>
+
+            <!-- Workspace 2 -->
+            <article class="rounded-lg bg-dark-surface-2 border border-dark-border p-md flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <h3 data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tabular-nums">Open source (4)</h3>
+                  <div class="flex items-center gap-1 text-dark-text-secondary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Codeberg"><circle cx="12" cy="12" r="9"></circle><path d="M12 6l4.5 9h-9L12 6z"></path></svg>
+                  </div>
+                </div>
+                <span data-design-text-token="meta" class="font-meta text-meta text-dark-text-secondary tabular-nums">All clean · 1 behind</span>
+              </div>
+              <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-3 border border-dark-border hover:border-dark-border-strong text-dense text-dark-text-primary font-emphasis shrink-0">Open all</button>
+            </article>
+
+            <!-- Workspace 3 -->
+            <article class="rounded-lg bg-dark-surface-2 border border-dark-border p-md flex items-center justify-between gap-md">
+              <div class="flex flex-col gap-xs">
+                <div class="flex items-center gap-sm">
+                  <h3 data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary tabular-nums">Personal (9)</h3>
+                  <div class="flex items-center gap-1 text-dark-text-secondary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Codeberg"><circle cx="12" cy="12" r="9"></circle><path d="M12 6l4.5 9h-9L12 6z"></path></svg>
+                  </div>
+                </div>
+                <span data-design-text-token="meta" class="font-meta text-meta text-dark-text-secondary tabular-nums">1 dirty · 2 worktrees active</span>
+              </div>
+              <button type="button" class="h-[28px] px-sm rounded bg-dark-surface-3 border border-dark-border hover:border-dark-border-strong text-dense text-dark-text-primary font-emphasis shrink-0">Open all</button>
+            </article>
+          </div>
+        </section>
+
+        <!-- 4. TWO-COLUMN BODY (60% / 40%) -->
+        <section class="grid grid-cols-12 gap-lg">
+          <!-- Left (60% -> 7 cols): Recent repositories (8 rows) -->
+          <div class="col-span-7 rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col overflow-hidden">
+            <div class="h-[36px] px-md border-b border-dark-border flex items-center justify-between">
+              <h2 data-design-text-token="section-title" class="font-title text-section-title text-dark-text-primary">Recent repositories</h2>
+              <span data-design-text-token="meta" class="font-meta text-meta text-dark-text-secondary tabular-nums">8 repositories</span>
+            </div>
+
+            <div class="divide-y divide-dark-border">
+              <!-- Row 1: Dirty + ahead -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">api-gateway</span>
+                <span class="text-meta text-dark-text-secondary">acme-corp</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@acme-corp</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">feat/auth</span>
+                <span class="font-mono text-mono-sm text-dark-info tabular-nums">↑2</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-dark-warning font-mono text-mono-sm tabular-nums">3 dirty</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-dark-text-secondary font-mono text-mono-sm tabular-nums">2 wt</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">12m ago</span>
+                <div class="flex items-center gap-xs pl-sm">
+                  <button type="button" class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-primary hover:border-dark-border-strong">Open</button>
+                  <button type="button" class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary hover:text-dark-text-primary">Term</button>
+                  <button type="button" class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary hover:text-dark-text-primary">Fetch</button>
+                </div>
+              </div>
+
+              <!-- Row 2: Diverged -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">mobile-app</span>
+                <span class="text-meta text-dark-text-secondary">acme-corp</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@acme-corp</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">fix/offline-cache</span>
+                <span class="font-mono text-mono-sm text-dark-warning tabular-nums">↑3 ↓2</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">48m ago</span>
+              </div>
+
+              <!-- Row 3: Clean -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Codeberg"><circle cx="12" cy="12" r="9"></circle><path d="M12 6l4.5 9h-9L12 6z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">docs-site</span>
+                <span class="text-meta text-dark-text-secondary">elena-oss</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@elena-oss</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">main</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success text-meta">Clean</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">2h ago</span>
+              </div>
+
+              <!-- Row 4: Behind -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">mote-core</span>
+                <span class="text-meta text-dark-text-secondary">elena-dev</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@elena-dev</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">main</span>
+                <span class="font-mono text-mono-sm text-dark-info tabular-nums">↓4</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 text-dark-text-secondary font-mono text-mono-sm tabular-nums">1 wt</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">3h ago</span>
+              </div>
+
+              <!-- Row 5: Fetch error -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="GitLab"><path d="M22 13.5 12 21 2 13.5 4.8 4.5 8.5 11h7L19.2 4.5 22 13.5z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">billing-worker</span>
+                <span class="text-meta text-dark-text-secondary">finops</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@elena-gitlab</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">release/2.4</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-diff-removed-bg text-dark-danger text-meta">Fetch error</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">5h ago</span>
+              </div>
+
+              <!-- Row 6: Dirty -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">design-tokens</span>
+                <span class="text-meta text-dark-text-secondary">elena-dev</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@elena-dev</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">feat/light-mode</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-dark-warning font-mono text-mono-sm tabular-nums">1 dirty</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">Yesterday</span>
+              </div>
+
+              <!-- Row 7: Clean -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-label="Codeberg"><circle cx="12" cy="12" r="9"></circle><path d="M12 6l4.5 9h-9L12 6z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">cli-runner</span>
+                <span class="text-meta text-dark-text-secondary">elena-oss</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@elena-oss</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">main</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success text-meta">Clean</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">2d ago</span>
+              </div>
+
+              <!-- Row 8: Clean -->
+              <div class="group h-[36px] px-md bg-dark-surface-1 hover:bg-dark-surface-3 flex items-center gap-sm transition-colors duration-state-change ease-state-change">
+                <svg class="w-3.5 h-3.5 text-dark-text-secondary shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-label="GitHub"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                <span class="font-emphasis text-dense text-dark-text-primary">infra-k8s</span>
+                <span class="text-meta text-dark-text-secondary">acme-corp</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-meta text-dark-text-secondary">@acme-corp</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border font-mono text-mono-sm text-dark-text-primary">prod</span>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success text-meta">Clean</span>
+                <span class="ml-auto font-meta text-meta text-dark-text-secondary tabular-nums">4d ago</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right (40% -> 5 cols): Needs your attention (Cross-account inbox) -->
+          <div class="col-span-5 rounded-lg bg-dark-surface-1 border border-dark-border flex flex-col overflow-hidden">
+            <div class="h-[36px] px-md border-b border-dark-border flex items-center justify-between gap-sm">
+              <div class="flex items-center gap-sm">
+                <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow"></span>
+                <h2 data-design-text-token="section-title" class="font-title text-section-title text-dark-text-primary">Needs your attention</h2>
+              </div>
+              <div class="flex items-center gap-sm">
+                <div role="tablist" aria-label="Attention filter" class="inline-flex p-0.5 rounded bg-dark-surface-2 border border-dark-border gap-0.5">
+                  <button role="tab" aria-selected="true" class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-dark-accent text-meta font-emphasis">All</button>
+                  <button role="tab" aria-selected="false" class="px-xs py-0.5 rounded-sm text-dark-text-secondary hover:text-dark-text-primary text-meta">PRs</button>
+                  <button role="tab" aria-selected="false" class="px-xs py-0.5 rounded-sm text-dark-text-secondary hover:text-dark-text-primary text-meta">Issues</button>
+                  <button role="tab" aria-selected="false" class="px-xs py-0.5 rounded-sm text-dark-text-secondary hover:text-dark-text-primary text-meta">Checks</button>
+                </div>
+                <button type="button" class="text-meta text-dark-accent hover:text-dark-accent-hover shrink-0">Open inbox</button>
+              </div>
+            </div>
+
+            <div class="divide-y divide-dark-border flex-1">
+              <!-- Item 1: PR awaiting review -->
+              <div class="p-md hover:bg-dark-surface-3 flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-xs text-meta text-dark-text-secondary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                    <span>@acme-corp</span>
+                    <span>·</span>
+                    <span class="font-mono text-mono-sm text-dark-text-primary">api-gateway #412</span>
+                  </div>
+                  <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-dark-warning text-meta">Review requested</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="text-dense text-dark-text-primary font-emphasis truncate">Rate limiter middleware for public webhooks</span>
+                  <span class="font-meta text-meta text-dark-text-secondary tabular-nums shrink-0">24m</span>
+                </div>
+              </div>
+
+              <!-- Item 2: Failing check -->
+              <div class="p-md hover:bg-dark-surface-3 flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-xs text-meta text-dark-text-secondary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 6l4.5 9h-9L12 6z"></path></svg>
+                    <span>@elena-oss</span>
+                    <span>·</span>
+                    <span class="font-mono text-mono-sm text-dark-text-primary">cli-runner #88</span>
+                  </div>
+                  <span class="px-xs py-0.5 rounded-sm bg-dark-diff-removed-bg text-dark-danger text-meta">Check failed</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="text-dense text-dark-text-primary font-emphasis truncate">cargo test (ubuntu-latest) failed on worktree_prune</span>
+                  <span class="font-meta text-meta text-dark-text-secondary tabular-nums shrink-0">1h</span>
+                </div>
+              </div>
+
+              <!-- Item 3: Assigned issue -->
+              <div class="p-md hover:bg-dark-surface-3 flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-xs text-meta text-dark-text-secondary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                    <span>@elena-dev</span>
+                    <span>·</span>
+                    <span class="font-mono text-mono-sm text-dark-text-primary">mote-core #195</span>
+                  </div>
+                  <span class="px-xs py-0.5 rounded-sm bg-dark-surface-2 border border-dark-border text-dark-info text-meta">Assigned</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="text-dense text-dark-text-primary font-emphasis truncate">Support ssh-agent forwarding on Linux Wayland</span>
+                  <span class="font-meta text-meta text-dark-text-secondary tabular-nums shrink-0">3h</span>
+                </div>
+              </div>
+
+              <!-- Item 4: Mention -->
+              <div class="p-md hover:bg-dark-surface-3 flex flex-col gap-xs transition-colors duration-state-change ease-state-change">
+                <div class="flex items-center justify-between gap-sm">
+                  <div class="flex items-center gap-xs text-meta text-dark-text-secondary">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                    <span>@acme-corp</span>
+                    <span>·</span>
+                    <span class="font-mono text-mono-sm text-dark-text-primary">mobile-app #207</span>
+                  </div>
+                  <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success text-meta">Mentioned</span>
+                </div>
+                <div class="flex items-center justify-between gap-sm">
+                  <span class="text-dense text-dark-text-primary font-emphasis truncate">@elena-dev can we cut release/3.1 after merge?</span>
+                  <span class="font-meta text-meta text-dark-text-secondary tabular-nums shrink-0">5h</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. LOWER ROW: ACTIVE WORKTREES, RECENT ACTIVITY, ACCOUNTS STRIP -->
+        <section class="grid grid-cols-12 gap-lg">
+          <!-- Active worktrees -->
+          <div class="col-span-4 rounded-lg bg-dark-surface-1 border border-dark-border p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">Active worktrees</h2>
+              <span class="font-mono text-mono-sm text-dark-text-secondary tabular-nums">3 active</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex items-center justify-between gap-sm">
+                <div class="min-w-0">
+                  <div class="font-mono text-mono-sm text-dark-text-primary truncate">~/wt/api-gateway-auth</div>
+                  <div class="flex items-center gap-xs text-meta text-dark-text-secondary">
+                    <span class="text-dark-accent">feat/auth</span>
+                    <span>·</span>
+                    <span>3 dirty</span>
+                  </div>
+                </div>
+                <button type="button" aria-label="Open worktree in terminal" class="w-7 h-7 rounded bg-dark-surface-3 border border-dark-border hover:border-dark-border-strong flex items-center justify-center text-dark-text-primary shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                </button>
+              </div>
+              <div class="rounded bg-dark-surface-2 border border-dark-border p-sm flex items-center justify-between gap-sm">
+                <div class="min-w-0">
+                  <div class="font-mono text-mono-sm text-dark-text-primary truncate">~/wt/mote-core-win32</div>
+                  <div class="flex items-center gap-xs text-meta text-dark-text-secondary">
+                    <span class="text-dark-info">fix/ntfs-lock</span>
+                    <span>·</span>
+                    <span>Clean</span>
+                  </div>
+                </div>
+                <button type="button" aria-label="Open worktree in terminal" class="w-7 h-7 rounded bg-dark-surface-3 border border-dark-border hover:border-dark-border-strong flex items-center justify-center text-dark-text-primary shrink-0">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent activity feed -->
+          <div class="col-span-4 rounded-lg bg-dark-surface-1 border border-dark-border p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">Recent activity</h2>
+              <span class="font-meta text-meta text-dark-text-secondary">Across repos</span>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="flex items-center gap-sm py-xs border-b border-dark-border">
+                <span class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-border flex items-center justify-center text-meta font-emphasis text-dark-text-primary shrink-0">EV</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-dense text-dark-text-primary truncate">Committed <span class="font-mono text-mono-sm text-dark-accent">a94f2c1</span> in api-gateway</div>
+                  <div class="text-meta text-dark-text-secondary">Elena Vance · 14m ago</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-sm py-xs border-b border-dark-border">
+                <span class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-border flex items-center justify-center text-meta font-emphasis text-dark-text-primary shrink-0">MK</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-dense text-dark-text-primary truncate">Merged PR #192 into <span class="font-mono text-mono-sm text-dark-text-primary">main</span> (mote-core)</div>
+                  <div class="text-meta text-dark-text-secondary">Marcus Klein · 1h ago</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-sm py-xs">
+                <span class="w-6 h-6 rounded-full bg-dark-surface-3 border border-dark-border flex items-center justify-center text-meta font-emphasis text-dark-text-primary shrink-0">EV</span>
+                <div class="min-w-0 flex-1">
+                  <div class="text-dense text-dark-text-primary truncate">Pushed 2 commits to docs-site</div>
+                  <div class="text-meta text-dark-text-secondary">Elena Vance · 2h ago</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Accounts strip -->
+          <div class="col-span-4 rounded-lg bg-dark-surface-1 border border-dark-border p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="emphasis" class="font-emphasis text-emphasis text-dark-text-primary">Accounts</h2>
+              <button type="button" class="h-[24px] px-sm rounded bg-dark-surface-2 border border-dark-border hover:border-dark-border-strong text-meta text-dark-text-primary">+ Add account</button>
+            </div>
+            <div class="flex flex-col gap-xs">
+              <div class="h-[32px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+                <div class="flex items-center gap-sm text-dense text-dark-text-primary">
+                  <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
+                  <span>@elena-dev</span>
+                </div>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-diff-added-bg text-dark-success text-meta">Connected</span>
+              </div>
+              <div class="h-[32px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+                <div class="flex items-center gap-sm text-dense text-dark-text-primary">
+                  <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"></circle><path d="M12 6l4.5 9h-9L12 6z"></path></svg>
+                  <span>@elena-oss</span>
+                </div>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-dark-warning text-meta">Token expiring</span>
+              </div>
+              <div class="h-[32px] px-sm rounded bg-dark-surface-2 border border-dark-border flex items-center justify-between">
+                <div class="flex items-center gap-sm text-dense text-dark-text-primary">
+                  <svg class="w-3.5 h-3.5 text-dark-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 13.5 12 21 2 13.5 4.8 4.5 8.5 11h7L19.2 4.5 22 13.5z"></path></svg>
+                  <span>@elena-gitlab</span>
+                </div>
+                <span class="px-xs py-0.5 rounded-sm bg-dark-diff-removed-bg text-dark-danger text-meta">Reconnect needed</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- 6. COLLAPSED TERMINAL DOCK HANDLE -->
+      <button type="button" class="h-[28px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-dense text-dark-text-secondary hover:bg-dark-surface-2 hover:text-dark-text-primary transition-colors duration-state-change ease-state-change shrink-0">
+        <span class="flex items-center gap-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"></polyline><line x1="12" y1="19" x2="20" y2="19"></line></svg>
+          <span data-design-text-token="dense" class="tabular-nums">Terminal — 2 sessions</span>
+        </span>
+        <span class="flex items-center gap-sm">
+          <kbd data-design-text-token="mono-sm" class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+`</kbd>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"></polyline></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 7. STATUS BAR (24px) -->
+  <footer class="h-[24px] bg-dark-surface-1 border-t border-dark-border px-md flex items-center justify-between text-meta text-dark-text-secondary shrink-0 select-none">
+    <div class="flex items-center gap-md">
+      <span class="flex items-center gap-xs text-dark-success">
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span>
+        <span>Online</span>
+      </span>
+      <span class="flex items-center gap-xs text-dark-text-primary">
+        <span class="relative w-3 h-3 rounded-full border border-dark-border mote-orbit-ring inline-block">
+          <span class="w-1 h-1 rounded-full bg-dark-accent absolute -top-0.5 left-1/2 -translate-x-1/2"></span>
+        </span>
+        <span class="tabular-nums">Fetching 4 repos…</span>
+      </span>
+    </div>
+    <div class="flex items-center gap-md">
+      <span>Active: <span class="text-dark-text-primary">@elena-dev</span> · GitHub</span>
+      <span class="flex items-center gap-xs font-mono text-mono-sm text-dark-text-primary tabular-nums">
+        <span>v0.9.4</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-dark-accent mote-dot-glow" title="Update available"></span>
+      </span>
+    </div>
+  </footer>
+
+
+
+</body></html>

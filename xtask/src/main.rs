@@ -1,0 +1,490 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+//! Automation for the Mote workspace.
+//!
+//! Every command runs from a laptop exactly as it runs in continuous
+//! integration. Commands that depend on machinery not yet present return a
+//! clear error and a non-zero exit status instead of pretending to succeed.
+
+#![forbid(unsafe_code)]
+
+use std::collections::BTreeSet;
+use std::env;
+use std::fs;
+use std::path::Path;
+use std::process::{Command, ExitCode};
+
+const CONVENTIONAL_TYPES: [&str; 10] = [
+    "feat", "fix", "perf", "refactor", "docs", "test", "build", "ci", "chore", "revert",
+];
+
+const FORBIDDEN_WORDS: [&str; 20] = [
+    "phase", "gate", "batch", "wip", "tmp", "stitch", "design", "designs", "screen", "agent",
+    "claude", "llm", "todo", "fixme", "hack", "misc", "stuff", "oops", "g0", "g10",
+];
+
+fn main() -> ExitCode {
+    let args: Vec<String> = env::args().skip(1).collect();
+    match run(&args) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(message) => {
+            eprintln!("error: {message}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn run(args: &[String]) -> Result<(), String> {
+    let Some(command) = args.first().map(String::as_str) else {
+        print_usage();
+        return Err("a command is required".to_owned());
+    };
+
+    match command {
+        "test" => test(&args[1..]),
+        "ci" => ci(),
+        "bench" => not_implemented("bench", "the benchmark harness is not wired yet"),
+        "fixtures" => not_implemented("fixtures", "the fixture generator is not wired yet"),
+        "design" => design(&args[1..]),
+        "progress" => not_implemented("progress", "status reporting is not wired yet"),
+        "phase-todos" => phase_todos(),
+        "lint-commits" => lint_commits(args.get(1).map_or("HEAD", String::as_str)),
+        "promote" => not_implemented("promote", "promotion requires completed checks on dev"),
+        "advisories" => not_implemented("advisories", "the advisory report is not wired yet"),
+        "release" => release(&args[1..]),
+        "dist" => dist(&args[1..]),
+        "keys" => keys(&args[1..]),
+        "licenses" => not_implemented("licenses", "cargo-about is not wired yet"),
+        "help" | "--help" | "-h" => {
+            print_usage();
+            Ok(())
+        }
+        other => Err(format!("unknown command `{other}`; run `cargo xtask help`")),
+    }
+}
+
+fn print_usage() {
+    println!(
+        "Usage: cargo xtask <command>\n\
+         \n\
+         Commands:\n\
+         \x20 test [--all]                 Test changed crates, or the whole workspace\n\
+         \x20 ci                           Run the local continuous integration checks\n\
+         \x20 bench [--quick|--baseline|--json <file>]\n\
+         \x20 fixtures                     Generate benchmark and test fixtures\n\
+         \x20 design shot|diff|check       Render and compare interface screens\n\
+         \x20 progress                     Print project status\n\
+         \x20 phase-todos                  List deferred-capability comments\n\
+         \x20 lint-commits [<range>]       Validate commit messages and sign-offs\n\
+         \x20 promote                      Open the integration-to-production pull request\n\
+         \x20 advisories                   Create or update the advisory report\n\
+         \x20 release prepare|verify       Prepare or verify a release\n\
+         \x20 dist <step>                 Package the application\n\
+         \x20 keys <command>               Manage signing keys\n\
+         \x20 licenses                     Generate third-party notices"
+    );
+}
+
+fn not_implemented(command: &str, reason: &str) -> Result<(), String> {
+    Err(format!("not yet implemented: `{command}`: {reason}"))
+}
+
+/// Runs a program, inheriting the current environment, and fails on a
+/// non-zero exit status.
+fn run_program(program: &str, args: &[&str]) -> Result<(), String> {
+    println!("+ {program} {}", args.join(" "));
+    let status = Command::new(program)
+        .args(args)
+        .status()
+        .map_err(|error| format!("failed to start `{program}`: {error}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("`{program}` exited with {status}"))
+    }
+}
+
+/// Runs a program and returns its standard output as text.
+fn capture(program: &str, args: &[&str]) -> Result<String, String> {
+    let output = Command::new(program)
+        .args(args)
+        .output()
+        .map_err(|error| format!("failed to start `{program}`: {error}"))?;
+    if !output.status.success() {
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        return Err(format!("`{program}` failed: {stderr}"));
+    }
+    Ok(String::from_utf8_lossy(&output.stdout).into_owned())
+}
+
+/// The crate directory names and their package names.
+const CRATES: [(&str, &str); 11] = [
+    ("mote", "mote"),
+    ("mote-app", "mote-app"),
+    ("mote-core", "mote-core"),
+    ("mote-gitcli", "mote-gitcli"),
+    ("mote-accounts", "mote-accounts"),
+    ("mote-providers", "mote-providers"),
+    ("mote-workspace", "mote-workspace"),
+    ("mote-terminal", "mote-terminal"),
+    ("mote-config", "mote-config"),
+    ("mote-update", "mote-update"),
+    ("mote-version", "mote-version"),
+];
+
+fn test(args: &[String]) -> Result<(), String> {
+    if args.iter().any(|arg| arg == "--all") {
+        return run_program("cargo", &["test", "--workspace"]);
+    }
+
+    let packages = changed_packages()?;
+    if packages.is_empty() {
+        println!("no changed crates detected; testing the whole workspace");
+        return run_program("cargo", &["test", "--workspace"]);
+    }
+
+    let mut args = vec!["test"];
+    for package in &packages {
+        args.push("-p");
+        args.push(package);
+    }
+    println!("testing changed crates: {}", packages.join(", "));
+    run_program("cargo", &args)
+}
+
+/// Maps files changed against `HEAD` to the crates that contain them.
+fn changed_packages() -> Result<Vec<String>, String> {
+    if Command::new("git")
+        .args(["rev-parse", "--verify", "HEAD"])
+        .output()
+        .map(|output| !output.status.success())
+        .unwrap_or(true)
+    {
+        return Ok(Vec::new());
+    }
+
+    let mut paths = capture("git", &["diff", "--name-only", "HEAD"])?;
+    paths.push('\n');
+    paths.push_str(&capture(
+        "git",
+        &["ls-files", "--others", "--exclude-standard"],
+    )?);
+
+    let mut packages = BTreeSet::new();
+    for line in paths.lines().filter(|line| !line.is_empty()) {
+        if let Some(rest) = line.strip_prefix("crates/")
+            && let Some((directory, _)) = rest.split_once('/')
+        {
+            for (candidate, package) in CRATES {
+                if directory == candidate {
+                    packages.insert(package.to_owned());
+                }
+            }
+        }
+    }
+    Ok(packages.into_iter().collect())
+}
+
+fn ci() -> Result<(), String> {
+    run_program("cargo", &["fmt", "--all", "--", "--check"])?;
+    run_program(
+        "cargo",
+        &[
+            "clippy",
+            "--workspace",
+            "--all-targets",
+            "--",
+            "-D",
+            "warnings",
+        ],
+    )?;
+    run_program("cargo", &["test", "--workspace"])?;
+
+    println!("+ cargo doc --workspace --no-deps (with RUSTDOCFLAGS=-D warnings)");
+    let status = Command::new("cargo")
+        .args(["doc", "--workspace", "--no-deps"])
+        .env("RUSTDOCFLAGS", "-D warnings")
+        .status()
+        .map_err(|error| format!("failed to start `cargo`: {error}"))?;
+    if !status.success() {
+        return Err(format!("`cargo doc` exited with {status}"));
+    }
+
+    run_program("cargo", &["deny", "check"])?;
+    run_program("cargo", &["build", "--release", "-p", "mote"])?;
+
+    if Path::new("sites/package.json").exists() {
+        run_in("pnpm", &["install", "--frozen-lockfile"], "sites")?;
+        run_in("pnpm", &["build"], "sites")?;
+        run_in("pnpm", &["lint"], "sites")?;
+    }
+
+    if Command::new("git")
+        .args(["rev-parse", "--verify", "HEAD"])
+        .output()
+        .map(|output| output.status.success())
+        .unwrap_or(false)
+    {
+        lint_commits("HEAD")?;
+    } else {
+        println!("no commits to validate yet");
+    }
+
+    println!("all checks passed");
+    Ok(())
+}
+
+fn run_in(program: &str, args: &[&str], directory: &str) -> Result<(), String> {
+    println!("+ (cd {directory} && {program} {})", args.join(" "));
+    let status = Command::new(program)
+        .args(args)
+        .current_dir(directory)
+        .status()
+        .map_err(|error| format!("failed to start `{program}`: {error}"))?;
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("`{program}` in `{directory}` exited with {status}"))
+    }
+}
+
+fn design(args: &[String]) -> Result<(), String> {
+    match args.first().map(String::as_str) {
+        Some("shot") => not_implemented("design shot", "the CPUI test harness is not wired yet"),
+        Some("diff") => not_implemented("design diff", "image comparison is not wired yet"),
+        Some("check") => not_implemented("design check", "image comparison is not wired yet"),
+        _ => Err("usage: cargo xtask design shot|diff|check".to_owned()),
+    }
+}
+
+fn release(args: &[String]) -> Result<(), String> {
+    match args.first().map(String::as_str) {
+        Some("prepare") => {
+            not_implemented("release prepare", "release automation is not wired yet")
+        }
+        Some("verify") => not_implemented("release verify", "release automation is not wired yet"),
+        _ => Err("usage: cargo xtask release prepare|verify".to_owned()),
+    }
+}
+
+fn dist(args: &[String]) -> Result<(), String> {
+    match args.first() {
+        Some(_) => not_implemented("dist", "packaging is not wired yet"),
+        None => Err("usage: cargo xtask dist <step>".to_owned()),
+    }
+}
+
+fn keys(args: &[String]) -> Result<(), String> {
+    match args.first() {
+        Some(_) => not_implemented("keys", "signing keys are not wired yet"),
+        None => Err("usage: cargo xtask keys <command>".to_owned()),
+    }
+}
+
+/// Lists comments that defer a capability to a later stage.
+///
+/// A comment matches when it contains `Phase <n> (<name>):`. The command only
+/// reports; a release gate decides whether any match blocks it.
+fn phase_todos() -> Result<(), String> {
+    let files = capture("git", &["ls-files"])?;
+    let mut found: Vec<(u32, String, usize, String)> = Vec::new();
+
+    for file in files.lines() {
+        let path = Path::new(file);
+        if !is_source_file(path) {
+            continue;
+        }
+        let Ok(bytes) = fs::read(path) else {
+            continue;
+        };
+        let text = String::from_utf8_lossy(&bytes);
+        for (index, line) in text.lines().enumerate() {
+            if let Some(number) = phase_number(line) {
+                found.push((number, file.to_owned(), index + 1, line.trim().to_owned()));
+            }
+        }
+    }
+
+    if found.is_empty() {
+        println!("no deferred-capability comments");
+        return Ok(());
+    }
+
+    found.sort();
+    let mut current = None;
+    for (number, file, line, text) in &found {
+        if current != Some(*number) {
+            println!("Phase {number}:");
+            current = Some(*number);
+        }
+        println!("  {file}:{line}: {text}");
+    }
+    println!("\n{} comment(s) found", found.len());
+    Ok(())
+}
+
+fn phase_number(line: &str) -> Option<u32> {
+    let rest = line.split_once("Phase ")?.1;
+    let digits: String = rest.chars().take_while(char::is_ascii_digit).collect();
+    if digits.is_empty() || !rest[digits.len()..].starts_with(" (") {
+        return None;
+    }
+    digits.parse().ok()
+}
+
+fn is_source_file(path: &Path) -> bool {
+    matches!(
+        path.extension().and_then(|extension| extension.to_str()),
+        Some(
+            "rs" | "toml"
+                | "ts"
+                | "tsx"
+                | "js"
+                | "jsx"
+                | "css"
+                | "md"
+                | "yml"
+                | "yaml"
+                | "json"
+                | "html"
+        )
+    )
+}
+
+/// Validates Conventional Commits, the sign-off trailer and the forbidden
+/// wording on every commit in `range`, and on `PR_TITLE` when it is set.
+fn lint_commits(range: &str) -> Result<(), String> {
+    let format = "--format=%x1e%H%x1f%B";
+    let output = capture("git", &["log", format, range])?;
+    let mut failures = Vec::new();
+    let mut checked = 0_usize;
+
+    for record in output
+        .split('\u{1e}')
+        .filter(|record| !record.trim().is_empty())
+    {
+        let (hash, body) = record
+            .split_once('\u{1f}')
+            .ok_or_else(|| "failed to parse the commit log".to_owned())?;
+        let hash = hash.trim();
+        checked += 1;
+        for problem in validate_commit(body) {
+            failures.push(format!("{hash}: {problem}"));
+        }
+    }
+
+    if checked == 0 {
+        println!("no commits in range `{range}`");
+    }
+
+    if let Ok(title) = env::var("PR_TITLE")
+        && !title.trim().is_empty()
+    {
+        checked += 1;
+        for problem in validate_subject(&title) {
+            failures.push(format!("pull request title: {problem}"));
+        }
+        for problem in forbidden_wording(&title) {
+            failures.push(format!("pull request title: {problem}"));
+        }
+    }
+
+    if failures.is_empty() {
+        println!("validated {checked} commit message(s)");
+        return Ok(());
+    }
+
+    for failure in &failures {
+        eprintln!("{failure}");
+    }
+    Err(format!("{} problem(s) found", failures.len()))
+}
+
+fn validate_commit(body: &str) -> Vec<String> {
+    let mut problems = validate_subject(body);
+    problems.extend(forbidden_wording(body));
+
+    let signed = body
+        .lines()
+        .any(|line| line.trim_end().starts_with("Signed-off-by: "));
+    if !signed {
+        problems.push("missing `Signed-off-by:` trailer".to_owned());
+    }
+    problems
+}
+
+fn validate_subject(body: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    let subject = body.lines().next().unwrap_or_default().trim();
+
+    if subject.is_empty() {
+        problems.push("empty commit message".to_owned());
+        return problems;
+    }
+    if subject.chars().count() > 72 {
+        problems.push(format!(
+            "subject is {} characters; the limit is 72",
+            subject.chars().count()
+        ));
+    }
+    if subject.ends_with('.') {
+        problems.push("subject ends with a period".to_owned());
+    }
+
+    let (prefix, description) = match subject.split_once(": ") {
+        Some(parts) => parts,
+        None => {
+            problems.push("subject must read `<type>(<scope>): <description>`".to_owned());
+            return problems;
+        }
+    };
+
+    let (kind, scope) = match prefix.split_once('(') {
+        Some((kind, rest)) => match rest.strip_suffix(')') {
+            Some(scope) => (kind, Some(scope)),
+            None => {
+                problems.push(format!("unclosed scope in `{prefix}`"));
+                return problems;
+            }
+        },
+        None => (prefix, None),
+    };
+
+    if !CONVENTIONAL_TYPES.contains(&kind) {
+        problems.push(format!("`{kind}` is not an accepted commit type"));
+    }
+    if let Some(scope) = scope
+        && (scope.is_empty()
+            || !scope.chars().all(|character| {
+                character.is_ascii_lowercase() || character.is_ascii_digit() || character == '-'
+            }))
+    {
+        problems.push(format!(
+            "scope `{scope}` must be lowercase words joined by hyphens"
+        ));
+    }
+    if description.trim().is_empty() {
+        problems.push("subject has no description".to_owned());
+    }
+    problems
+}
+
+fn forbidden_wording(body: &str) -> Vec<String> {
+    let mut problems = Vec::new();
+    for token in body.split(|character: char| !character.is_ascii_alphanumeric()) {
+        let token = token.to_ascii_lowercase();
+        if token.is_empty() {
+            continue;
+        }
+        let blocked = FORBIDDEN_WORDS.contains(&token.as_str())
+            || (token.len() >= 2
+                && token.starts_with('g')
+                && token[1..]
+                    .chars()
+                    .all(|character| character.is_ascii_digit()));
+        if blocked {
+            problems.push(format!("forbidden wording `{token}`"));
+        }
+    }
+    problems
+}

@@ -1,0 +1,88 @@
+name: Bug report
+description: Report behavior that does not match expectations.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting a problem. Provide as much detail as you can.
+        Do not include access tokens, passwords or private repository contents.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: A short description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The exact steps that trigger the problem.
+      placeholder: |
+        1. Open Mote
+        2. Select a repository
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: What happened instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Mote version
+      description: The version shown in Settings, About and updates.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      description: The operating system and version.
+      placeholder: Windows 11 24H2, or Ubuntu 24.04 with Wayland
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Git provider
+      description: The provider involved, if the problem concerns a provider.
+      options:
+        - Not applicable
+        - GitHub
+        - Codeberg
+        - Forgejo
+        - Gitea
+        - GitLab
+        - Self-hosted
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: >-
+        Paste the output of Copy diagnostics from Settings, About and updates.
+        Credentials and personal data are removed from the copy.
+      render: text
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and did not find this problem.
+          required: true

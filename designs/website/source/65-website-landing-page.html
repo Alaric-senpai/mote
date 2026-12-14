@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote — Every repo. Every account. One quiet place.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>
+    .mote-dot-glow { box-shadow: 0 0 14px rgba(242, 200, 121, 0.7), 0 0 40px rgba(242, 200, 121, 0.25); }
+    .mote-ambient-glow { background: radial-gradient(circle, rgba(242, 200, 121, 0.16) 0%, rgba(242, 200, 121, 0) 68%); }
+    .app-frame-scale { transform: scale(0.75); transform-origin: top left; width: 1440px; height: 900px; }
+    .app-frame-sm { transform: scale(0.3888); transform-origin: top left; width: 1440px; height: 900px; }
+  </style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body antialiased selection:bg-dark-accent-subtle selection:text-dark-accent">
+
+  <!-- STICKY NAVBAR (64px) -->
+  <header class="sticky top-0 z-40 h-[64px] bg-dark-surface-1/95 backdrop-blur border-b border-dark-border">
+    <div class="max-w-[1200px] mx-auto h-full px-lg flex items-center justify-between">
+      <div class="flex items-center gap-2xl">
+        <a href="#" class="flex items-center gap-sm">
+          <span class="w-3 h-3 rounded-full bg-dark-accent mote-dot-glow"></span>
+          <span class="font-title text-section-title font-semibold text-dark-text-primary tracking-tight">Mote</span>
+        </a>
+        <nav aria-label="Primary" class="flex items-center gap-xl text-dense text-dark-text-secondary">
+          <div class="relative group">
+            <button type="button" class="flex items-center gap-xs text-dark-text-primary font-emphasis hover:text-dark-accent">
+              <span>Features</span>
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="hidden group-hover:flex absolute left-0 top-[28px] w-[224px] rounded-md bg-dark-surface-2 border border-dark-border-strong shadow-xl py-xs flex-col text-dense">
+              <a href="#" class="px-md py-xs hover:bg-dark-surface-3 text-dark-text-primary">Worktrees</a>
+              <a href="#" class="px-md py-xs hover:bg-dark-surface-3 text-dark-text-primary">Accounts and providers</a>
+              <a href="#" class="px-md py-xs hover:bg-dark-surface-3 text-dark-text-primary">Multi-repo workspaces</a>
+              <a href="#" class="px-md py-xs hover:bg-dark-surface-3 text-dark-text-primary">Terminal</a>
+            </div>
+          </div>
+          <a href="#" class="hover:text-dark-text-primary">Compare</a>
+          <a href="#" class="hover:text-dark-text-primary">Pricing</a>
+          <a href="#" class="hover:text-dark-text-primary">Docs</a>
+          <a href="#" class="hover:text-dark-text-primary">Changelog</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-sm">
+        <button type="button" aria-label="Toggle theme" class="w-8 h-8 rounded bg-dark-surface-2 border border-dark-border text-dark-text-secondary hover:text-dark-text-primary flex items-center justify-center">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        </button>
+        <a href="#" class="h-[36px] px-md rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent flex items-center gap-xs shrink-0 whitespace-nowrap">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"></rect><rect x="13" y="3" width="8" height="8"></rect><rect x="3" y="13" width="8" height="8"></rect><rect x="13" y="13" width="8" height="8"></rect></svg>
+          <span>Download</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="relative overflow-hidden pt-20 pb-24">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col items-center text-center">
+        <a href="#" class="px-md py-xs rounded-full bg-dark-accent-subtle border border-dark-accent/50 text-meta text-dark-accent font-emphasis mb-lg inline-flex items-center gap-sm">
+          <span class="w-2 h-2 rounded-full bg-dark-accent mote-dot-glow"></span>
+          <span>Mote 0.3 is here — see what&#39;s new</span>
+        </a>
+
+        <h1 class="font-title text-[64px] leading-tight tracking-tight font-semibold text-dark-text-primary max-w-[920px]">
+          Every repo. Every account. One quiet place.
+        </h1>
+        <p class="mt-lg text-[18px] leading-relaxed text-dark-text-secondary max-w-[680px]">
+          A fast desktop Git client with worktrees, unlimited accounts, multi-repo workspaces and a built-in terminal.
+        </p>
+
+        <div class="mt-2xl flex items-center gap-md">
+          <a href="#" class="h-[44px] px-xl rounded bg-dark-accent text-emphasis font-emphasis text-dark-on-accent flex items-center gap-sm shrink-0 whitespace-nowrap">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8"></rect><rect x="13" y="3" width="8" height="8"></rect><rect x="3" y="13" width="8" height="8"></rect><rect x="13" y="13" width="8" height="8"></rect></svg>
+            <span>Download for Windows</span>
+          </a>
+          <a href="#" class="h-[44px] px-xl rounded bg-dark-surface-2 border border-dark-border-strong text-emphasis font-emphasis text-dark-text-primary hover:bg-dark-surface-3 flex items-center gap-sm shrink-0 whitespace-nowrap">
+            <span>Download for Linux</span>
+          </a>
+        </div>
+        <p class="mt-sm text-meta text-dark-text-secondary">Free · Windows and Linux · macOS coming soon</p>
+
+        <!-- Framed App Screenshot with Soft Amber Glow -->
+        <div class="mt-12 relative w-[1080px]">
+          <div class="absolute -inset-10 mote-ambient-glow pointer-events-none"></div>
+          <div class="relative rounded-lg bg-dark-surface-1 border border-dark-border-strong shadow-2xl overflow-hidden">
+            <div class="w-[1080px] h-[675px] overflow-hidden relative bg-dark-bg-base">
+              <iframe src="../repository-workspace/RepositoryWorkspace.html" title="Mote Repository Workspace" class="app-frame-scale border-0 pointer-events-none" tabindex="-1"></iframe>
+            </div>
+          </div>
+          <div class="mt-md flex items-center justify-center gap-2xl text-dense text-dark-text-secondary">
+            <span>Fast startup</span>
+            <span>·</span>
+            <span>Low memory</span>
+            <span>·</span>
+            <span>Works offline</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. STAT STRIP -->
+    <section class="border-y border-dark-border bg-dark-surface-1 py-12">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-4 gap-lg text-center">
+        <div class="p-md rounded-lg bg-dark-surface-2 border border-dark-border">
+          <div class="text-page-title font-semibold text-dark-accent">Unlimited accounts</div>
+          <div class="text-dense text-dark-text-secondary mt-xs">No paywall per seat or host</div>
+        </div>
+        <div class="p-md rounded-lg bg-dark-surface-2 border border-dark-border">
+          <div class="text-page-title font-semibold text-dark-text-primary">3 providers</div>
+          <div class="text-dense text-dark-text-secondary mt-xs">GitHub, GitLab, Codeberg</div>
+        </div>
+        <div class="p-md rounded-lg bg-dark-surface-2 border border-dark-border">
+          <div class="text-page-title font-semibold text-dark-success">Zero telemetry</div>
+          <div class="text-dense text-dark-text-secondary mt-xs">Your repos never leave disk</div>
+        </div>
+        <div class="p-md rounded-lg bg-dark-surface-2 border border-dark-border">
+          <div class="text-page-title font-semibold text-dark-info">Native Rust app</div>
+          <div class="text-dense text-dark-text-secondary mt-xs">CPU-rendered, no Electron</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. PROBLEM AND PROMISE -->
+    <section class="py-24">
+      <div class="max-w-[1200px] mx-auto px-lg">
+        <h2 class="text-[36px] leading-tight font-semibold text-dark-text-primary text-center mb-12">Git tools got heavy and gated</h2>
+        <div class="grid grid-cols-2 gap-xl">
+          <div class="rounded-lg bg-dark-surface-1 border border-dark-border p-xl flex flex-col gap-lg">
+            <div class="text-emphasis font-emphasis text-dark-danger">What slows you down</div>
+            <div class="flex flex-col gap-md text-dense">
+              <div><div class="font-emphasis text-dark-text-primary">Paywalled accounts and private repos</div><div class="text-dark-text-secondary">Splitting work and personal GitHub shouldn&#39;t require a subscription.</div></div>
+              <div><div class="font-emphasis text-dark-text-primary">Slow Electron wrappers</div><div class="text-dark-text-secondary">Hundreds of megabytes of RAM just to inspect a diff or commit graph.</div></div>
+              <div><div class="font-emphasis text-dark-text-primary">One repo at a time</div><div class="text-dark-text-secondary">Switching windows constantly across api-gateway, mobile-app, and docs-site.</div></div>
+            </div>
+          </div>
+          <div class="rounded-lg bg-dark-surface-1 border border-dark-accent/50 p-xl flex flex-col gap-lg">
+            <div class="text-emphasis font-emphasis text-dark-accent">How Mote answers</div>
+            <div class="flex flex-col gap-md text-dense">
+              <div><div class="font-emphasis text-dark-text-primary">Unlimited accounts, any provider</div><div class="text-dark-text-secondary">Run personal, work, and codeberg side-by-side with automatic repo mapping.</div></div>
+              <div><div class="font-emphasis text-dark-text-primary">Native Rust and CPU rendering</div><div class="text-dark-text-secondary">Instant startup, crisp typography, and predictable low memory usage.</div></div>
+              <div><div class="font-emphasis text-dark-text-primary">Multi-repo workspaces &amp; worktrees</div><div class="text-dark-text-secondary">Fetch, search, and branch across every repository in one quiet window.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. FEATURE SHOWCASE (4 alternating rows) -->
+    <section class="py-24 border-t border-dark-border">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-24">
+        <!-- Row 1 -->
+        <div class="grid grid-cols-2 gap-12 items-center">
+          <div class="flex flex-col gap-md">
+            <h3 class="text-[28px] leading-tight font-semibold text-dark-text-primary">Worktrees as first-class citizens</h3>
+            <p class="text-dark-text-secondary">Keep main, feat/auth-refresh, and fix/token-expiry checked out simultaneously. Never stash half-finished work just to review a pull request.</p>
+            <ul class="flex flex-col gap-xs text-dense text-dark-text-primary">
+              <li>+ Create or switch worktrees in two clicks</li>
+              <li>+ Per-worktree terminal sessions and status</li>
+              <li>+ Safe removal warnings for dirty files</li>
+            </ul>
+            <a href="#" class="text-dense font-emphasis text-dark-accent hover:underline mt-xs">Learn more →</a>
+          </div>
+          <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[560px] h-[350px] relative">
+            <iframe src="../worktrees/Worktrees.html" title="Mote Worktrees" class="app-frame-sm border-0 pointer-events-none" tabindex="-1"></iframe>
+          </div>
+        </div>
+
+        <!-- Row 2 (Reversed) -->
+        <div class="grid grid-cols-2 gap-12 items-center">
+          <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[560px] h-[350px] relative">
+            <iframe src="../accounts/Accounts.html" title="Mote Accounts" class="app-frame-sm border-0 pointer-events-none" tabindex="-1"></iframe>
+          </div>
+          <div class="flex flex-col gap-md">
+            <h3 class="text-[28px] leading-tight font-semibold text-dark-text-primary">All your accounts, any provider</h3>
+            <p class="text-dark-text-secondary">Connect personal (GitHub), work (GitHub), and codeberg at once. Mote reads your SSH config and picks the right identity automatically.</p>
+            <ul class="flex flex-col gap-xs text-dense text-dark-text-primary">
+              <li>+ Unlimited accounts per provider</li>
+              <li>+ Automatic repo-to-account mapping rules</li>
+              <li>+ Tokens stored in your OS keychain</li>
+            </ul>
+            <a href="#" class="text-dense font-emphasis text-dark-accent hover:underline mt-xs">Learn more →</a>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="grid grid-cols-2 gap-12 items-center">
+          <div class="flex flex-col gap-md">
+            <h3 class="text-[28px] leading-tight font-semibold text-dark-text-primary">See every repo at once</h3>
+            <p class="text-dark-text-secondary">Group api-gateway, mobile-app, and docs-site into a workspace. Run bulk fetches, search across codebases, and track every branch in one view.</p>
+            <ul class="flex flex-col gap-xs text-dense text-dark-text-primary">
+              <li>+ Bulk fetch, pull, and branch checkout</li>
+              <li>+ Cross-repo commit and file search</li>
+              <li>+ Unified inbox across all providers</li>
+            </ul>
+            <a href="#" class="text-dense font-emphasis text-dark-accent hover:underline mt-xs">Learn more →</a>
+          </div>
+          <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[560px] h-[350px] relative">
+            <iframe src="../workspaces/Workspaces.html" title="Mote Multi-Repo Workspaces" class="app-frame-sm border-0 pointer-events-none" tabindex="-1"></iframe>
+          </div>
+        </div>
+
+        <!-- Row 4 (Reversed) -->
+        <div class="grid grid-cols-2 gap-12 items-center">
+          <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong overflow-hidden w-[560px] h-[350px] relative">
+            <iframe src="../terminal-dock/TerminalDock.html" title="Mote Terminal Dock" class="app-frame-sm border-0 pointer-events-none" tabindex="-1"></iframe>
+          </div>
+          <div class="flex flex-col gap-md">
+            <h3 class="text-[28px] leading-tight font-semibold text-dark-text-primary">A real terminal built in</h3>
+            <p class="text-dark-text-secondary">Drop into a Ghostty-quality CPU-rendered terminal docked right below your diff. Split panes, clickable file paths, and instant scrollback search.</p>
+            <ul class="flex flex-col gap-xs text-dense text-dark-text-primary">
+              <li>+ Imports your existing Ghostty config</li>
+              <li>+ Dedicated sessions per repo and worktree</li>
+              <li>+ Semantic prompt jump and URL detection</li>
+            </ul>
+            <a href="#" class="text-dense font-emphasis text-dark-accent hover:underline mt-xs">Learn more →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. COMMIT GRAPH HIGHLIGHT -->
+    <section class="py-24 bg-dark-surface-1 border-y border-dark-border">
+      <div class="max-w-[1200px] mx-auto px-lg text-center flex flex-col items-center gap-lg">
+        <h2 class="text-[36px] leading-tight font-semibold text-dark-text-primary">A history you can actually read.</h2>
+        <div class="w-full rounded-lg bg-dark-bg-base border border-dark-border p-xl font-mono text-mono-md text-left flex flex-col gap-sm">
+          <div class="flex items-center gap-md"><span class="w-3 h-3 rounded-full bg-dark-accent mote-dot-glow"></span><span class="text-dark-accent font-emphasis">HEAD → feat/auth-refresh</span><span class="text-dark-text-primary">a4f91c2 Rotate refresh tokens and revoke token family on reuse</span></div>
+          <div class="flex items-center gap-md pl-1"><span class="w-2 h-2 rounded-full bg-lane-1"></span><span class="text-dark-info">main</span><span class="text-dark-text-secondary">8c21d09 Fix Redis TTL race condition on concurrent refresh</span></div>
+          <div class="flex items-center gap-md pl-4"><span class="w-2 h-2 rounded-full bg-lane-4"></span><span class="text-dark-success">fix/token-expiry</span><span class="text-dark-text-secondary">3e7b901 Add clock skew leeway to JWT validation</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. KEYBOARD-FIRST BAND -->
+    <section class="py-24">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-2 gap-12 items-center">
+        <div>
+          <h2 class="text-[36px] leading-tight font-semibold text-dark-text-primary">Everything is one Ctrl+K away.</h2>
+          <p class="mt-md text-dark-text-secondary">Switch repositories, create worktrees, stage hunks, or jump to any pull request without touching your mouse.</p>
+        </div>
+        <div class="rounded-lg bg-dark-surface-1 border border-dark-border-strong p-md shadow-xl flex flex-col gap-xs">
+          <div class="h-[36px] px-md rounded bg-dark-bg-base border border-dark-accent flex items-center justify-between text-dense">
+            <span>Switch worktree…</span>
+            <kbd class="font-mono text-mono-sm text-dark-accent">Ctrl+Shift+W</kbd>
+          </div>
+          <div class="h-[32px] px-md rounded bg-dark-accent-subtle text-dense text-dark-accent flex items-center justify-between"><span>api-gateway · feat/auth-refresh</span><span>Worktree</span></div>
+          <div class="h-[32px] px-md rounded text-dense text-dark-text-primary flex items-center justify-between"><span>mobile-app · main</span><span class="text-dark-text-secondary">Repository</span></div>
+          <div class="h-[32px] px-md rounded text-dense text-dark-text-primary flex items-center justify-between"><span>Fetch all workspace repos</span><kbd class="font-mono text-mono-sm text-dark-text-secondary">Ctrl+Shift+F</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SPEED AND PRIVACY + 8. PROVIDER ROW -->
+    <section class="py-24 border-t border-dark-border bg-dark-surface-1">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-12">
+        <div class="grid grid-cols-2 gap-xl">
+          <div class="rounded-lg bg-dark-surface-2 border border-dark-border p-xl flex flex-col gap-sm">
+            <div class="text-section-title font-semibold text-dark-text-primary">Fast by design</div>
+            <p class="text-dense text-dark-text-secondary">Opens 100k-commit repositories quickly with lazy graph loading and native Rust threading.</p>
+            <div class="mt-sm font-mono text-mono-md text-dark-accent">~180 MB RAM · 4.2 ms graph frame</div>
+          </div>
+          <div class="rounded-lg bg-dark-surface-2 border border-dark-border p-xl flex flex-col gap-sm">
+            <div class="text-section-title font-semibold text-dark-text-primary">Private by default</div>
+            <p class="text-dense text-dark-text-secondary">Zero telemetry. Tokens stay in your OS keychain and your repositories never leave your machine.</p>
+            <div class="mt-sm font-mono text-mono-md text-dark-success">0 analytics · Works 100% offline</div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between p-lg rounded-lg bg-dark-bg-base border border-dark-border text-dense">
+          <span class="text-dark-text-secondary font-emphasis">Supported hosts:</span>
+          <span class="font-emphasis text-dark-text-primary">GitHub</span>
+          <span class="font-emphasis text-dark-text-primary">GitLab</span>
+          <span class="font-emphasis text-dark-accent">Codeberg / Forgejo</span>
+          <span class="font-emphasis text-dark-text-primary">Gitea</span>
+          <span class="text-dark-text-secondary">Any Git over HTTPS or SSH</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. COMPARISON TEASER & 10. FAQ PREVIEW -->
+    <section class="py-24">
+      <div class="max-w-[1200px] mx-auto px-lg grid grid-cols-2 gap-12">
+        <div class="flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <h2 class="text-[28px] font-semibold text-dark-text-primary">How Mote stacks up</h2>
+            <a href="#" class="text-dense text-dark-accent hover:underline">See the full comparison →</a>
+          </div>
+          <div class="rounded-lg bg-dark-surface-1 border border-dark-border divide-y divide-dark-border text-dense">
+            <div class="h-[40px] px-md grid grid-cols-3 items-center text-meta text-dark-text-secondary font-emphasis"><span>Feature</span><span class="text-dark-accent">Mote</span><span>Other clients</span></div>
+            <div class="h-[40px] px-md grid grid-cols-3 items-center"><span>Unlimited accounts</span><span class="text-dark-success font-emphasis">Included</span><span class="text-dark-text-secondary">Paid / 1 max</span></div>
+            <div class="h-[40px] px-md grid grid-cols-3 items-center"><span>Codeberg support</span><span class="text-dark-success font-emphasis">Native</span><span class="text-dark-text-secondary">Rare</span></div>
+            <div class="h-[40px] px-md grid grid-cols-3 items-center"><span>Built-in terminal</span><span class="text-dark-success font-emphasis">Ghostty-grade</span><span class="text-dark-text-secondary">Basic / None</span></div>
+            <div class="h-[40px] px-md grid grid-cols-3 items-center"><span>Price</span><span class="text-dark-accent font-emphasis">$0</span><span class="text-dark-text-secondary">$48–$99/yr</span></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <h2 class="text-[28px] font-semibold text-dark-text-primary mb-xs">Quick answers</h2>
+          <div class="p-md rounded bg-dark-surface-1 border border-dark-border text-dense"><div class="font-emphasis text-dark-text-primary">Is Mote free?</div><div class="text-dark-text-secondary mt-xs">Yes — $0 with no gated features, seat limits, or telemetry.</div></div>
+          <div class="p-md rounded bg-dark-surface-1 border border-dark-border text-dense"><div class="font-emphasis text-dark-text-primary">Which platforms?</div><div class="text-dark-text-secondary mt-xs">Windows and Linux today. macOS is coming soon.</div></div>
+          <div class="p-md rounded bg-dark-surface-1 border border-dark-border text-dense"><div class="font-emphasis text-dark-text-primary">Does it replace the git CLI?</div><div class="text-dark-text-secondary mt-xs">No — it uses standard Git and pairs with a full built-in terminal.</div></div>
+          <div class="p-md rounded bg-dark-surface-1 border border-dark-border text-dense"><div class="font-emphasis text-dark-text-primary">Where are my credentials stored?</div><div class="text-dark-text-secondary mt-xs">In your OS keychain or encrypted local store, never plain text.</div></div>
+          <div class="p-md rounded bg-dark-surface-1 border border-dark-border text-dense"><div class="font-emphasis text-dark-text-primary">How does it handle multiple accounts?</div><div class="text-dark-text-secondary mt-xs">Automatic repo-to-account rules and SSH host alias mapping.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FINAL CTA -->
+    <section class="py-24 border-t border-dark-border bg-dark-surface-1 text-center">
+      <div class="max-w-[1200px] mx-auto px-lg flex flex-col items-center gap-lg">
+        <span class="w-4 h-4 rounded-full bg-dark-accent mote-dot-glow"></span>
+        <h2 class="text-[48px] leading-tight font-semibold text-dark-text-primary">Try Mote today</h2>
+        <div class="flex items-center gap-md">
+          <a href="#" class="h-[44px] px-xl rounded bg-dark-accent text-emphasis font-emphasis text-dark-on-accent flex items-center shrink-0 whitespace-nowrap">Download for Windows</a>
+          <a href="#" class="h-[44px] px-xl rounded bg-dark-surface-2 border border-dark-border-strong text-emphasis font-emphasis text-dark-text-primary flex items-center shrink-0 whitespace-nowrap">Download for Linux</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- GLOBAL FOOTER -->
+  <footer class="border-t border-dark-border bg-dark-bg-base py-16">
+    <div class="max-w-[1200px] mx-auto px-lg flex flex-col gap-12">
+      <div class="grid grid-cols-5 gap-xl">
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center gap-sm"><span class="w-2.5 h-2.5 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-emphasis text-dark-text-primary">Mote</span></div>
+          <p class="text-meta text-dark-text-secondary">A fast, quiet desktop Git client for every repo and account.</p>
+        </div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary">
+          <span class="font-emphasis text-dark-text-primary mb-xs">Product</span>
+          <a href="#">Features</a><a href="#">Download</a><a href="#">Pricing</a><a href="#">Changelog</a><a href="#">Roadmap</a>
+        </div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary">
+          <span class="font-emphasis text-dark-text-primary mb-xs">Resources</span>
+          <a href="#">Docs</a><a href="#">Compare</a><a href="#">FAQ</a><a href="#">Blog</a>
+        </div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary">
+          <span class="font-emphasis text-dark-text-primary mb-xs">Company</span>
+          <a href="#">About</a><a href="#">Privacy</a><a href="#">Contact</a>
+        </div>
+        <div class="flex flex-col gap-xs text-dense text-dark-text-secondary">
+          <span class="font-emphasis text-dark-text-primary mb-xs">Legal</span>
+          <a href="#">Terms</a><a href="#">Privacy policy</a>
+        </div>
+      </div>
+      <div class="pt-lg border-t border-dark-border flex items-center justify-between text-meta text-dark-text-secondary">
+        <span>Made by DevCharles · © 2026 Mote</span>
+        <div class="flex items-center gap-md">
+          <select aria-label="Language" class="h-[24px] px-xs rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary focus:outline-none focus:border-dark-accent focus:ring-1 focus:ring-dark-accent"><option selected>English</option></select>
+          <button type="button" class="h-[24px] px-sm rounded-sm bg-dark-surface-1 border border-dark-border text-meta text-dark-text-primary">Dark theme</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+
+
+</body></html>

@@ -1,0 +1,16 @@
+[package]
+name = "mote-core"
+description = "Mote's Git engine: repositories, status, commit graph, diffs, blame and history operations."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+git2.workspace = true
+
+[lints]
+workspace = true

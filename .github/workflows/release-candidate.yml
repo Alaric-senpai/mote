@@ -1,0 +1,105 @@
+name: release-candidate
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to validate
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    if: vars.RELEASE_AUTOMATION == 'enabled' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+      - name: Resolve the release tag
+        id: tag
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            tag="${{ inputs.tag }}"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          case "$tag" in
+            v*) ;;
+            *) echo "::error::A release tag must start with v"; exit 1 ;;
+          esac
+      - name: Require the tag to be on dev
+        shell: bash
+        run: |
+          git fetch --no-tags origin dev
+          if ! git merge-base --is-ancestor "${{ steps.tag.outputs.tag }}" origin/dev; then
+            echo "::error::Tag ${{ steps.tag.outputs.tag }} is not on dev"
+            exit 1
+          fi
+      - name: Require the version and notes to match
+        shell: bash
+        run: |
+          tag="${{ steps.tag.outputs.tag }}"
+          version="$(cat VERSION)"
+          if [ "v$version" != "$tag" ]; then
+            echo "::error::VERSION ($version) does not match the tag ($tag)"
+            exit 1
+          fi
+          if [ ! -f "release-notes/$tag.md" ]; then
+            echo "::error::release-notes/$tag.md is missing"
+            exit 1
+          fi
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Verify release consistency
+        run: cargo xtask release verify "${{ steps.tag.outputs.tag }}"
+      - name: Run the full check suite
+        run: cargo xtask ci
+      - name: Run the benchmark suite
+        run: cargo xtask bench
+      - name: Run the packaging dry run
+        run: |
+          cargo xtask dist stage --os linux
+          cargo xtask dist verify target/dist
+
+  promote:
+    name: promote
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+      - name: Open the release pull request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          if gh pr list --base main --head dev --state open --json number --jq 'length' | grep -qx '0'; then
+            gh pr create --base main --head dev \
+              --title "Release $tag" \
+              --body-file "release-notes/$tag.md" \
+              --label release
+          else
+            echo "A release pull request is already open."
+          fi

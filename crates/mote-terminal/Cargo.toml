@@ -1,0 +1,23 @@
+[package]
+name = "mote-terminal"
+description = "Terminal integration built on cpui-ghostty, including pseudo-terminal sessions."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+cpui-ghostty = { workspace = true, optional = true }
+
+[features]
+default = []
+# The terminal engine builds a native library with Zig 0.17 and the Ghostty
+# sources. Enable this feature in an environment where that toolchain is
+# available.
+terminal = ["dep:cpui-ghostty"]
+
+[lints]
+workspace = true

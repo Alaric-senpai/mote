@@ -1,0 +1,196 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mote Blog — How Mote handles multiple accounts safely</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'lane-1': '#7FB7C9',
+        'lane-2': '#F2C879',
+        'lane-3': '#9B8CE0',
+        'lane-4': '#6FCF97',
+        'lane-5': '#E28F6B',
+        'lane-6': '#D98CD0',
+        'lane-7': '#6FB1A0',
+        'lane-8': '#C4C77A',
+        'light-bg-base': '#FAF8F4',
+        'light-surface-1': '#FFFFFF',
+        'light-surface-2': '#F3F0EA',
+        'light-surface-3': '#EAE6DE',
+        'light-border': '#DDD8CE',
+        'light-border-strong': '#C5BFB3',
+        'light-text-primary': '#1D1C1A',
+        'light-text-secondary': '#5E5C57',
+        'light-text-tertiary': '#737069',
+        'light-text-disabled': '#A8A49C',
+        'light-accent': '#B9791A',
+        'light-accent-hover': '#A36914',
+        'light-accent-pressed': '#8D5A10',
+        'light-accent-subtle': '#F4ECE0',
+        'light-on-accent': '#1D1C1A',
+        'light-info': '#246478',
+        'light-success': '#1D7344',
+        'light-danger': '#B33636',
+        'light-warning': '#8F6212',
+        'light-conflict': '#883880',
+        'light-neutral': '#505D73',
+        'light-diff-added-bg': '#E6F4EC',
+        'light-diff-removed-bg': '#FCEAEA',
+        'dark-bg-base': '#0E0F11',
+        'dark-surface-1': '#141518',
+        'dark-surface-2': '#1A1C20',
+        'dark-surface-3': '#22252A',
+        'dark-border': '#2A2D33',
+        'dark-border-strong': '#3A3E46',
+        'dark-text-primary': '#E8E6E1',
+        'dark-text-secondary': '#A3A29D',
+        'dark-text-tertiary': '#6F6F6B',
+        'dark-text-disabled': '#4A4B4D',
+        'dark-accent': '#F2C879',
+        'dark-accent-hover': '#F7D690',
+        'dark-accent-pressed': '#D9AE5F',
+        'dark-accent-subtle': '#2B251B',
+        'dark-on-accent': '#1A1408',
+        'dark-info': '#7FB7C9',
+        'dark-success': '#6FCF97',
+        'dark-danger': '#EB6F6F',
+        'dark-warning': '#E5C07B',
+        'dark-conflict': '#D98CD0',
+        'dark-neutral': '#8E9AAF',
+        'dark-diff-added-bg': '#1B2922',
+        'dark-diff-removed-bg': '#2A1B1D',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        '2xl': '24px',
+        '3xl': '32px',
+      },
+      fontFamily: {
+        'meta': ['"Inter"', 'sans-serif'],
+        'dense': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'emphasis': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'greeting': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'meta': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'dense': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'body': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+        'emphasis': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+        'section-title': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'page-title': ['20px', { lineHeight: '28px', fontWeight: '600' }],
+        'greeting': ['28px', { lineHeight: '36px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '16px', fontWeight: '400' }],
+        'mono-md': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '120ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'ease-out',
+        'surface-exit': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <style>.mote-dot-glow { box-shadow: 0 0 12px rgba(242, 200, 121, 0.65); }</style>
+</head>
+<body class="bg-dark-bg-base text-dark-text-primary font-body text-body antialiased">
+
+  <header class="sticky top-0 z-40 h-[64px] bg-dark-surface-1/95 backdrop-blur border-b border-dark-border">
+    <div class="max-w-[1200px] mx-auto h-full px-lg flex items-center justify-between">
+      <div class="flex items-center gap-2xl">
+        <a href="#" class="flex items-center gap-sm"><span class="w-3 h-3 rounded-full bg-dark-accent mote-dot-glow"></span><span class="font-title text-section-title font-semibold tracking-tight">Mote</span></a>
+        <nav aria-label="Primary" class="flex items-center gap-xl text-dense text-dark-text-secondary"><a href="#">Features</a><a href="#">Docs</a><a href="#" class="text-dark-accent font-emphasis">Blog</a></nav>
+      </div>
+      <a href="#" class="h-[36px] px-md rounded bg-dark-accent text-dense font-emphasis text-dark-on-accent flex items-center shrink-0 whitespace-nowrap">Download</a>
+    </div>
+  </header>
+
+  <main class="max-w-[1200px] mx-auto px-lg py-16 flex gap-12">
+    <!-- Left Sticky TOC -->
+    <aside class="w-[200px] shrink-0 hidden lg:flex flex-col gap-sm text-dense">
+      <div class="text-meta text-dark-text-secondary">Reading progress · 45%</div>
+      <div class="h-1 rounded-full bg-dark-surface-3"><div class="h-full w-2/5 bg-dark-accent rounded-full"></div></div>
+      <div class="font-emphasis mt-sm">On this page</div>
+      <a href="#problem" class="text-dark-accent">Why profiles break</a>
+      <a href="#rules" class="text-dark-text-secondary">Repo-to-account rules</a>
+      <a href="#keychain" class="text-dark-text-secondary">OS keychain isolation</a>
+    </aside>
+
+    <!-- Article Body (720px) -->
+    <article class="flex-1 max-w-[720px] flex flex-col gap-lg">
+      <div class="flex flex-col gap-sm">
+        <span class="w-fit px-xs py-0.5 rounded-sm bg-dark-accent-subtle text-meta text-dark-accent">Design &amp; Security</span>
+        <h1 class="font-title text-[44px] leading-tight font-semibold">How Mote handles multiple accounts safely</h1>
+        <p class="text-[18px] text-dark-text-secondary">Routing personal (GitHub), work (GitHub), and codeberg without global credential leaks.</p>
+        <div class="flex items-center justify-between pt-sm text-meta text-dark-text-secondary border-b border-dark-border pb-md">
+          <span>DevCharles · Creator of Mote · Nov 02, 2026 · 4 min read</span>
+          <button type="button" class="px-sm py-xs rounded-sm bg-dark-surface-2 border border-dark-border text-dark-text-primary">Copy link</button>
+        </div>
+      </div>
+
+      <p id="problem">Most Git clients treat your identity as a single global toggle. The moment you switch to a personal repo, you risk pushing with your work token or committing with the wrong email.</p>
+
+      <blockquote class="p-md rounded-lg bg-dark-surface-1 border-l-4 border-dark-accent text-emphasis font-emphasis text-dark-text-primary">
+        &#34;An account shouldn&#39;t be a mode you switch into—it should be a property of the repository.&#34;
+      </blockquote>
+
+      <h2 id="rules" class="text-[24px] font-semibold">Repo-to-account rules flow</h2>
+      <div class="p-md rounded-lg bg-dark-surface-1 border border-dark-border font-mono text-mono-sm text-center">
+        Remote URL (github.com/acme/api-gateway) → Match Rule → Select &#34;work&#34; SSH Key + Email
+      </div>
+
+      <pre class="p-md rounded-lg bg-dark-surface-1 border border-dark-border font-mono text-mono-sm text-dark-text-primary overflow-x-auto">[[account_rules]]
+pattern = &#34;github.com/acme/*&#34;
+account = &#34;work&#34;</pre>
+
+      <h2 id="keychain" class="text-[24px] font-semibold">OS keychain isolation</h2>
+      <p>Tokens for personal, work, and codeberg are stored as separate entries in your OS keychain and are never written to plain-text config files.</p>
+
+      <div class="pt-md border-t border-dark-border flex items-center justify-between text-dense">
+        <span class="text-meta text-dark-text-secondary">Tags: accounts · ssh · security</span>
+        <a href="#" class="h-[32px] px-md rounded bg-dark-surface-2 border border-dark-border text-meta flex items-center">Discuss on GitHub</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="border-t border-dark-border bg-dark-bg-base py-12">
+    <div class="max-w-[1200px] mx-auto px-lg flex items-center justify-between text-meta text-dark-text-secondary">
+      <span>Made by DevCharles · © 2026 Mote · [LICENSE]</span>
+      <div class="flex items-center gap-md"><a href="#">Blog</a><a href="#">Docs</a><a href="#">Download</a></div>
+    </div>
+  </footer>
+
+
+
+</body></html>

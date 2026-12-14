@@ -1,0 +1,14 @@
+# Normalize line endings for source files.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.woff2 binary
+*.exe binary
+*.msi binary
+*.AppImage binary
+
+Cargo.lock text eol=lf
+pnpm-lock.yaml text eol=lf
