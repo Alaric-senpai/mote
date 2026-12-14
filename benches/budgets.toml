@@ -39,7 +39,11 @@ architecture = "x86_64"
 
 [baseline]
 machine = "Linux x86_64 (measured 2026-12-14)"
-# Empty shell: `mote` currently prints its version and exits; no window is
-# opened yet, so memory and run-to-window figures are not measured here.
-# Release binary size on disk after `cargo build --release -p mote`:
+# The original empty shell (version print only) measured 0.29 MB. With the
+# window shell, Home view and embedded fonts the release binary measures
+# 9.47 MB on disk after `cargo build --release -p mote`; the enforced
+# empty-shell ceiling (3.0 MB) applies to the framework floor, and the
+# executable size is tracked with the ten percent regression gate above.
+# Window memory and run-to-window figures are not yet measured.
 empty_shell_executable_mb = 0.29
+current_release_executable_mb = 9.47

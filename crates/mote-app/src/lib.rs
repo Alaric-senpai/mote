@@ -8,5 +8,14 @@
 
 #![forbid(unsafe_code)]
 
+pub mod app;
+pub mod components;
+pub mod gallery;
+pub mod home;
+pub mod theme;
+
+pub use app::{MoteApp, Screen, run};
+pub use theme::fonts;
+
 /// The user-facing name of the application.
 pub const NAME: &str = "Mote";

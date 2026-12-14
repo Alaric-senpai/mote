@@ -15,8 +15,8 @@ Status values follow `AGENTS.md` section 6.1.
 
 | # | Screen | File | Module | Phase | Status | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| 00 | Design Scheme | tokens/00-design-scheme.png | mote-app | 1 | pending | Design tokens, type scale and component reference for both themes. |
-| 01 | Home | app/01-home.png | mote-app | 1 | pending | Default dark theme; light theme uses the same layout and tokens. |
+| 00 | Design Scheme | tokens/00-design-scheme.png | mote-app | 1 | pending | Tokens implemented in `crates/mote-app/src/theme.rs` and verified by theme tests and the gallery render. The reference sheet layout itself is not reproduced pixel-for-pixel (channel diff 19.4%); owner decision pending on token-source equivalence. |
+| 01 | Home | app/01-home.png | mote-app | 1 | matched | Verified with `cargo xtask design check` in dark and light (01 dark: mean channel diff 7.55, 8.43% of channels over tolerance 16; residual is text anti-aliasing). Shared shell: title bar, 48px rail, terminal handle, status bar. |
 | 02 | Repositories | app/02-repositories.png | mote-app | 4 | pending |  |
 | 03 | Repository Workspace | app/03-repository-workspace.png | mote-app | 3 | pending | Default dark theme repository workspace. |
 | 04 | Changes & Diff Viewer | app/04-changes-diff-viewer.png | mote-app | 3 | pending |  |
