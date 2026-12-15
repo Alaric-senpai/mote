@@ -9,7 +9,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// The stash and patch manager screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         sidebar(ui);
         ui.column().w_fill().h_fill().children(|ui| {
@@ -408,4 +408,90 @@ fn diff_line(ui: &mut Ui<'_>, text: &str, bg: Color, fg: Color) {
         .children(|ui| {
             ui.text(text).mono().text_size(11.0).text_color(fg);
         });
+}
+
+/// The stash manager, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let stash = snapshot.stash.clone();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("Stashes")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    if ui.button("Stash changes").small().primary().clicked() {
+                        app.dispatch_action(crate::worker::RepoAction::StashSave(
+                            "WIP from Mote".to_owned(),
+                        ));
+                    }
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if stash.is_empty() {
+                        ui.text("No stashes.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for entry in &stash {
+                        let index = entry.index;
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(format!("stash@{{{index}}}"))
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                                ui.text(entry.message.clone())
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.text(entry.oid.chars().take(7).collect::<String>())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                                ui.spacer();
+                                if ui.button("Apply").small().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::StashApply(
+                                        index,
+                                    ));
+                                }
+                                if ui.button("Pop").small().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::StashPop(index));
+                                }
+                                if ui.button("Drop").small().danger().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::StashDrop(
+                                        index,
+                                    ));
+                                }
+                            });
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
+    });
 }

@@ -173,6 +173,13 @@ impl MoteApp {
         self.repo_rx = Some(crate::worker::spawn_load(path));
     }
 
+    /// Runs one mutating action on a worker thread, when a repository is open.
+    pub fn dispatch_action(&mut self, action: crate::worker::RepoAction) {
+        if let Some(path) = self.repo_path.clone() {
+            self.repo_rx = Some(crate::worker::spawn_action(path, action));
+        }
+    }
+
     /// The repository path from the environment, when one was supplied.
     pub fn env_repository_path() -> Option<std::path::PathBuf> {
         std::env::var_os("MOTE_REPO").map(std::path::PathBuf::from)
@@ -182,7 +189,7 @@ impl MoteApp {
 impl App for MoteApp {
     fn ui(&mut self, ui: &mut Ui<'_>) {
         if self.screen.is_repository() {
-            crate::repo::render(ui, self.screen, self.repo_snapshot.as_ref());
+            crate::repo::render(ui, self);
             return;
         }
         let theme = ui.theme();

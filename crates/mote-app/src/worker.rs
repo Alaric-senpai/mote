@@ -41,6 +41,10 @@ pub struct RepoSnapshot {
 /// Loads one owned snapshot from `path` on a worker thread.
 pub fn load_snapshot(path: PathBuf) -> Result<RepoSnapshot, String> {
     let mut repo = mote_core::repo::open(&path).map_err(|e| e.to_string())?;
+    Ok(snapshot_from(&mut repo, path))
+}
+
+fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
     let head_branch = repo.head_branch();
     let head_oid = repo
         .head_oid()
@@ -49,13 +53,13 @@ pub fn load_snapshot(path: PathBuf) -> Result<RepoSnapshot, String> {
             text.chars().take(7).collect()
         })
         .unwrap_or_default();
-    let graph = mote_core::graph::load_chunk(&repo, 0, 200).unwrap_or_default();
-    let status = mote_core::status::status(&repo).unwrap_or_default();
-    let branches = mote_core::refs::branches(&repo).unwrap_or_default();
-    let tags = mote_core::refs::tags(&repo).unwrap_or_default();
-    let stash = mote_core::refs::stash_list(&mut repo).unwrap_or_default();
-    let reflog = mote_core::refs::reflog(&repo, "HEAD").unwrap_or_default();
-    Ok(RepoSnapshot {
+    let graph = mote_core::graph::load_chunk(repo, 0, 200).unwrap_or_default();
+    let status = mote_core::status::status(repo).unwrap_or_default();
+    let branches = mote_core::refs::branches(repo).unwrap_or_default();
+    let tags = mote_core::refs::tags(repo).unwrap_or_default();
+    let stash = mote_core::refs::stash_list(repo).unwrap_or_default();
+    let reflog = mote_core::refs::reflog(&*repo, "HEAD").unwrap_or_default();
+    RepoSnapshot {
         path,
         head_branch,
         head_oid,
@@ -65,7 +69,87 @@ pub fn load_snapshot(path: PathBuf) -> Result<RepoSnapshot, String> {
         tags,
         stash,
         reflog,
-    })
+    }
+}
+
+/// One mutating repository operation, applied on a worker thread.
+#[derive(Debug, Clone)]
+pub enum RepoAction {
+    /// Stage one file from the working tree into the index.
+    StageFile(String),
+    /// Remove one file from the index, keeping the working-tree copy.
+    UnstageFile(String),
+    /// Switch HEAD to an existing local branch.
+    CheckoutBranch(String),
+    /// Create a branch at a start revision.
+    CreateBranch(String, String),
+    /// Delete a local branch.
+    DeleteBranch(String),
+    /// Create a lightweight or annotated tag.
+    CreateTag(String, String, Option<String>),
+    /// Delete a tag.
+    DeleteTag(String),
+    /// Save the current working-tree changes as a stash entry.
+    StashSave(String),
+    /// Apply a stash entry without dropping it.
+    StashApply(usize),
+    /// Apply a stash entry and drop it.
+    StashPop(usize),
+    /// Drop a stash entry without applying it.
+    StashDrop(usize),
+}
+
+/// Applies one action inside a worker and returns the refreshed snapshot.
+pub fn apply_action(path: PathBuf, action: RepoAction) -> Result<RepoSnapshot, String> {
+    let mut repo = mote_core::repo::open(&path).map_err(|e| e.to_string())?;
+    let result: Result<(), String> = match &action {
+        RepoAction::StageFile(file) => {
+            mote_core::staging::stage_file(&repo, file).map_err(|e| e.to_string())
+        }
+        RepoAction::UnstageFile(file) => {
+            mote_core::staging::unstage_file(&repo, file).map_err(|e| e.to_string())
+        }
+        RepoAction::CheckoutBranch(name) => {
+            mote_core::refs::checkout_branch(&repo, name).map_err(|e| e.to_string())
+        }
+        RepoAction::CreateBranch(name, start) => mote_core::refs::create_branch(&repo, name, start)
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+        RepoAction::DeleteBranch(name) => {
+            mote_core::refs::delete_branch(&repo, name).map_err(|e| e.to_string())
+        }
+        RepoAction::CreateTag(name, target, message) => {
+            mote_core::refs::create_tag(&repo, name, target, message.as_deref())
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        }
+        RepoAction::DeleteTag(name) => {
+            mote_core::refs::delete_tag(&repo, name).map_err(|e| e.to_string())
+        }
+        RepoAction::StashSave(message) => mote_core::refs::stash_save(&mut repo, message)
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+        RepoAction::StashApply(index) => {
+            mote_core::refs::stash_apply(&mut repo, *index).map_err(|e| e.to_string())
+        }
+        RepoAction::StashPop(index) => {
+            mote_core::refs::stash_pop(&mut repo, *index).map_err(|e| e.to_string())
+        }
+        RepoAction::StashDrop(index) => {
+            mote_core::refs::stash_drop(&mut repo, *index).map_err(|e| e.to_string())
+        }
+    };
+    result?;
+    Ok(snapshot_from(&mut repo, path))
+}
+
+/// Spawns an action thread and returns its result channel.
+pub fn spawn_action(path: PathBuf, action: RepoAction) -> Receiver<Result<RepoSnapshot, String>> {
+    let (tx, rx) = channel();
+    thread::spawn(move || {
+        let _ = tx.send(apply_action(path, action));
+    });
+    rx
 }
 
 /// Spawns the loader thread and returns its result channel.

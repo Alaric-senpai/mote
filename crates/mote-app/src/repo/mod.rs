@@ -24,31 +24,30 @@ pub mod workspace;
 
 use cpui::Ui;
 
+use crate::MoteApp;
 use crate::Screen;
-use crate::worker::RepoSnapshot;
 
 /// Renders a repository screen inside the shared shell.
-pub fn render(ui: &mut Ui<'_>, screen: Screen, snapshot: Option<&RepoSnapshot>) {
-    match screen {
-        Screen::Workspace => workspace::render(ui, snapshot),
-        Screen::Changes => changes::render(ui, snapshot),
+pub fn render(ui: &mut Ui<'_>, app: &mut MoteApp) {
+    match app.screen {
+        Screen::Workspace => workspace::render(ui, app.repo_snapshot.as_ref()),
+        Screen::Changes => changes::render(ui, app),
         Screen::Conflict => conflict::render(ui),
         Screen::Rebase => rebase::render(ui),
-        Screen::Stash => stash::render(ui),
+        Screen::Stash => stash::render(ui, app),
         Screen::Settings => settings::render(ui),
         Screen::History => history::render(ui),
-        Screen::Tag => tag::render(ui),
+        Screen::Tag => tag::render(ui, app),
         Screen::Bisect => bisect::render(ui),
-        Screen::Reflog => reflog::render(ui),
+        Screen::Reflog => reflog::render(ui, app.repo_snapshot.as_ref()),
         Screen::Submodules => submodules::render(ui),
-        Screen::Branches => branches::render(ui),
+        Screen::Branches => branches::render(ui, app),
         Screen::Compare => compare::render(ui),
         Screen::Merge => merge::render(ui),
         Screen::Dialogs => dialogs::render(ui),
         Screen::Menus => menus::render(ui),
         Screen::Hooks => hooks::render(ui),
         Screen::FileTree => filetree::render(ui),
-
         _ => {}
     }
 }

@@ -12,9 +12,10 @@ fn clear() -> Color {
 }
 
 /// The changes and diff viewer screen.
-pub fn render(ui: &mut Ui<'_>, snapshot: Option<&crate::worker::RepoSnapshot>) {
-    if let Some(snapshot) = snapshot {
-        real_changes(ui, snapshot);
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    if app.repo_snapshot.is_some() {
+        let snapshot = app.repo_snapshot.clone().unwrap_or_else(|| unreachable!());
+        real_changes(ui, app, &snapshot);
         return;
     }
     shell::frame(ui, |ui| {
@@ -636,7 +637,7 @@ fn checkbox(ui: &mut Ui<'_>, label: &str) {
     });
 }
 
-fn real_changes(ui: &mut Ui<'_>, snapshot: &crate::worker::RepoSnapshot) {
+fn real_changes(ui: &mut Ui<'_>, app: &mut crate::MoteApp, snapshot: &crate::worker::RepoSnapshot) {
     let theme = ui.theme();
     shell::frame(ui, |ui| {
         shell::refs_sidebar(ui);
@@ -697,6 +698,18 @@ fn real_changes(ui: &mut Ui<'_>, snapshot: &crate::worker::RepoSnapshot) {
                                             ui.text("untracked")
                                                 .text_size(11.0)
                                                 .text_color(theme.muted_foreground);
+                                        }
+                                        ui.spacer();
+                                        let path = entry.path.clone();
+                                        if ui.button("Stage").small().clicked() {
+                                            app.dispatch_action(
+                                                crate::worker::RepoAction::StageFile(path.clone()),
+                                            );
+                                        }
+                                        if ui.button("Unstage").small().clicked() {
+                                            app.dispatch_action(
+                                                crate::worker::RepoAction::UnstageFile(path),
+                                            );
                                         }
                                     });
                             }

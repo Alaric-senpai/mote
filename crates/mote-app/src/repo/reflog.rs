@@ -9,7 +9,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// The reflog and recovery screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         sidebar(ui);
         ui.column().w_fill().h_fill().children(|ui| {
@@ -486,4 +486,66 @@ fn file_row(ui: &mut Ui<'_>, name: &str, stat: &str, stat_colour: Color) {
                 .text_color(theme.foreground);
             ui.text(stat).mono().text_size(11.0).text_color(stat_colour);
         });
+}
+
+/// The reflog view, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, snapshot: Option<&crate::worker::RepoSnapshot>) {
+    let Some(snapshot) = snapshot else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .items_center()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("Reflog")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if snapshot.reflog.is_empty() {
+                        ui.text("No reflog entries.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for entry in &snapshot.reflog {
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(entry.new_id.chars().take(7).collect::<String>())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.accent);
+                                ui.text(entry.message.clone())
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.text(entry.committer.clone())
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
+    });
 }
