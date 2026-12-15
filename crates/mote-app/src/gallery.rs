@@ -205,8 +205,8 @@ fn controls_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
         });
         ui.row().gap(8.0).items_center().children(|ui| {
             let _ = ui.button("Disabled").primary().disabled(true).clicked();
-            crate::components::initials_avatar(ui, "EV", 26.0);
-            crate::components::initials_avatar(ui, "AC", 26.0);
+            ui.avatar("Elena Vance").size(26.0);
+            ui.avatar("Alex Chen").size(26.0);
             let _ = ui.spinner();
             let _ = ui.progress(0.6);
         });
