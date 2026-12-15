@@ -44,6 +44,8 @@ impl Scratch {
         scratch.git(&["config", "user.name", "Mote Test"]);
         scratch.git(&["config", "user.email", "test@mote.invalid"]);
         scratch.git(&["config", "commit.gpgsign", "false"]);
+        scratch.git(&["config", "core.autocrlf", "false"]);
+        scratch.git(&["config", "core.eol", "lf"]);
         scratch.write("a.txt", "one\n");
         scratch.git(&["add", "a.txt"]);
         scratch.git(&["commit", "-m", "First"]);
