@@ -524,14 +524,109 @@ struct ShotScreen {
 
 const SHOT_SCREENS: &[ShotScreen] = &[
     ShotScreen {
+        id: "27",
+        view: "branches",
+        reference: "designs/app/27-branches-manager.png",
+    },
+    ShotScreen {
+        id: "28",
+        view: "compare",
+        reference: "designs/app/28-branch-compare.png",
+    },
+    ShotScreen {
+        id: "29",
+        view: "merge",
+        reference: "designs/app/29-merge-dialog.png",
+    },
+    ShotScreen {
+        id: "30",
+        view: "dialogs",
+        reference: "designs/app/30-reset-revert-and-cherry-pick-dialogs.png",
+    },
+    ShotScreen {
+        id: "38",
+        view: "menus",
+        reference: "designs/app/38-context-menus.png",
+    },
+    ShotScreen {
+        id: "51",
+        view: "hooks",
+        reference: "designs/app/51-git-hooks.png",
+    },
+    ShotScreen {
+        id: "52",
+        view: "filetree",
+        reference: "designs/app/52-file-tree-browser.png",
+    },
+    ShotScreen {
         id: "01",
         view: "home",
         reference: "designs/app/01-home.png",
     },
     ShotScreen {
+        id: "21",
+        view: "history",
+        reference: "designs/app/21-file-history-blame.png",
+    },
+    ShotScreen {
+        id: "22",
+        view: "submodules",
+        reference: "designs/app/22-submodules-lfs.png",
+    },
+    ShotScreen {
+        id: "23",
+        view: "reflog",
+        reference: "designs/app/23-reflog-recovery.png",
+    },
+    ShotScreen {
+        id: "25",
+        view: "settings",
+        reference: "designs/app/25-repository-settings-remotes.png",
+    },
+    ShotScreen {
+        id: "26",
+        view: "bisect",
+        reference: "designs/app/26-git-bisect.png",
+    },
+    ShotScreen {
+        id: "20",
+        view: "tag",
+        reference: "designs/app/20-tag-release-manager.png",
+    },
+    ShotScreen {
+        id: "19",
+        view: "stash",
+        reference: "designs/app/19-stash-patch-manager.png",
+    },
+    ShotScreen {
+        id: "16",
+        view: "rebase",
+        reference: "designs/app/16-interactive-rebase.png",
+    },
+    ShotScreen {
+        id: "08",
+        view: "conflict",
+        reference: "designs/app/08-conflict-resolver.png",
+    },
+    ShotScreen {
+        id: "04",
+        view: "changes",
+        reference: "designs/app/04-changes-diff-viewer.png",
+    },
+    ShotScreen {
         id: "00",
         view: "gallery",
         reference: "designs/tokens/00-design-scheme.png",
+    },
+    ShotScreen {
+        id: "03",
+        view: "workspace",
+        reference: "designs/app/03-repository-workspace.png",
+    },
+    ShotScreen {
+        id: "14",
+        view: "workspace",
+        reference: "designs/app/14-repository-workspace-light.png",
     },
 ];
 

@@ -10,6 +10,8 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+mote-core = { path = "../mote-core" }
+mote-gitcli = { path = "../mote-gitcli" }
 cpui.workspace = true
 cpui-render.workspace = true
 cpui-icons.workspace = true

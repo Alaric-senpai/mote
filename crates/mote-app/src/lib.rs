@@ -12,7 +12,9 @@ pub mod app;
 pub mod components;
 pub mod gallery;
 pub mod home;
+pub mod repo;
 pub mod theme;
+pub mod worker;
 
 pub use app::{MoteApp, Screen, run};
 pub use theme::fonts;

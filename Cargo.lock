@@ -1699,6 +1699,8 @@ dependencies = [
  "cpui-icons 0.3.0",
  "cpui-render 0.3.0",
  "cpui-test",
+ "mote-core",
+ "mote-gitcli",
 ]
 
 [[package]]
