@@ -62,24 +62,6 @@ pub fn mono_pill(ui: &mut Ui<'_>, label: &str) {
         });
 }
 
-/// A circular initials avatar holding the full two-letter initials.
-pub fn initials_avatar(ui: &mut Ui<'_>, initials: &str, size: f32) {
-    let theme = ui.theme();
-    ui.container(cpui::Style::row())
-        .w(size)
-        .h(size)
-        .rounded(size / 2.0)
-        .bg(theme.muted)
-        .items_center()
-        .justify_center()
-        .children(|ui| {
-            ui.text(initials)
-                .font_semibold()
-                .text_size(8.0)
-                .text_color(theme.muted_foreground);
-        });
-}
-
 /// A filled dot, for example the presence indicator or a graph node.
 pub fn dot(ui: &mut Ui<'_>, colour: Colour, size: f32) {
     ui.canvas(size, size).paint(move |p| {

@@ -134,9 +134,9 @@ fn title_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
             });
             ui.spacer();
             ui.row().gap(8.0).items_center().children(|ui| {
-                components::initials_avatar(ui, "EV", 22.0);
-                components::initials_avatar(ui, "AC", 22.0);
-                components::initials_avatar(ui, "EO", 22.0);
+                ui.avatar("Elena Vance").size(22.0);
+                ui.avatar("Alex Chen").size(22.0);
+                ui.avatar("Elena Ortiz").size(22.0);
                 components::dot(ui, Colour(theme.success), 8.0);
             });
             ui.row().gap(4.0).items_center().children(|ui| {

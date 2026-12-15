@@ -35,7 +35,19 @@ jobs:
         with:
           persist-credentials: false
       - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
-      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo xtask clippy
+
+  clippy-windows:
+    name: clippy-windows
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - run: cargo xtask clippy
 
   test:
     name: test (${{ matrix.os }})
@@ -81,13 +93,48 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
+        include:
+          - os: ubuntu-latest
+            bench_artifact: bench-linux
+          - os: windows-latest
+            bench_artifact: bench-windows
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
       - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
       - run: cargo build --release -p mote
-      # The quick benchmark gate runs here once the benchmark harness is wired.
+      # Windows runs without a recorded baseline report measurements with a
+      # clear notice and do not fail; Linux enforces the budgets.
+      - run: cargo xtask bench --quick --json target/bench.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ matrix.bench_artifact }}
+          path: target/bench.json
+          retention-days: 7
+          if-no-files-found: error
+
+  # Windows renders are compared against Windows baselines by a human reviewer
+  # as described in AGENTS.md section 6.3. They are never diffed against the
+  # Linux reference images and never gate a pull request.
+  design-windows:
+    name: design-windows
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - run: cargo xtask design shot --all --theme dark
+      - run: cargo xtask design shot --all --theme light
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: design-windows
+          path: target/design/**
+          retention-days: 7
+          if-no-files-found: error
 
   site:
     name: site

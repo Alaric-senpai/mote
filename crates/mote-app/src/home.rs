@@ -568,29 +568,29 @@ fn activity_card(ui: &mut Ui<'_>) {
                 });
             activity_row(
                 ui,
-                "EV",
+                "Elena Vance",
                 "Committed a94f2c1 in api-gateway",
                 "Elena Vance · 14m ago",
             );
             activity_row(
                 ui,
-                "MK",
+                "Marcus Klein",
                 "Merged PR #192 into main (mote-core)",
                 "Marcus Klein · 1h ago",
             );
             activity_row(
                 ui,
-                "EV",
+                "Elena Vance",
                 "Pushed 2 commits to docs-site",
                 "Elena Vance · 2h ago",
             );
         });
 }
 
-fn activity_row(ui: &mut Ui<'_>, initials: &str, line: &str, sub: &str) {
+fn activity_row(ui: &mut Ui<'_>, name: &str, line: &str, sub: &str) {
     let theme = ui.theme();
     ui.row().w_fill().gap(10.0).items_center().children(|ui| {
-        components::initials_avatar(ui, initials, 26.0);
+        ui.avatar(name).size(26.0);
         ui.column().gap(1.0).children(|ui| {
             ui.text(line).text_size(13.0).text_color(theme.foreground);
             ui.text(sub)

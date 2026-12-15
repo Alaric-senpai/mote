@@ -38,7 +38,7 @@ os = "Windows"
 architecture = "x86_64"
 
 [baseline]
-machine = "Linux x86_64 (measured 2026-12-14)"
+machine = "Linux x86_64 (measured 2026-12-15)"
 # The original empty shell (version print only) measured 0.29 MB. With the
 # window shell, Home view and embedded fonts the release binary measures
 # 9.47 MB on disk after `cargo build --release -p mote`; the enforced
@@ -47,3 +47,8 @@ machine = "Linux x86_64 (measured 2026-12-14)"
 # Window memory and run-to-window figures are not yet measured.
 empty_shell_executable_mb = 0.29
 current_release_executable_mb = 9.47
+open_repository_first_two_hundred_commits_ms = 4.385
+graph_scroll_frame_ms = 0.237
+status_fifty_thousand_files_s = 0.046
+diff_file_ms = 0.157
+blame_file_ms = 0.157

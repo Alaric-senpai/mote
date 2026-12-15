@@ -42,9 +42,10 @@ fn run(args: &[String]) -> Result<(), String> {
 
     match command {
         "test" => test(&args[1..]),
+        "clippy" => clippy(),
         "ci" => ci(),
-        "bench" => not_implemented("bench", "the benchmark harness is not wired yet"),
-        "fixtures" => not_implemented("fixtures", "the fixture generator is not wired yet"),
+        "bench" => bench(&args[1..]),
+        "fixtures" => fixtures(&args[1..]),
         "design" => design(&args[1..]),
         "progress" => not_implemented("progress", "status reporting is not wired yet"),
         "phase-todos" => phase_todos(),
@@ -69,9 +70,10 @@ fn print_usage() {
          \n\
          Commands:\n\
          \x20 test [--all]                 Test changed crates, or the whole workspace\n\
+         \x20 clippy                       Lint the whole workspace with warnings denied\n\
          \x20 ci                           Run the local continuous integration checks\n\
          \x20 bench [--quick|--baseline|--json <file>]\n\
-         \x20 fixtures                     Generate benchmark and test fixtures\n\
+         \x20 fixtures [--quick] [--force] [--output <dir>]\n\
          \x20 design shot|diff|check       Render and compare interface screens\n\
          \x20 progress                     Print project status\n\
          \x20 phase-todos                  List deferred-capability comments\n\
@@ -185,8 +187,7 @@ fn changed_packages() -> Result<Vec<String>, String> {
     Ok(packages.into_iter().collect())
 }
 
-fn ci() -> Result<(), String> {
-    run_program("cargo", &["fmt", "--all", "--", "--check"])?;
+fn clippy() -> Result<(), String> {
     run_program(
         "cargo",
         &[
@@ -197,7 +198,12 @@ fn ci() -> Result<(), String> {
             "-D",
             "warnings",
         ],
-    )?;
+    )
+}
+
+fn ci() -> Result<(), String> {
+    run_program("cargo", &["fmt", "--all", "--", "--check"])?;
+    clippy()?;
     run_program("cargo", &["test", "--workspace"])?;
 
     println!("+ cargo doc --workspace --no-deps (with RUSTDOCFLAGS=-D warnings)");
@@ -232,6 +238,267 @@ fn ci() -> Result<(), String> {
 
     println!("all checks passed");
     Ok(())
+}
+
+/// Generates the repositories the engine benchmarks and tests run against.
+fn fixtures(args: &[String]) -> Result<(), String> {
+    let mut command: Vec<&str> = vec![
+        "run",
+        "-q",
+        "--release",
+        "-p",
+        "mote-core",
+        "--example",
+        "fixtures",
+        "--",
+    ];
+    command.extend(args.iter().map(String::as_str));
+    run_program("cargo", &command)
+}
+
+struct BenchOptions {
+    quick: bool,
+    baseline: bool,
+    json: Option<String>,
+}
+
+fn parse_bench_options(args: &[String]) -> Result<BenchOptions, String> {
+    let mut options = BenchOptions {
+        quick: false,
+        baseline: false,
+        json: None,
+    };
+    let mut index = 0;
+    while index < args.len() {
+        match args[index].as_str() {
+            "--quick" => options.quick = true,
+            "--baseline" => options.baseline = true,
+            "--json" => {
+                index += 1;
+                options.json = Some(
+                    args.get(index)
+                        .ok_or_else(|| "`--json` needs a file name".to_owned())?
+                        .clone(),
+                );
+            }
+            other => return Err(format!("unknown bench option `{other}`")),
+        }
+        index += 1;
+    }
+    Ok(options)
+}
+
+/// Runs a command and returns its standard output, showing both streams.
+fn run_and_capture(program: &str, args: &[&str]) -> Result<String, String> {
+    println!("+ {program} {}", args.join(" "));
+    let output = Command::new(program)
+        .args(args)
+        .output()
+        .map_err(|error| format!("failed to start `{program}`: {error}"))?;
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    print!("{stdout}");
+    eprint!("{stderr}");
+    if !output.status.success() {
+        return Err(format!("`{program}` exited with {}", output.status));
+    }
+    Ok(stdout.into_owned())
+}
+
+struct Budgets {
+    target: Vec<(String, f64)>,
+    has_windows_baseline: bool,
+}
+
+fn parse_budgets(text: &str) -> Budgets {
+    let mut target = Vec::new();
+    let mut has_windows_baseline = false;
+    let mut section = String::new();
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if line.starts_with('[') && line.ends_with(']') {
+            section = line[1..line.len() - 1].trim().to_owned();
+            if section == "baseline.windows" {
+                has_windows_baseline = true;
+            }
+            continue;
+        }
+        if section == "target"
+            && let Some((key, value)) = line.split_once('=')
+            && let Ok(budget) = value.trim().parse::<f64>()
+        {
+            target.push((key.trim().to_owned(), budget));
+        }
+    }
+    Budgets {
+        target,
+        has_windows_baseline,
+    }
+}
+
+fn update_baseline(
+    text: &str,
+    measurements: &[(String, f64)],
+    windows: bool,
+) -> Result<String, String> {
+    let section = if windows {
+        "baseline.windows"
+    } else {
+        "baseline"
+    };
+    let header = format!("[{section}]");
+    let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
+    let existing = lines.iter().position(|line| line.trim() == header);
+    let Some(start) = existing else {
+        if !lines.is_empty() {
+            lines.push(String::new());
+        }
+        lines.push(header);
+        if windows {
+            lines.push("machine = \"Windows x86_64\"".to_owned());
+        }
+        for (key, value) in measurements {
+            lines.push(format!("{key} = {value:.3}"));
+        }
+        return Ok(format!("{}\n", lines.join("\n")));
+    };
+
+    let mut end = lines
+        .iter()
+        .enumerate()
+        .skip(start + 1)
+        .find(|(_, line)| line.trim().starts_with('['))
+        .map(|(index, _)| index)
+        .unwrap_or(lines.len());
+    for (key, value) in measurements {
+        let found = (start + 1..end).find(|&index| {
+            let line = lines[index].trim();
+            line.strip_prefix(key.as_str())
+                .is_some_and(|rest| rest.trim_start().starts_with('=') || rest.starts_with(' '))
+        });
+        if let Some(index) = found {
+            lines[index] = format!("{key} = {value:.3}");
+        } else {
+            lines.insert(end, format!("{key} = {value:.3}"));
+            end += 1;
+        }
+    }
+    Ok(format!("{}\n", lines.join("\n")))
+}
+
+fn bench(args: &[String]) -> Result<(), String> {
+    let options = parse_bench_options(args)?;
+    let fixture_args: Vec<&str> = if options.quick {
+        vec!["--quick"]
+    } else {
+        vec![]
+    };
+    let mut fixture_command: Vec<&str> = vec![
+        "run",
+        "-q",
+        "--release",
+        "-p",
+        "mote-core",
+        "--example",
+        "fixtures",
+        "--",
+    ];
+    fixture_command.extend(&fixture_args);
+    run_program("cargo", &fixture_command)?;
+
+    let mut engine_args: Vec<String> = vec!["--fixtures".to_owned(), "target/fixtures".to_owned()];
+    if options.quick {
+        engine_args.push("--quick".to_owned());
+    }
+    if let Some(json) = &options.json {
+        engine_args.push("--json".to_owned());
+        engine_args.push(json.clone());
+    }
+    let mut command: Vec<String> = vec![
+        "run".to_owned(),
+        "-q".to_owned(),
+        "--release".to_owned(),
+        "-p".to_owned(),
+        "mote-core".to_owned(),
+        "--example".to_owned(),
+        "bench_engine".to_owned(),
+        "--".to_owned(),
+    ];
+    command.extend(engine_args);
+    let command_refs: Vec<&str> = command.iter().map(String::as_str).collect();
+    let output = run_and_capture("cargo", &command_refs)?;
+
+    let mut measurements: Vec<(String, f64)> = Vec::new();
+    for line in output.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with('#') {
+            continue;
+        }
+        if let Some((key, value)) = line.split_once('=')
+            && let Ok(value) = value.trim().parse::<f64>()
+        {
+            measurements.push((key.trim().to_owned(), value));
+        }
+    }
+    if measurements.is_empty() {
+        return Err("the benchmark runner reported no measurements".to_owned());
+    }
+
+    let budgets_path = Path::new("benches/budgets.toml");
+    let budgets_text = fs::read_to_string(budgets_path)
+        .map_err(|error| format!("reading benches/budgets.toml: {error}"))?;
+    let budgets = parse_budgets(&budgets_text);
+
+    if options.baseline {
+        let updated = update_baseline(&budgets_text, &measurements, cfg!(windows))?;
+        fs::write(budgets_path, updated)
+            .map_err(|error| format!("writing benches/budgets.toml: {error}"))?;
+        println!("recorded baselines in benches/budgets.toml");
+    }
+
+    let gate = !(cfg!(windows) && !budgets.has_windows_baseline);
+    if cfg!(windows) && !budgets.has_windows_baseline {
+        println!(
+            "notice: no Windows-specific baseline is recorded in benches/budgets.toml; \
+             reporting Windows measurements without failing the job"
+        );
+    }
+
+    let mut failures = Vec::new();
+    println!("benchmark results:");
+    for (key, value) in &measurements {
+        match budgets.target.iter().find(|(name, _)| name == key) {
+            Some((_, budget)) => {
+                let failed = gate && value > budget;
+                let status = if failed {
+                    failures.push(format!("{key}: {value:.3} exceeds the target {budget:.3}"));
+                    "FAIL"
+                } else if gate {
+                    "PASS"
+                } else {
+                    "NOT GATED"
+                };
+                println!("  {key}: {value:.3} (target {budget:.3}) {status}");
+            }
+            None => println!("  {key}: {value:.3} (no target)"),
+        }
+    }
+
+    if failures.is_empty() {
+        Ok(())
+    } else {
+        Err(format!(
+            "benchmark budgets failed:\n{}",
+            failures
+                .iter()
+                .map(|failure| format!("  {failure}"))
+                .collect::<Vec<_>>()
+                .join("\n")
+        ))
+    }
 }
 
 fn run_in(program: &str, args: &[&str], directory: &str) -> Result<(), String> {
@@ -303,18 +570,22 @@ fn render_shot(screen: &ShotScreen, theme: &str) -> Result<String, String> {
     Ok(out)
 }
 
-fn theme_arg(args: &[String]) -> String {
-    let mut theme = "dark";
+fn theme_arg_optional(args: &[String]) -> Option<String> {
+    let mut theme = None;
     let mut index = 0;
     while index < args.len() {
         if args[index] == "--theme"
             && let Some(value) = args.get(index + 1)
         {
-            theme = value.as_str();
+            theme = Some(value.clone());
         }
         index += 1;
     }
-    theme.to_owned()
+    theme
+}
+
+fn theme_arg(args: &[String]) -> String {
+    theme_arg_optional(args).unwrap_or_else(|| "dark".to_owned())
 }
 
 fn diff_images(rendered: &str, reference: &str) -> Result<(f64, f64), String> {
@@ -361,9 +632,23 @@ fn diff_images(rendered: &str, reference: &str) -> Result<(f64, f64), String> {
 fn design(args: &[String]) -> Result<(), String> {
     match args.first().map(String::as_str) {
         Some("shot") => {
+            if args.iter().skip(1).any(|arg| arg == "--all") {
+                let explicit = theme_arg_optional(&args[1..]);
+                let themes: Vec<String> = match explicit {
+                    Some(theme) => vec![theme],
+                    None => vec!["dark".to_owned(), "light".to_owned()],
+                };
+                for screen in SHOT_SCREENS {
+                    for theme in &themes {
+                        let out = render_shot(screen, theme)?;
+                        println!("wrote {out}");
+                    }
+                }
+                return Ok(());
+            }
             let id = args
                 .get(1)
-                .ok_or("usage: cargo xtask design shot <screen-id> [--theme dark|light]")?;
+                .ok_or("usage: cargo xtask design shot <screen-id>|--all [--theme dark|light]")?;
             let screen = shot_screen(id)?;
             let theme = theme_arg(&args[1..]);
             let out = render_shot(screen, &theme)?;
