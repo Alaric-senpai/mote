@@ -8,9 +8,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+#[cfg(unix)]
+use mote_gitcli::Cancellation;
 use mote_gitcli::{
-    Cancellation, CliError, GitCommand, TodoAction, TodoEntry, hooks, is_available, lfs, rebase,
-    submodule, version,
+    CliError, GitCommand, TodoAction, TodoEntry, hooks, is_available, lfs, rebase, submodule,
+    version,
 };
 
 static COUNTER: AtomicUsize = AtomicUsize::new(0);

@@ -41,6 +41,10 @@ impl Fixture {
             .set_str("user.email", "test@mote.invalid")
             .expect("email");
         config.set_str("commit.gpgsign", "false").expect("signing");
+        config
+            .set_str("core.autocrlf", "false")
+            .expect("line endings");
+        config.set_str("core.eol", "lf").expect("line endings");
         Self {
             root,
             repo,

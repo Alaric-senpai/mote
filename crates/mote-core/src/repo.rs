@@ -96,7 +96,11 @@ pub fn discover(path: &Path) -> CoreResult<Repo> {
 /// Creates a new repository at the given path.
 pub fn init(path: &Path) -> CoreResult<Repo> {
     std::fs::create_dir_all(path)?;
-    Ok(Repo::new(git2::Repository::init(path)?))
+    let repository = Repo::new(git2::Repository::init(path)?);
+    // A new repository always starts on `main`, independent of the user's
+    // global Git configuration.
+    repository.inner().set_head("refs/heads/main")?;
+    Ok(repository)
 }
 
 /// Clones a repository, asking the credential provider when the remote
