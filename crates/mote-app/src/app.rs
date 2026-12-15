@@ -135,6 +135,10 @@ pub struct MoteApp {
     pub repo_error: Option<String>,
     /// Channel of the in-flight background repository load, when running.
     repo_rx: Option<std::sync::mpsc::Receiver<Result<crate::worker::RepoSnapshot, String>>>,
+    /// Live status of every repository in the loaded workspace.
+    pub workspace_statuses: Option<Vec<mote_workspace::RepositoryStatus>>,
+    /// Channel of the in-flight workspace inspection, when running.
+    workspace_rx: Option<std::sync::mpsc::Receiver<Vec<mote_workspace::RepositoryStatus>>>,
 }
 
 impl Default for MoteApp {
@@ -152,6 +156,8 @@ impl Default for MoteApp {
             repo_snapshot: None,
             repo_error: None,
             repo_rx: None,
+            workspace_statuses: None,
+            workspace_rx: None,
         }
     }
 }
@@ -183,6 +189,27 @@ impl MoteApp {
     /// The repository path from the environment, when one was supplied.
     pub fn env_repository_path() -> Option<std::path::PathBuf> {
         std::env::var_os("MOTE_REPO").map(std::path::PathBuf::from)
+    }
+
+    /// The workspace repositories from the environment, when supplied.
+    ///
+    /// `MOTE_WORKSPACE` holds a list of paths in the platform path-list
+    /// format. Without it, a single `MOTE_REPO` repository forms a
+    /// one-repository workspace.
+    pub fn env_workspace_paths() -> Vec<std::path::PathBuf> {
+        if let Some(value) = std::env::var_os("MOTE_WORKSPACE") {
+            let paths: Vec<std::path::PathBuf> = std::env::split_paths(&value).collect();
+            if !paths.is_empty() {
+                return paths;
+            }
+        }
+        Self::env_repository_path().into_iter().collect()
+    }
+
+    /// Begins inspecting every repository in a workspace in the background.
+    pub fn open_workspace(&mut self, paths: Vec<std::path::PathBuf>) {
+        self.workspace_statuses = None;
+        self.workspace_rx = Some(crate::worker::spawn_workspace_status(paths));
     }
 }
 
@@ -232,6 +259,18 @@ impl App for MoteApp {
                 }
                 Err(std::sync::mpsc::TryRecvError::Disconnected) => {
                     self.repo_rx = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
+        if let Some(rx) = &self.workspace_rx {
+            match rx.try_recv() {
+                Ok(statuses) => {
+                    self.workspace_statuses = Some(statuses);
+                    self.workspace_rx = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.workspace_rx = None;
                 }
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
@@ -503,6 +542,10 @@ pub fn run() -> Result<(), cpui::Error> {
     let mut app = MoteApp::default();
     if let Some(path) = MoteApp::env_repository_path() {
         app.open_repository(path);
+    }
+    let workspace_paths = MoteApp::env_workspace_paths();
+    if !workspace_paths.is_empty() {
+        app.open_workspace(workspace_paths);
     }
     cpui::run(options, app)
 }

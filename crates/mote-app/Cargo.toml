@@ -12,6 +12,7 @@ publish = false
 [dependencies]
 mote-core = { path = "../mote-core" }
 mote-gitcli = { path = "../mote-gitcli" }
+mote-workspace = { path = "../mote-workspace" }
 cpui.workspace = true
 cpui-render.workspace = true
 cpui-icons.workspace = true

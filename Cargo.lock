@@ -1701,6 +1701,7 @@ dependencies = [
  "cpui-test",
  "mote-core",
  "mote-gitcli",
+ "mote-workspace",
 ]
 
 [[package]]

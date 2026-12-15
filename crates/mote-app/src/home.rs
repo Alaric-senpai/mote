@@ -247,7 +247,7 @@ pub fn home_view(ui: &mut Ui<'_>, app: &mut MoteApp) {
 
         // Repositories and attention, side by side.
         ui.row().w_fill().gap(12.0).items_start().children(|ui| {
-            repositories_card(ui);
+            repositories_card(ui, app.workspace_statuses.clone());
             attention_card(ui, app);
         });
 
@@ -320,9 +320,13 @@ fn workspace_card(ui: &mut Ui<'_>, name: &str, count: &str, summary: &str) {
         });
 }
 
-fn repositories_card(ui: &mut Ui<'_>) {
+fn repositories_card(ui: &mut Ui<'_>, live: Option<Vec<mote_workspace::RepositoryStatus>>) {
     let theme = ui.theme();
     let palette = crate::theme::palette_for(&theme);
+    let count = match &live {
+        Some(statuses) => format!("{} repositories", statuses.len()),
+        None => format!("{} repositories", REPOSITORIES.len()),
+    };
     ui.container(Style::column())
         .w_fill()
         .rounded(10.0)
@@ -340,16 +344,104 @@ fn repositories_card(ui: &mut Ui<'_>) {
                         .font_semibold()
                         .text_size(14.0)
                         .text_color(theme.foreground);
-                    ui.text("8 repositories")
+                    ui.text(count)
                         .text_size(12.0)
                         .text_color(palette.text_tertiary);
                 });
             divider(ui);
-            for (index, repo) in REPOSITORIES.iter().enumerate() {
-                if index > 0 {
-                    divider(ui);
+            match &live {
+                Some(statuses) => {
+                    for (index, status) in statuses.iter().enumerate() {
+                        if index > 0 {
+                            divider(ui);
+                        }
+                        live_repository_row(ui, status);
+                    }
+                    if statuses.is_empty() {
+                        ui.row()
+                            .w_fill()
+                            .h(38.0)
+                            .px(14.0)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text("No repositories in this workspace.")
+                                    .text_size(12.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
                 }
-                repository_row(ui, repo);
+                None => {
+                    for (index, repo) in REPOSITORIES.iter().enumerate() {
+                        if index > 0 {
+                            divider(ui);
+                        }
+                        repository_row(ui, repo);
+                    }
+                }
+            }
+        });
+}
+
+fn live_repository_row(ui: &mut Ui<'_>, status: &mote_workspace::RepositoryStatus) {
+    let theme = ui.theme();
+    ui.row()
+        .w_fill()
+        .h(38.0)
+        .px(14.0)
+        .gap(8.0)
+        .items_center()
+        .children(|ui| {
+            ui.icon(IconName::Commit)
+                .size(16.0)
+                .text_color(theme.muted_foreground);
+            ui.text(&status.name)
+                .font_medium()
+                .text_size(13.0)
+                .text_color(theme.foreground);
+            if let Some(branch) = &status.head_branch {
+                components::mono_pill(ui, branch);
+            }
+            if !status.head_oid.is_empty() {
+                ui.text(&status.head_oid)
+                    .mono()
+                    .text_size(11.0)
+                    .text_color(theme.muted_foreground);
+            }
+            match status.state {
+                mote_workspace::RepositoryState::Failed => {
+                    components::status_pill(ui, "Failed", Tone::Danger);
+                }
+                mote_workspace::RepositoryState::Ready if status.conflict_count > 0 => {
+                    components::status_pill(
+                        ui,
+                        &format!("{} conflicts", status.conflict_count),
+                        Tone::Danger,
+                    );
+                }
+                mote_workspace::RepositoryState::Ready if status.dirty_count > 0 => {
+                    components::status_pill(
+                        ui,
+                        &format!("{} dirty", status.dirty_count),
+                        Tone::Accent,
+                    );
+                }
+                mote_workspace::RepositoryState::Ready => {
+                    components::status_pill(ui, "Clean", Tone::Success);
+                }
+                mote_workspace::RepositoryState::Unopened => {
+                    components::status_pill(ui, "Not opened", Tone::Neutral);
+                }
+            }
+            if status.worktree_count > 1 {
+                components::mono_pill(ui, &format!("{} worktrees", status.worktree_count));
+            }
+            ui.spacer();
+            if status.state == mote_workspace::RepositoryState::Failed
+                && let Some(error) = &status.error
+            {
+                ui.text(error)
+                    .text_size(11.0)
+                    .text_color(theme.muted_foreground);
             }
         });
 }

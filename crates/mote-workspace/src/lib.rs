@@ -398,11 +398,7 @@ pub fn bulk_status(workspace: &Workspace) -> Vec<BulkOutcome> {
 /// repository. Repositories without remotes succeed with a note.
 #[must_use]
 pub fn bulk_fetch(workspace: &Workspace) -> Vec<BulkOutcome> {
-    workspace
-        .repositories()
-        .iter()
-        .map(fetch_one)
-        .collect()
+    workspace.repositories().iter().map(fetch_one).collect()
 }
 
 fn fetch_one(reference: &RepoRef) -> BulkOutcome {
