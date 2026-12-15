@@ -9,5 +9,11 @@ authors.workspace = true
 repository.workspace = true
 publish = false
 
+[dependencies]
+mote-core = { path = "../mote-core" }
+
+[dev-dependencies]
+git2.workspace = true
+
 [lints]
 workspace = true
