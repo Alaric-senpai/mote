@@ -8,7 +8,7 @@ use super::shell;
 use crate::theme;
 
 /// The reset, revert and cherry-pick dialogs screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
             ui.container(Style::grid_cols(12).w_fill().h_fill().gap(0.0))
@@ -473,4 +473,124 @@ fn undo_toast(ui: &mut Ui<'_>) {
                     .text_color(theme.muted_foreground);
             });
         });
+}
+
+/// Confirmation actions for revert, cherry-pick and reset, wired to the loaded repository.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let graph = snapshot.graph.clone();
+    let branches = snapshot.branches.clone();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("Commit Actions")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text("Reset hard discards local changes and moves HEAD.")
+                        .text_size(12.0)
+                        .text_color(theme.danger);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    ui.text("Recent commits")
+                        .font_semibold()
+                        .text_size(12.0)
+                        .text_color(theme.foreground);
+                    for item in graph.iter().take(8) {
+                        let oid = item.commit.oid.clone();
+                        let short = item.commit.short_id.clone();
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(short)
+                                    .mono()
+                                    .font_semibold()
+                                    .text_size(12.0)
+                                    .text_color(theme.accent);
+                                ui.text(item.commit.summary.clone())
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.spacer();
+                                if ui.button("Cherry-pick").small().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::CherryPick(
+                                        oid.clone(),
+                                    ));
+                                }
+                                if ui.button("Revert").small().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::RevertCommit(
+                                        oid.clone(),
+                                    ));
+                                }
+                                if ui.button("Reset hard here").small().danger().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::ResetHard(
+                                        oid.clone(),
+                                    ));
+                                }
+                            });
+                    }
+                    if graph.is_empty() {
+                        ui.text("No commits.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    ui.text("Branch tips")
+                        .font_semibold()
+                        .text_size(12.0)
+                        .text_color(theme.foreground);
+                    for branch in &branches {
+                        if branch.is_remote {
+                            continue;
+                        }
+                        let target = branch.target.clone();
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(branch.name.clone())
+                                    .mono()
+                                    .font_semibold()
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.spacer();
+                                if ui.button("Cherry-pick tip").small().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::CherryPick(
+                                        target.clone(),
+                                    ));
+                                }
+                            });
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
+    });
 }

@@ -9,7 +9,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// The interactive rebase screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         side(ui);
         ui.column().w_fill().h_fill().children(|ui| {
@@ -522,4 +522,78 @@ fn history_indented(
             ui.text(text).text_size(12.0).text_color(text_colour);
         });
     let _ = theme;
+}
+
+/// The interactive rebase view, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let todo = snapshot.rebase_todo.clone();
+    let in_progress = snapshot.rebase_in_progress;
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("Interactive Rebase")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text(if in_progress {
+                        "In progress"
+                    } else {
+                        "Not in progress"
+                    })
+                    .text_size(12.0)
+                    .text_color(theme.muted_foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if todo.is_empty() {
+                        ui.text(if in_progress {
+                            "No todo entries."
+                        } else {
+                            "No rebase in progress."
+                        })
+                        .text_size(12.0)
+                        .text_color(theme.muted_foreground);
+                    }
+                    for line in &todo {
+                        ui.text(line.clone())
+                            .mono()
+                            .text_size(12.0)
+                            .text_color(theme.foreground);
+                    }
+                    if in_progress {
+                        ui.row().gap(8.0).items_center().children(|ui| {
+                            if ui.button("Continue").small().primary().clicked() {
+                                app.dispatch_action(crate::worker::RepoAction::RebaseContinue);
+                            }
+                            if ui.button("Skip").small().clicked() {
+                                app.dispatch_action(crate::worker::RepoAction::RebaseSkip);
+                            }
+                            if ui.button("Abort").small().danger().clicked() {
+                                app.dispatch_action(crate::worker::RepoAction::RebaseAbort);
+                            }
+                        });
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
+    });
 }

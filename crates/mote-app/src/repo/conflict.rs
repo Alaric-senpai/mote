@@ -9,7 +9,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// The conflict resolver screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         conflict_sidebar(ui);
         ui.column().w_fill().h_fill().children(|ui| {
@@ -547,5 +547,38 @@ fn result_pane(ui: &mut Ui<'_>) {
                     8.0,
                 );
             });
+    });
+}
+
+/// The conflict resolver, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let conflicts = snapshot.conflicts.clone();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row().w_fill().h(40.0).px(12.0).gap(8.0).items_center().justify_between().bg(theme.surface).border(1.0, theme.border).children(|ui| {
+                ui.text("Conflict Resolver").font_semibold().text_size(14.0).text_color(theme.foreground);
+                ui.text(format!("{} conflicted", conflicts.len())).text_size(12.0).text_color(theme.muted_foreground);
+            });
+            ui.column().w_fill().h_fill().p(12.0).gap(6.0).children(|ui| {
+                if conflicts.is_empty() {
+                    ui.text("No merge conflicts.").text_size(12.0).text_color(theme.muted_foreground);
+                }
+                for path in &conflicts {
+                    ui.row().w_fill().h(36.0).px(8.0).gap(8.0).rounded(4.0).border(1.0, theme.danger).items_center().children(|ui| {
+                        ui.text(path.clone()).mono().font_semibold().text_size(12.0).text_color(theme.foreground);
+                        ui.spacer();
+                        ui.text("Conflict").font_semibold().text_size(11.0).text_color(theme.danger);
+                    });
+                }
+                ui.text("Resolve each file in your editor, then stage it from Changes and continue the operation from Rebase.").text_size(12.0).text_color(theme.muted_foreground);
+            });
+            shell::terminal_handle(ui);
+        });
     });
 }

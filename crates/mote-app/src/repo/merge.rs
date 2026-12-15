@@ -8,7 +8,7 @@ use super::shell;
 use crate::theme;
 
 /// The merge dialog screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         ui.column()
             .w_fill()
@@ -309,5 +309,91 @@ fn checkbox(ui: &mut Ui<'_>, label: &str) {
                     .text_color(Color::hex(0xffffff));
             });
         ui.text(label).text_size(12.0).text_color(theme.foreground);
+    });
+}
+
+/// The merge panel, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let branches = snapshot.branches.clone();
+    let head = snapshot
+        .head_branch
+        .clone()
+        .unwrap_or_else(|| "detached HEAD".to_owned());
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text(format!("Merge into {head}"))
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text("Fast-forward when possible, otherwise a merge commit.")
+                        .text_size(12.0)
+                        .text_color(theme.muted_foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    for branch in &branches {
+                        if branch.is_head || branch.is_remote {
+                            continue;
+                        }
+                        let name = branch.name.clone();
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(branch.name.clone())
+                                    .mono()
+                                    .font_semibold()
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.text(branch.target.chars().take(7).collect::<String>())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                                ui.spacer();
+                                if ui.button("Merge").small().primary().clicked() {
+                                    app.dispatch_action(crate::worker::RepoAction::MergeBranch(
+                                        name.clone(),
+                                    ));
+                                }
+                            });
+                    }
+                    if branches
+                        .iter()
+                        .filter(|b| !b.is_head && !b.is_remote)
+                        .count()
+                        == 0
+                    {
+                        ui.text("No other local branches to merge.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
     });
 }

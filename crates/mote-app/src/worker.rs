@@ -60,6 +60,12 @@ pub struct RepoSnapshot {
     pub submodules: Vec<mote_gitcli::submodule::SubmoduleStatus>,
     /// Files tracked by Git LFS in the index.
     pub lfs_files: Vec<mote_gitcli::lfs::LfsFile>,
+    /// Paths with unresolved index conflicts.
+    pub conflicts: Vec<String>,
+    /// Whether a rebase, merge, cherry-pick or revert is in progress, with its todo lines.
+    pub rebase_todo: Vec<String>,
+    /// Whether an operation is waiting to be resolved.
+    pub rebase_in_progress: bool,
 }
 
 /// Loads one owned snapshot from `path` on a worker thread.
@@ -123,6 +129,29 @@ fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
         ),
         None => (Vec::new(), Vec::new()),
     };
+    let conflicts = repo
+        .inner()
+        .index()
+        .ok()
+        .and_then(|index| mote_core::ops::conflict_paths(&index).ok())
+        .unwrap_or_default();
+    let rebase_in_progress = mote_gitcli::rebase::in_progress(&path);
+    let rebase_todo = if rebase_in_progress {
+        let gitdir = repo.inner().path().to_path_buf();
+        [
+            "rebase-merge/git-rebase-todo",
+            "rebase-apply/git-rebase-todo",
+        ]
+        .iter()
+        .find_map(|name| {
+            mote_gitcli::rebase::read_todo(&gitdir.join(name))
+                .ok()
+                .map(|entries| entries.iter().map(|e| e.line()).collect::<Vec<_>>())
+        })
+        .unwrap_or_default()
+    } else {
+        Vec::new()
+    };
     let hooks = mote_gitcli::hooks::list(&path).unwrap_or_default();
     let submodules = mote_gitcli::submodule::status(&path).unwrap_or_default();
     let lfs_files = mote_gitcli::lfs::list(&path).unwrap_or_default();
@@ -146,6 +175,9 @@ fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
         hooks,
         submodules,
         lfs_files,
+        conflicts,
+        rebase_todo,
+        rebase_in_progress,
     }
 }
 
@@ -194,6 +226,12 @@ pub enum RepoAction {
     CreateWorktree(String, String),
     /// Remove a linked worktree by name.
     RemoveWorktree(String),
+    /// Abort the rebase waiting to be resolved.
+    RebaseAbort,
+    /// Continue the rebase after resolving a conflict.
+    RebaseContinue,
+    /// Skip the commit that stopped the rebase.
+    RebaseSkip,
 }
 
 /// Applies one action inside a worker and returns the refreshed snapshot.
@@ -264,6 +302,9 @@ pub fn apply_action(path: PathBuf, action: RepoAction) -> Result<RepoSnapshot, S
                 .map(|_| ())
                 .map_err(|e| e.to_string())
         }
+        RepoAction::RebaseAbort => mote_gitcli::rebase::abort(&path).map_err(|e| e.to_string()),
+        RepoAction::RebaseContinue => mote_gitcli::rebase::resume(&path).map_err(|e| e.to_string()),
+        RepoAction::RebaseSkip => mote_gitcli::rebase::skip(&path).map_err(|e| e.to_string()),
         RepoAction::RemoveWorktree(name) => {
             let listed = mote_core::worktree::list(&repo).unwrap_or_default();
             match listed.iter().find(|entry| &entry.name == name) {
