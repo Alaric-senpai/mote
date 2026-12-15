@@ -9,7 +9,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// The file history and blame screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         ui.column().w_fill().h_fill().children(|ui| {
             toolbar(ui);
@@ -348,4 +348,120 @@ fn cont_line(ui: &mut Ui<'_>, line: u32, src: &str, _selected: bool, bg: Color) 
                 .text_size(11.0)
                 .text_color(theme.foreground);
         });
+}
+
+/// The File History & Blame view, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let history_path = snapshot.history_path.clone();
+    let history = snapshot.history.clone();
+    let blame = snapshot.blame.clone();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("File History & Blame")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text(
+                        history_path
+                            .clone()
+                            .unwrap_or_else(|| "No file selected".to_owned()),
+                    )
+                    .text_size(12.0)
+                    .text_color(theme.muted_foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if history_path.is_none() {
+                        ui.text("No file selected yet.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for commit in &history {
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(commit.short_id.clone())
+                                    .mono()
+                                    .font_semibold()
+                                    .text_size(12.0)
+                                    .text_color(theme.accent);
+                                ui.text(commit.summary.clone())
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.spacer();
+                                ui.text(commit.author.clone())
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
+                    ui.text("Blame")
+                        .font_semibold()
+                        .text_size(13.0)
+                        .text_color(theme.foreground);
+                    if blame.is_empty() {
+                        ui.text("No blame information.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for hunk in &blame {
+                        let range = format!(
+                            "{}..{}",
+                            hunk.final_start_line,
+                            hunk.final_start_line + hunk.num_lines.saturating_sub(1)
+                        );
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(hunk.author.clone())
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.text(hunk.commit.chars().take(7).collect::<String>())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                                ui.text(range)
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                                ui.text(hunk.summary.clone())
+                                    .text_size(12.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
+    });
 }

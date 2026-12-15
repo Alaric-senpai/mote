@@ -9,7 +9,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// The git bisect screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
             toolbar(ui);
@@ -417,4 +417,106 @@ fn runner_panel(ui: &mut Ui<'_>) {
                         .text_color(theme.muted_foreground);
                 });
         });
+}
+
+/// The Git Bisect view, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let bisect = snapshot.bisect.clone();
+    let bisect_range = if snapshot.graph.len() >= 2 {
+        Some((
+            snapshot.graph.first().expect("checked").commit.oid.clone(),
+            snapshot.graph.last().expect("checked").commit.oid.clone(),
+        ))
+    } else {
+        None
+    };
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("Git Bisect")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text(if bisect.active {
+                        "In progress".to_owned()
+                    } else {
+                        "Not active".to_owned()
+                    })
+                    .text_size(12.0)
+                    .text_color(theme.muted_foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if bisect.active {
+                        ui.text(format!(
+                            "Bad: {}",
+                            bisect.bad.clone().unwrap_or_else(|| "-".to_owned())
+                        ))
+                        .mono()
+                        .text_size(12.0)
+                        .text_color(theme.danger);
+                        ui.text(format!("Good: {} marked", bisect.good.len()))
+                            .text_size(12.0)
+                            .text_color(theme.success);
+                        if let Some(original) = &bisect.original_head {
+                            ui.text(format!(
+                                "Started from {}",
+                                original.chars().take(7).collect::<String>()
+                            ))
+                            .mono()
+                            .text_size(11.0)
+                            .text_color(theme.muted_foreground);
+                        }
+                        ui.row().gap(8.0).items_center().children(|ui| {
+                            if ui.button("Mark good").small().primary().clicked() {
+                                app.dispatch_action(crate::worker::RepoAction::BisectMark(true));
+                            }
+                            if ui.button("Mark bad").small().danger().clicked() {
+                                app.dispatch_action(crate::worker::RepoAction::BisectMark(false));
+                            }
+                            if ui.button("Reset bisect").small().ghost().clicked() {
+                                app.dispatch_action(crate::worker::RepoAction::BisectReset);
+                            }
+                        });
+                    } else {
+                        ui.text("Bisect is not active.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                        if let Some((bad, good)) = &bisect_range {
+                            let bad = bad.clone();
+                            let good = good.clone();
+                            if ui.button("Start bisect").small().primary().clicked() {
+                                app.dispatch_action(crate::worker::RepoAction::BisectStart(
+                                    bad, good,
+                                ));
+                            }
+                        } else {
+                            ui.text("At least two commits are required.")
+                                .text_size(12.0)
+                                .text_color(theme.muted_foreground);
+                        }
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
+    });
 }

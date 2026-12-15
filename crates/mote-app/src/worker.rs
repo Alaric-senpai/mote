@@ -11,9 +11,13 @@ use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 use std::thread;
 
-use mote_core::graph::LanedCommit;
+use mote_core::bisect::BisectState;
+use mote_core::blame::BlameHunk;
+use mote_core::graph::{CommitInfo, LanedCommit};
 use mote_core::refs::{BranchInfo, ReflogEntry, StashEntry, TagInfo};
 use mote_core::status::StatusEntry;
+use mote_core::tree::TreeEntry;
+use mote_core::worktree::WorktreeInfo;
 
 /// Owned snapshot of one repository, loaded off the user-interface thread.
 #[derive(Debug, Clone)]
@@ -36,6 +40,26 @@ pub struct RepoSnapshot {
     pub stash: Vec<StashEntry>,
     /// Recent HEAD reflog entries, newest first.
     pub reflog: Vec<ReflogEntry>,
+    /// Linked worktrees of the repository.
+    pub worktrees: Vec<WorktreeInfo>,
+    /// Current bisect session state.
+    pub bisect: BisectState,
+    /// Root tree entries at HEAD.
+    pub tree: Vec<TreeEntry>,
+    /// Remote names and their fetch URLs.
+    pub remotes: Vec<(String, String)>,
+    /// File whose history and blame are loaded, when one is known.
+    pub history_path: Option<String>,
+    /// Recent commits touching `history_path`.
+    pub history: Vec<CommitInfo>,
+    /// Blame hunks for `history_path` at HEAD.
+    pub blame: Vec<BlameHunk>,
+    /// Installed client hooks.
+    pub hooks: Vec<mote_gitcli::hooks::Hook>,
+    /// Submodules registered in the repository.
+    pub submodules: Vec<mote_gitcli::submodule::SubmoduleStatus>,
+    /// Files tracked by Git LFS in the index.
+    pub lfs_files: Vec<mote_gitcli::lfs::LfsFile>,
 }
 
 /// Loads one owned snapshot from `path` on a worker thread.
@@ -59,6 +83,49 @@ fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
     let tags = mote_core::refs::tags(repo).unwrap_or_default();
     let stash = mote_core::refs::stash_list(repo).unwrap_or_default();
     let reflog = mote_core::refs::reflog(&*repo, "HEAD").unwrap_or_default();
+    let worktrees = mote_core::worktree::list(repo).unwrap_or_default();
+    let bisect = mote_core::bisect::state(repo).unwrap_or(BisectState {
+        active: false,
+        original_head: None,
+        bad: None,
+        good: Vec::new(),
+    });
+    let tree = mote_core::tree::list_tree(repo, "HEAD", "").unwrap_or_default();
+    let remotes: Vec<(String, String)> = repo
+        .inner()
+        .remotes()
+        .ok()
+        .map(|names| {
+            names
+                .iter()
+                .filter_map(|name| {
+                    let name = name.ok()??;
+                    let url = repo
+                        .inner()
+                        .find_remote(name)
+                        .ok()
+                        .and_then(|remote| remote.url().ok().map(str::to_owned))
+                        .unwrap_or_default();
+                    Some((name.to_owned(), url))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let history_path = status.first().map(|entry| entry.path.clone()).or_else(|| {
+        tree.iter()
+            .find(|entry| !entry.is_dir)
+            .map(|entry| entry.name.clone())
+    });
+    let (history, blame) = match &history_path {
+        Some(file) => (
+            mote_core::history::file_history(repo, file, 50).unwrap_or_default(),
+            mote_core::blame::blame_file(repo, file).unwrap_or_default(),
+        ),
+        None => (Vec::new(), Vec::new()),
+    };
+    let hooks = mote_gitcli::hooks::list(&path).unwrap_or_default();
+    let submodules = mote_gitcli::submodule::status(&path).unwrap_or_default();
+    let lfs_files = mote_gitcli::lfs::list(&path).unwrap_or_default();
     RepoSnapshot {
         path,
         head_branch,
@@ -69,6 +136,16 @@ fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
         tags,
         stash,
         reflog,
+        worktrees,
+        bisect,
+        tree,
+        remotes,
+        history_path,
+        history,
+        blame,
+        hooks,
+        submodules,
+        lfs_files,
     }
 }
 
@@ -97,6 +174,26 @@ pub enum RepoAction {
     StashPop(usize),
     /// Drop a stash entry without applying it.
     StashDrop(usize),
+    /// Start a bisect session between a bad and a good revision.
+    BisectStart(String, String),
+    /// Mark the current bisect candidate as good or bad.
+    BisectMark(bool),
+    /// End the current bisect session.
+    BisectReset,
+    /// Fetch one remote without supplying credentials.
+    FetchRemote(String),
+    /// Merge a branch into HEAD.
+    MergeBranch(String),
+    /// Cherry-pick one commit onto HEAD.
+    CherryPick(String),
+    /// Revert one commit with a new commit.
+    RevertCommit(String),
+    /// Reset HEAD to a target revision, discarding local changes.
+    ResetHard(String),
+    /// Create a linked worktree at a path on a new branch.
+    CreateWorktree(String, String),
+    /// Remove a linked worktree by name.
+    RemoveWorktree(String),
 }
 
 /// Applies one action inside a worker and returns the refreshed snapshot.
@@ -137,6 +234,44 @@ pub fn apply_action(path: PathBuf, action: RepoAction) -> Result<RepoSnapshot, S
         }
         RepoAction::StashDrop(index) => {
             mote_core::refs::stash_drop(&mut repo, *index).map_err(|e| e.to_string())
+        }
+        RepoAction::BisectStart(bad, good) => mote_core::bisect::start(&repo, bad, good)
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+        RepoAction::BisectMark(good) => mote_core::bisect::mark(&repo, *good, None)
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+        RepoAction::BisectReset => mote_core::bisect::reset(&repo).map_err(|e| e.to_string()),
+        RepoAction::FetchRemote(name) => {
+            mote_core::remotes::fetch(&repo, name, None).map_err(|e| e.to_string())
+        }
+        RepoAction::MergeBranch(name) => mote_core::ops::merge(&repo, name)
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+        RepoAction::CherryPick(target) => mote_core::ops::cherry_pick(&repo, target)
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+        RepoAction::RevertCommit(target) => mote_core::ops::revert(&repo, target)
+            .map(|_| ())
+            .map_err(|e| e.to_string()),
+        RepoAction::ResetHard(target) => {
+            mote_core::ops::reset(&repo, target, mote_core::ops::ResetKind::Hard)
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        }
+        RepoAction::CreateWorktree(name, dir) => {
+            mote_core::worktree::create(&repo, name, std::path::Path::new(dir), None)
+                .map(|_| ())
+                .map_err(|e| e.to_string())
+        }
+        RepoAction::RemoveWorktree(name) => {
+            let listed = mote_core::worktree::list(&repo).unwrap_or_default();
+            match listed.iter().find(|entry| &entry.name == name) {
+                Some(entry) => {
+                    mote_core::worktree::remove(&repo, name, &entry.path).map_err(|e| e.to_string())
+                }
+                None => Err(format!("worktree not found: {name}")),
+            }
         }
     };
     result?;

@@ -9,7 +9,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// The submodules and LFS screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         sidebar(ui);
         ui.column().w_fill().h_fill().children(|ui| {
@@ -574,5 +574,107 @@ fn lfs_row(ui: &mut Ui<'_>, name: &str, oid: &str, size: &str, state: &str) {
                     small_button(ui, state, theme.muted, theme.border, palette.info, false);
                 }
             });
+    });
+}
+
+/// The Submodules & LFS view, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let submodules = snapshot.submodules.clone();
+    let lfs_files = snapshot.lfs_files.clone();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("Submodules & LFS")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text(format!("{} submodules", submodules.len()))
+                        .text_size(12.0)
+                        .text_color(theme.muted_foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if submodules.is_empty() {
+                        ui.text("No submodules.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for submodule in &submodules {
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(submodule.path.clone())
+                                    .mono()
+                                    .font_semibold()
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.text(submodule.state.label().to_owned())
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                                ui.spacer();
+                                ui.text(submodule.oid.chars().take(7).collect::<String>())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
+                    ui.text("Git LFS objects")
+                        .font_semibold()
+                        .text_size(13.0)
+                        .text_color(theme.foreground);
+                    if lfs_files.is_empty() {
+                        ui.text("No LFS objects.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for file in &lfs_files {
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(file.path.clone())
+                                    .mono()
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                ui.spacer();
+                                ui.text(file.oid.chars().take(7).collect::<String>())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
     });
 }

@@ -8,7 +8,7 @@ use super::shell;
 use crate::theme;
 
 /// The file tree browser screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
             top_bar(ui);
@@ -390,4 +390,84 @@ fn inspector_panel(ui: &mut Ui<'_>) {
                 });
             }
         });
+}
+
+/// The File Tree Browser view, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let tree = snapshot.tree.clone();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("File Tree Browser")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text("HEAD".to_owned())
+                        .text_size(12.0)
+                        .text_color(theme.muted_foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if tree.is_empty() {
+                        ui.text("No files at HEAD.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for entry in &tree {
+                        let label = if entry.is_dir {
+                            format!("{}/", entry.name)
+                        } else {
+                            entry.name.clone()
+                        };
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                if entry.is_dir {
+                                    ui.text(label.clone())
+                                        .mono()
+                                        .font_semibold()
+                                        .text_size(12.0)
+                                        .text_color(theme.foreground);
+                                } else {
+                                    ui.text(label.clone())
+                                        .mono()
+                                        .text_size(12.0)
+                                        .text_color(theme.foreground);
+                                }
+                                ui.spacer();
+                                ui.text(entry.oid.chars().take(7).collect::<String>())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
+                });
+            shell::terminal_handle(ui);
+        });
+    });
 }

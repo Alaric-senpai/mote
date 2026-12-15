@@ -8,7 +8,7 @@ use super::shell;
 use crate::theme;
 
 /// The Git hooks screen.
-pub fn render(ui: &mut Ui<'_>) {
+fn fixture_render(ui: &mut Ui<'_>) {
     shell::frame(ui, |ui| {
         hooks_list(ui);
         ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
@@ -196,6 +196,84 @@ fn main_detail(ui: &mut Ui<'_>) {
             });
             ui.text("cargo clippy failed: warning: unused import `Duration` in src/middleware/jwt.rs:19").mono().text_size(11.0).text_color(theme.danger);
             ui.text("✓ commit-msg passed · 14m ago · 0.1s").text_size(11.0).text_color(theme.success);
+        });
+    });
+}
+
+/// The Git Hooks view, wired to the loaded repository when available.
+pub fn render(ui: &mut Ui<'_>, app: &mut crate::MoteApp) {
+    let Some(snapshot) = app.repo_snapshot.clone() else {
+        fixture_render(ui);
+        return;
+    };
+    let theme = ui.theme();
+    let hooks = snapshot.hooks.clone();
+    shell::frame(ui, |ui| {
+        shell::refs_sidebar(ui);
+        ui.column().w_fill().h_fill().min_w(0.0).children(|ui| {
+            ui.row()
+                .w_fill()
+                .h(40.0)
+                .px(12.0)
+                .gap(8.0)
+                .items_center()
+                .justify_between()
+                .bg(theme.surface)
+                .border(1.0, theme.border)
+                .children(|ui| {
+                    ui.text("Git Hooks")
+                        .font_semibold()
+                        .text_size(14.0)
+                        .text_color(theme.foreground);
+                    ui.text(format!("{} hooks", hooks.len()))
+                        .text_size(12.0)
+                        .text_color(theme.muted_foreground);
+                });
+            ui.column()
+                .w_fill()
+                .h_fill()
+                .p(12.0)
+                .gap(6.0)
+                .children(|ui| {
+                    if hooks.is_empty() {
+                        ui.text("No hooks installed.")
+                            .text_size(12.0)
+                            .text_color(theme.muted_foreground);
+                    }
+                    for hook in &hooks {
+                        ui.row()
+                            .w_fill()
+                            .h(36.0)
+                            .px(8.0)
+                            .gap(8.0)
+                            .rounded(4.0)
+                            .border(1.0, theme.border)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text(hook.name.clone())
+                                    .mono()
+                                    .font_semibold()
+                                    .text_size(12.0)
+                                    .text_color(theme.foreground);
+                                if hook.executable {
+                                    ui.text("Executable")
+                                        .font_semibold()
+                                        .text_size(11.0)
+                                        .text_color(theme.success);
+                                } else {
+                                    ui.text("Not executable")
+                                        .text_size(11.0)
+                                        .text_color(theme.muted_foreground);
+                                }
+                                ui.spacer();
+                                ui.text(hook.path.display().to_string())
+                                    .mono()
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                            });
+                    }
+                });
+            shell::terminal_handle(ui);
         });
     });
 }
