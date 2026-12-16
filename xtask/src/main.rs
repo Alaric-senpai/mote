@@ -843,9 +843,66 @@ fn dist(args: &[String]) -> Result<(), String> {
 }
 
 fn keys(args: &[String]) -> Result<(), String> {
-    match args.first() {
-        Some(_) => not_implemented("keys", "signing keys are not wired yet"),
+    match args.first().map(String::as_str) {
+        Some("generate-update-key") => {
+            let path = args.get(1).ok_or_else(|| {
+                "usage: cargo xtask keys generate-update-key <seed-file>".to_owned()
+            })?;
+            generate_update_key(Path::new(path))
+        }
+        Some("verify") => verify_update_key(),
+        Some(other) => Err(format!(
+            "unknown keys command `{other}`; expected generate-update-key or verify"
+        )),
         None => Err("usage: cargo xtask keys <command>".to_owned()),
+    }
+}
+
+/// Writes a fresh 32-byte Ed25519 seed to `path` and prints its public key.
+///
+/// The seed is the private signing key. It is written with owner-only
+/// permissions, never overwrites an existing file, and must be moved into the
+/// offline backup and the repository secret immediately; only the printed
+/// public key belongs in `crates/mote-update/keys/update-public-key.txt`.
+fn generate_update_key(path: &Path) -> Result<(), String> {
+    use std::io::{Read, Write};
+
+    let mut seed = [0u8; mote_update::PUBLIC_KEY_LENGTH];
+    std::fs::File::open("/dev/urandom")
+        .and_then(|mut source| source.read_exact(&mut seed))
+        .map_err(|error| format!("cannot read system entropy: {error}"))?;
+
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(path)
+        .map_err(|error| format!("cannot create {}: {error}", path.display()))?;
+    writeln!(file, "{}", mote_update::to_hex(&seed))
+        .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+
+    let public = mote_update::public_key_from_seed(&seed);
+    println!("private seed written to {}", path.display());
+    println!("public key (commit to crates/mote-update/keys/update-public-key.txt):");
+    println!("{}", mote_update::to_hex(&public));
+    println!(
+        "store the seed in the UPDATE_SIGNING_KEY secret and an offline backup, then delete the file"
+    );
+    Ok(())
+}
+
+/// Reports whether the committed update public key is configured and valid.
+fn verify_update_key() -> Result<(), String> {
+    match mote_update::public_key() {
+        Ok(key) => {
+            println!("update public key {}", mote_update::to_hex(&key));
+            Ok(())
+        }
+        Err(error) => Err(format!("update public key is not usable: {error}")),
     }
 }
 

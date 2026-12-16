@@ -11,6 +11,7 @@ publish = false
 
 [dependencies]
 cpui-render.workspace = true
+mote-update.path = "../crates/mote-update"
 
 [lints]
 workspace = true

@@ -3860,6 +3860,7 @@ name = "xtask"
 version = "0.1.0"
 dependencies = [
  "cpui-render 0.3.0",
+ "mote-update",
 ]
 
 [[package]]

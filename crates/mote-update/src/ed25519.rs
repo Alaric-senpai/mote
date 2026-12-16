@@ -2,7 +2,8 @@
 
 //! Signature verification for Ed25519, as specified by RFC 8032.
 //!
-//! Only verification is implemented; nothing in this crate signs. The field
+//! Only verification is implemented; nothing in this crate signs, though it can
+//! derive a public key from a signing seed for key-setup tooling. The field
 //! arithmetic works on four 64-bit limbs reduced modulo `2^255 - 19`, and
 //! points use extended twisted Edwards coordinates. Algorithm constants are
 //! derived at run time from their defining equations rather than copied from
@@ -95,6 +96,22 @@ pub fn verify(
     let left = Point::base().multiply(&s_bytes);
     let right = r_point.add(&key_point.multiply(&challenge));
     left.encode() == right.encode()
+}
+
+/// Derives the public key that corresponds to a 32-byte signing seed, as
+/// specified by RFC 8032 section 5.1.5.
+///
+/// Key generation happens outside the application; the crate only derives the
+/// public half so tooling can print a key for the maintainer to install.
+#[must_use]
+pub fn public_key_from_seed(seed: &[u8; PUBLIC_KEY_LENGTH]) -> [u8; PUBLIC_KEY_LENGTH] {
+    let hash = sha512(seed);
+    let mut scalar = [0u8; 32];
+    scalar.copy_from_slice(&hash[..32]);
+    scalar[0] &= 248;
+    scalar[31] &= 127;
+    scalar[31] |= 64;
+    Point::base().multiply(&scalar).encode()
 }
 
 /// Every operation modulo `2^255 - 19`.
@@ -492,7 +509,7 @@ fn wide_subtract(value: [u64; 5], amount: [u64; 4]) -> [u64; 5] {
 
 #[cfg(test)]
 mod tests {
-    use super::{Field, Point, reduce_wide, scalar_is_canonical, verify};
+    use super::{Field, Point, public_key_from_seed, reduce_wide, scalar_is_canonical, verify};
     use crate::sha2::from_hex;
 
     fn array<const N: usize>(hex: &str) -> [u8; N] {
@@ -553,6 +570,16 @@ mod tests {
              085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00",
         );
         assert!(verify(&key, &[0x72], &signature));
+    }
+
+    #[test]
+    fn derives_the_public_key_from_a_seed() {
+        let seed: [u8; 32] =
+            array("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60");
+        assert_eq!(
+            public_key_from_seed(&seed),
+            array("d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a")
+        );
     }
 
     #[test]

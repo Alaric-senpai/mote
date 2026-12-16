@@ -32,7 +32,9 @@ mod sha2;
 mod update;
 mod version;
 
-pub use ed25519::{PUBLIC_KEY_LENGTH, SIGNATURE_LENGTH, verify as verify_signature};
+pub use ed25519::{
+    PUBLIC_KEY_LENGTH, SIGNATURE_LENGTH, public_key_from_seed, verify as verify_signature,
+};
 pub use error::UpdateError;
 pub use manifest::{Artifact, Manifest, Target};
 pub use sha2::{SHA256_LENGTH, SHA512_LENGTH, from_hex, sha256, sha512, to_hex};
