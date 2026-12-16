@@ -1731,6 +1731,7 @@ name = "mote-terminal"
 version = "0.1.0"
 dependencies = [
  "cpui-ghostty",
+ "libc",
 ]
 
 [[package]]
