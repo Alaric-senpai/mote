@@ -805,32 +805,14 @@ pub(crate) fn icon_rail(ui: &mut Ui<'_>, nav: &leaf_router::Nav) {
             ) {
                 nav.push(&crate::Route::Repositories);
             }
-            // Workspaces: a custom four-squares glyph, drawn to the same
-            // 20px optical size as every other rail icon.
-            if custom_rail_button(ui, path == "/workspaces", |ui, colour| {
-                components::grid_icon(ui, colour)
-            }) {
+            if rail_button(ui, IconName::Modules, "Workspaces", path == "/workspaces") {
                 nav.push(&crate::Route::Workspaces);
             }
             // Phase 6 (Providers): wire the inbox rail entry to the unified
             // provider inbox once provider accounts are connected.
             rail_item(ui, IconName::Inbox, "Inbox", false);
-            // Terminal: a custom prompt glyph, drawn to the same 20px
-            // optical size as every other rail icon.
             // Phase 7 (Terminal): open the terminal dock when a session exists.
-            {
-                let theme = ui.theme();
-                ui.container(Style::row())
-                    .w(32.0)
-                    .h(32.0)
-                    .rounded(6.0)
-                    .border(1.0, theme.surface)
-                    .items_center()
-                    .justify_center()
-                    .children(|ui| {
-                        components::terminal_icon(ui, theme.muted_foreground);
-                    });
-            }
+            rail_item(ui, IconName::Terminal, "Terminal", false);
             ui.spacer();
             // Phase 5 (Accounts): open the accounts manager once account
             // storage and credential prompts are wired.
@@ -881,38 +863,11 @@ fn rail_button(ui: &mut Ui<'_>, icon: IconName, label: &str, active: bool) -> bo
         .h(32.0)
         .rounded(6.0)
         .border(1.0, border)
+        .hover(|s| s.bg(theme.muted))
         .items_center()
         .justify_center()
         .children_with_response(|ui| {
             ui.icon(icon).size(20.0).text_color(colour);
-        });
-    response.clicked()
-}
-
-/// A clickable rail entry whose glyph is drawn by `draw`, so a custom
-/// icon matches the 32px box used by the built-in icon entries.
-fn custom_rail_button(
-    ui: &mut Ui<'_>,
-    active: bool,
-    draw: impl FnOnce(&mut Ui<'_>, cpui::Color),
-) -> bool {
-    let theme = ui.theme();
-    let border = if active { theme.accent } else { theme.surface };
-    let colour = if active {
-        theme.accent
-    } else {
-        theme.muted_foreground
-    };
-    let (_, response) = ui
-        .container(Style::row())
-        .w(32.0)
-        .h(32.0)
-        .rounded(6.0)
-        .border(1.0, border)
-        .items_center()
-        .justify_center()
-        .children_with_response(|ui| {
-            draw(ui, colour);
         });
     response.clicked()
 }
