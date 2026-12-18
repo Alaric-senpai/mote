@@ -189,9 +189,28 @@ pub fn render_page(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .text_size(13.0)
                         .text_color(theme.foreground);
                     detail_row(ui, "Path", &snapshot.path.display().to_string(), true);
-                    detail_row(ui, "Head", snapshot.head_branch.as_deref().unwrap_or("Detached HEAD"), false);
-                    detail_row(ui, "Commit", if snapshot.head_oid.is_empty() { "None" } else { &snapshot.head_oid }, true);
-                    detail_row(ui, "Changed files", &snapshot.status.len().to_string(), false);
+                    detail_row(
+                        ui,
+                        "Head",
+                        snapshot.head_branch.as_deref().unwrap_or("Detached HEAD"),
+                        false,
+                    );
+                    detail_row(
+                        ui,
+                        "Commit",
+                        if snapshot.head_oid.is_empty() {
+                            "None"
+                        } else {
+                            &snapshot.head_oid
+                        },
+                        true,
+                    );
+                    detail_row(
+                        ui,
+                        "Changed files",
+                        &snapshot.status.len().to_string(),
+                        false,
+                    );
                     detail_row(ui, "Branches", &snapshot.branches.len().to_string(), false);
                     detail_row(ui, "Tags", &snapshot.tags.len().to_string(), false);
                     detail_row(ui, "Stashes", &snapshot.stash.len().to_string(), false);

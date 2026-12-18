@@ -310,7 +310,9 @@ fn filters(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .items_center()
                         .justify_center()
                         .children(|ui| {
-                            components::grid_icon(ui, theme.accent);
+                            ui.icon(IconName::Modules)
+                                .size(14.0)
+                                .text_color(theme.accent);
                         });
                     ui.container(Style::row())
                         .size(28.0, 28.0)
@@ -318,12 +320,22 @@ fn filters(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .items_center()
                         .justify_center()
                         .children(|ui| {
-                            components::grid_icon(ui, theme.muted_foreground);
+                            ui.icon(IconName::Menu)
+                                .size(14.0)
+                                .text_color(theme.muted_foreground);
                         });
                 });
         });
 }
 
+fn truncate_label(value: &str, max: usize) -> String {
+    if value.chars().count() <= max {
+        return value.to_owned();
+    }
+    let mut out: String = value.chars().take(max.saturating_sub(1)).collect();
+    out.push('…');
+    out
+}
 fn disabled_dropdown(ui: &mut Ui<'_>, label: &str, value: &str) {
     let theme = ui.theme();
     ui.container(Style::row())
@@ -488,8 +500,8 @@ fn table_row(ui: &mut Ui<'_>, status: &RepositoryStatus, app: &MoteApp) -> RowAc
     let (provider_icon, provider_label) = provider_details(status.remote_url.as_deref());
     let branch = status.head_branch.clone().unwrap_or_else(|| "—".to_owned());
     let repo_name = status.name.clone();
-    let repo_path = status.path.display().to_string();
-    let branch_text = branch.clone();
+    let _repo_path = status.path.display().to_string();
+    let branch_text = truncate_label(&branch, 18);
     let dirty = status.dirty_count;
     let conflict = status.conflict_count;
     let worktrees = status.worktree_count;
@@ -535,10 +547,6 @@ fn table_row(ui: &mut Ui<'_>, status: &RepositoryStatus, app: &MoteApp) -> RowAc
                     ui.text(&repo_name)
                         .text_size(12.0)
                         .text_color(theme.foreground);
-                    ui.text(&repo_path)
-                        .mono()
-                        .text_size(10.5)
-                        .text_color(theme.muted_foreground);
                 });
 
             // Account/remote host chip.
