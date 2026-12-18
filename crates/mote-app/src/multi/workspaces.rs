@@ -4,9 +4,9 @@
 //! detail, repository table, and the last bulk operation log.
 
 use cpui::{IconName, Style, Ui};
-use mote_workspace::RepositoryStatus;
+use mote_workspace::{RepositoryState, RepositoryStatus};
 
-use crate::app::{MoteApp, Screen};
+use crate::app::MoteApp;
 use crate::components;
 use crate::theme;
 
@@ -14,16 +14,18 @@ use crate::theme;
 pub fn view(ui: &mut Ui<'_>, app: &mut MoteApp) {
     ui.row().w_fill().h_fill().items_stretch().children(|ui| {
         workspace_list(ui, app);
-        ui.container(Style::column())
+        ui.scroll()
             .w_fill()
             .h_fill()
-            .p(16.0)
-            .gap(12.0)
+            .scrollbar(cpui::Scrollbar::Scroll)
             .children(|ui| {
-                detail_header(ui, app);
-                stats_row(ui, app);
-                repo_table(ui, app);
-                log_card(ui, app);
+                ui.column().w_fill().p(16.0).gap(12.0).children(|ui| {
+                    detail_header(ui, app);
+                    stats_row(ui, app);
+                    repo_table(ui, app);
+                    selected_repo_card(ui, app);
+                    log_card(ui, app);
+                });
             });
     });
 }
@@ -75,57 +77,63 @@ fn workspace_list(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     }
                 });
             ui.container(Style::row()).w_fill().h(1.0).bg(theme.border);
-            if workspaces.is_empty() {
-                ui.column().p(12.0).gap(6.0).children(|ui| {
-                    ui.text("No workspaces yet.")
-                        .text_size(11.0)
-                        .text_color(theme.muted_foreground);
-                    ui.text("Create one to group repositories for batch operations.")
-                        .text_size(10.5)
-                        .text_color(theme.muted_foreground);
-                });
-            }
-            for (index, workspace) in workspaces.iter().enumerate() {
-                let active = workspace.name == app.workspace_name;
-                let summary = workspace_summary(app, workspace.paths.len(), active);
-                let (_, response) = ui
-                    .container(Style::column())
-                    .w_fill()
-                    .px(12.0)
-                    .py(8.0)
-                    .gap(2.0)
-                    .bg(if active {
-                        theme.accent.alpha(0.12)
-                    } else {
-                        theme.surface
-                    })
-                    .children_with_response(|ui| {
-                        ui.row()
-                            .w_fill()
-                            .items_center()
-                            .justify_between()
-                            .children(|ui| {
-                                ui.text(&workspace.name)
-                                    .font_medium()
-                                    .text_size(12.0)
-                                    .text_color(if active {
-                                        theme.accent
-                                    } else {
-                                        theme.foreground
-                                    });
-                                ui.text(format!("{} repos", workspace.paths.len()))
-                                    .text_size(10.0)
+            ui.scroll()
+                .w_fill()
+                .h_fill()
+                .scrollbar(cpui::Scrollbar::Scroll)
+                .children(|ui| {
+                    ui.column().w_fill().gap(0.0).children(|ui| {
+                        if workspaces.is_empty() {
+                            ui.column().p(12.0).gap(6.0).children(|ui| {
+                                ui.text("No workspaces yet.")
+                                    .text_size(11.0)
+                                    .text_color(theme.muted_foreground);
+                                ui.text("Create one to group repositories for batch operations.")
+                                    .text_size(10.5)
                                     .text_color(theme.muted_foreground);
                             });
-                        ui.text(summary)
-                            .text_size(10.0)
-                            .mono()
-                            .text_color(theme.muted_foreground);
+                        }
+                        for (index, workspace) in workspaces.iter().enumerate() {
+                            let active = workspace.name == app.workspace_name;
+                            let summary = workspace_summary(app, workspace.paths.len(), active);
+                            let (_, response) = ui
+                                .container(Style::column())
+                                .w_fill()
+                                .px(12.0)
+                                .py(8.0)
+                                .gap(2.0)
+                                .bg(if active {
+                                    theme.accent.alpha(0.12)
+                                } else {
+                                    theme.surface
+                                })
+                                .children_with_response(|ui| {
+                                    ui.row().w_fill().items_center().justify_between().children(
+                                        |ui| {
+                                            ui.text(&workspace.name)
+                                                .font_medium()
+                                                .text_size(12.0)
+                                                .text_color(if active {
+                                                    theme.accent
+                                                } else {
+                                                    theme.foreground
+                                                });
+                                            ui.text(format!("{} repos", workspace.paths.len()))
+                                                .text_size(10.0)
+                                                .text_color(theme.muted_foreground);
+                                        },
+                                    );
+                                    ui.text(summary)
+                                        .text_size(10.0)
+                                        .mono()
+                                        .text_color(theme.muted_foreground);
+                                });
+                            if response.clicked() {
+                                switch_to = Some(index);
+                            }
+                        }
                     });
-                if response.clicked() {
-                    switch_to = Some(index);
-                }
-            }
+                });
         });
     if let Some(index) = switch_to {
         app.switch_workspace(index);
@@ -278,6 +286,7 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
     let statuses: Vec<RepositoryStatus> = app.statuses().to_vec();
     let mut open_path = None;
     let mut fetch_path = None;
+    let mut select_path = None;
     ui.container(Style::column())
         .w_fill()
         .rounded(10.0)
@@ -321,6 +330,7 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
             }
             for status in &statuses {
                 let branch = status.head_branch.clone().unwrap_or_else(|| "—".to_owned());
+                let selected = app.selected_repository.as_deref() == Some(status.path.as_path());
                 let sync = sync_label(status);
                 let sync_colour = if status.behind > status.ahead {
                     palette.info
@@ -339,13 +349,19 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
                 } else {
                     theme.muted_foreground
                 };
-                ui.row()
+                let (_, response) = ui
+                    .container(Style::row())
                     .w_fill()
                     .h(36.0)
                     .px(12.0)
                     .gap(12.0)
                     .items_center()
-                    .children(|ui| {
+                    .bg(if selected {
+                        theme.accent.alpha(0.08)
+                    } else {
+                        theme.surface
+                    })
+                    .children_with_response(|ui| {
                         ui.container(Style::column())
                             .w(220.0)
                             .gap(1.0)
@@ -385,12 +401,18 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
                             }
                         });
                     });
+                if response.clicked() {
+                    select_path = Some(status.path.clone());
+                }
                 ui.container(Style::row()).w_fill().h(1.0).bg(theme.border);
             }
         });
+    if let Some(path) = select_path {
+        app.selected_repository = Some(path);
+    }
     if let Some(path) = open_path {
         app.open_repository(path);
-        app.screen = Screen::Workspace;
+        app.navigate(crate::Route::Home);
     }
     if let Some(path) = fetch_path {
         app.selected_repositories = vec![path];
@@ -398,6 +420,131 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
         app.run_bulk(true);
         app.navigate(crate::Route::Bulk);
     }
+}
+
+fn state_label(state: RepositoryState) -> (&'static str, components::Tone) {
+    match state {
+        RepositoryState::Unopened => ("Unopened", components::Tone::Neutral),
+        RepositoryState::Ready => ("Ready", components::Tone::Success),
+        RepositoryState::Failed => ("Failed", components::Tone::Danger),
+    }
+}
+
+fn selected_repo_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
+    let theme = ui.theme();
+    let selected: Option<RepositoryStatus> = app.selected_repository.as_ref().and_then(|path| {
+        app.statuses()
+            .iter()
+            .find(|status| &status.path == path)
+            .cloned()
+    });
+    let Some(status) = selected else {
+        let message = if app.selected_repository.is_some() {
+            "The selected repository is not loaded in this workspace."
+        } else {
+            "Select a repository row to inspect its details."
+        };
+        ui.container(Style::column())
+            .w_fill()
+            .rounded(10.0)
+            .bg(theme.surface)
+            .border(1.0, theme.border)
+            .p(12.0)
+            .children(|ui| {
+                ui.text(message)
+                    .text_size(11.0)
+                    .text_color(theme.muted_foreground);
+            });
+        return;
+    };
+    let (state_text, state_tone) = state_label(status.state);
+    let branch = status.head_branch.clone().unwrap_or_else(|| "—".to_owned());
+    let provider = provider_label(status.remote_url.as_deref());
+    let mut open_path = None;
+    let mut fetch_path = None;
+    ui.container(Style::column())
+        .w_fill()
+        .rounded(10.0)
+        .bg(theme.surface)
+        .border(1.0, theme.border)
+        .p(12.0)
+        .gap(8.0)
+        .children(|ui| {
+            ui.row()
+                .w_fill()
+                .items_center()
+                .justify_between()
+                .gap(8.0)
+                .children(|ui| {
+                    ui.text("Selected repository")
+                        .font_medium()
+                        .text_size(11.0)
+                        .text_color(theme.foreground);
+                    components::status_pill(ui, state_text, state_tone);
+                });
+            ui.text(&status.name)
+                .font_semibold()
+                .text_size(14.0)
+                .text_color(theme.foreground);
+            ui.text(status.path.display().to_string())
+                .mono()
+                .text_size(10.0)
+                .text_color(theme.muted_foreground);
+            detail_field(ui, "Branch", &branch, true);
+            detail_field(ui, "Head commit", &status.head_oid, true);
+            detail_field(ui, "Sync", &sync_label(&status), false);
+            detail_field(ui, "Working tree", &working_label(&status), false);
+            detail_field(ui, "Worktrees", &status.worktree_count.to_string(), false);
+            detail_field(ui, "Provider", &provider, false);
+            detail_field(
+                ui,
+                "Remote",
+                status
+                    .remote_url
+                    .as_deref()
+                    .unwrap_or("No remote configured"),
+                true,
+            );
+            if let Some(error) = &status.error {
+                ui.text(error)
+                    .text_size(11.0)
+                    .text_color(theme::palette_for(&theme).removed);
+            }
+            ui.row().gap(8.0).items_center().children(|ui| {
+                if ui.button("Open").small().clicked() {
+                    open_path = Some(status.path.clone());
+                }
+                if ui.button("Fetch").small().clicked() {
+                    fetch_path = Some(status.path.clone());
+                }
+            });
+        });
+    if let Some(path) = open_path {
+        app.open_repository(path);
+        app.navigate(crate::Route::Home);
+    }
+    if let Some(path) = fetch_path {
+        app.selected_repositories = vec![path];
+        app.bulk_filter = 0;
+        app.run_bulk(true);
+        app.navigate(crate::Route::Bulk);
+    }
+}
+
+fn detail_field(ui: &mut Ui<'_>, label: &str, value: &str, monospaced: bool) {
+    let theme = ui.theme();
+    ui.row().w_fill().gap(12.0).items_start().children(|ui| {
+        ui.container(Style::row()).w(110.0).children(|ui| {
+            ui.text(label)
+                .text_size(10.0)
+                .text_color(theme.muted_foreground);
+        });
+        let mut text = ui.text(value).text_size(11.0).text_color(theme.foreground);
+        if monospaced {
+            text = text.mono();
+        }
+        let _ = text;
+    });
 }
 
 fn table_cell(ui: &mut Ui<'_>, label: &str, width: f32) {

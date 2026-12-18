@@ -90,6 +90,54 @@ fn onboarding_review_step_renders_with_many_selected_repositories() {
 }
 
 #[test]
+fn workspaces_screen_renders_many_repositories_with_selection() {
+    use mote_app::app::NamedWorkspace;
+    use mote_workspace::{RepositoryState, RepositoryStatus};
+
+    let (theme_value, _) = theme::dark();
+    let mut app = MoteApp::for_screen(Screen::MultiWorkspace);
+    app.workspace_name = "Client projects".to_owned();
+    let statuses: Vec<RepositoryStatus> = (0..20)
+        .map(|index| RepositoryStatus {
+            path: PathBuf::from(format!("/home/user/projects/repo-{index}")),
+            name: format!("repo-{index}"),
+            state: RepositoryState::Ready,
+            head_branch: Some("main".to_owned()),
+            head_oid: format!("abc{index:04}"),
+            dirty_count: index % 3,
+            ahead: index % 2,
+            worktree_count: 1,
+            remote_url: Some(format!("https://github.com/example/repo-{index}.git")),
+            ..RepositoryStatus::default()
+        })
+        .collect();
+    app.workspace_paths = statuses.iter().map(|status| status.path.clone()).collect();
+    app.selected_repository = Some(statuses[0].path.clone());
+    app.workspace_statuses = Some(statuses.clone());
+    app.workspaces = (0..14)
+        .map(|index| NamedWorkspace {
+            name: format!("Workspace {index}"),
+            paths: statuses
+                .iter()
+                .take(index % 5 + 1)
+                .map(|status| status.path.clone())
+                .collect(),
+        })
+        .collect();
+    app.workspaces.push(NamedWorkspace {
+        name: app.workspace_name.clone(),
+        paths: app.workspace_paths.clone(),
+    });
+    let mut target = Offscreen::with_fonts(1440.0, 900.0, 1.0, &theme::fonts())
+        .expect("offscreen target with embedded fonts");
+    let mut ctx = Context::new(theme_value);
+    ctx.frame(&mut target, &mut app);
+    let pixels = target.snapshot().pixels.clone();
+    assert_eq!(pixels.len(), 1440 * 900);
+    assert!(pixels.iter().any(|&pixel| pixel != 0));
+}
+
+#[test]
 fn route_guard_requires_completed_onboarding() {
     let onboarding = Location::parse("/onboarding").expect("onboarding path");
     let home = Location::parse("/").expect("home path");

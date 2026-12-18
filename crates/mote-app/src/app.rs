@@ -211,6 +211,8 @@ pub struct MoteApp {
     pub repo_status_filter: u8,
     /// Repositories selected for bulk actions.
     pub selected_repositories: Vec<PathBuf>,
+    /// The repository whose details are open in the workspaces screen.
+    pub selected_repository: Option<PathBuf>,
     /// Cross-repository search query.
     pub search_query: String,
     /// Search hits loaded on a worker.
@@ -284,6 +286,7 @@ impl Default for MoteApp {
             repo_filter: String::new(),
             repo_status_filter: 0,
             selected_repositories: Vec::new(),
+            selected_repository: None,
             search_query: String::new(),
             search_results: None,
             search_error: None,
@@ -484,6 +487,7 @@ impl MoteApp {
             self.workspace_name = workspace.name;
             self.workspace_paths = workspace.paths;
             self.selected_repositories.clear();
+            self.selected_repository = None;
             self.selected_worktree = None;
             self.refresh_workspace();
         }
@@ -512,6 +516,7 @@ impl MoteApp {
             });
         }
         self.selected_repositories.clear();
+        self.selected_repository = None;
         self.remember_repository_in_workspace();
         self.refresh_workspace();
         self.navigate(crate::Route::Workspaces);
