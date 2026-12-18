@@ -582,6 +582,103 @@ fn canonical(path: &Path) -> PathBuf {
 }
 
 /// A human-readable label for a repository state.
+/// A repository discovered by scanning a folder.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct DiscoveredRepository {
+    /// Display name for the repository.
+    pub name: String,
+    /// Absolute path to the repository working tree.
+    pub path: PathBuf,
+    /// Current branch name, or an empty string when unavailable.
+    pub branch: String,
+}
+
+/// Expands a leading `~` in a folder path.
+pub fn expand_folder_path(root: &str) -> Result<PathBuf, String> {
+    let trimmed = root.trim();
+    if trimmed.is_empty() {
+        return Err("Enter a folder to scan.".to_owned());
+    }
+    if let Some(rest) = trimmed.strip_prefix("~/") {
+        let home = std::env::var_os("HOME")
+            .or_else(|| std::env::var_os("USERPROFILE"))
+            .ok_or_else(|| "The home folder could not be resolved.".to_owned())?;
+        Ok(PathBuf::from(home).join(rest))
+    } else if trimmed == "~" {
+        std::env::var_os("HOME")
+            .or_else(|| std::env::var_os("USERPROFILE"))
+            .map(PathBuf::from)
+            .ok_or_else(|| "The home folder could not be resolved.".to_owned())
+    } else {
+        Ok(PathBuf::from(trimmed))
+    }
+}
+
+/// Scans a folder for Git repositories up to two levels deep.
+///
+/// If the selected folder is itself a repository, it is returned directly.
+pub fn scan_for_repositories(root: &str) -> Result<Vec<DiscoveredRepository>, String> {
+    let base = expand_folder_path(root)?;
+    if base.join(".git").exists() {
+        let name = base
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| base.display().to_string());
+        let branch = mote_core::repo::open(&base)
+            .ok()
+            .and_then(|repo| repo.head_branch())
+            .unwrap_or_default();
+        return Ok(vec![DiscoveredRepository {
+            name,
+            path: base,
+            branch,
+        }]);
+    }
+    let entries = std::fs::read_dir(&base)
+        .map_err(|error| format!("Could not read {}: {error}", base.display()))?;
+    let mut first_level: Vec<PathBuf> = entries
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.is_dir())
+        .collect();
+    first_level.sort();
+    let mut repos = Vec::new();
+    for child in first_level {
+        let mut candidates: Vec<(String, PathBuf)> = Vec::new();
+        if child.join(".git").exists() {
+            let name = child
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            candidates.push((name, child.clone()));
+        } else if let Ok(grandchildren) = std::fs::read_dir(&child) {
+            let mut nested: Vec<PathBuf> = grandchildren
+                .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+                .filter(|path| path.is_dir() && path.join(".git").exists())
+                .collect();
+            nested.sort();
+            let owner = child
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            for repo in nested {
+                let repo_name = repo
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default();
+                candidates.push((format!("{owner}/{repo_name}"), repo));
+            }
+        }
+        for (name, path) in candidates {
+            let branch = mote_core::repo::open(&path)
+                .ok()
+                .and_then(|repo| repo.head_branch())
+                .unwrap_or_default();
+            repos.push(DiscoveredRepository { name, path, branch });
+        }
+    }
+    Ok(repos)
+}
+
 impl RepositoryState {
     /// The short label shown in lists.
     #[must_use]

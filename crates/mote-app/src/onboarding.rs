@@ -5,8 +5,6 @@
 //! Step one connects providers and scans a local folder for repositories.
 //! Steps two and three are rendered by [`steps`].
 
-use std::path::PathBuf;
-
 use cpui::{IconName, Style, Ui};
 
 use crate::MoteApp;
@@ -14,15 +12,7 @@ use crate::components::{self, Colour};
 use crate::theme;
 
 /// One repository discovered by scanning a local folder.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ScannedRepo {
-    /// Relative display name, for example `acme-corp/api-gateway`.
-    pub name: String,
-    /// Absolute path to the repository working tree.
-    pub path: PathBuf,
-    /// Current branch of the repository, or an empty string when detached.
-    pub branch: String,
-}
+pub type ScannedRepo = mote_workspace::DiscoveredRepository;
 
 /// The onboarding view: step one by default, or the step stored on the app.
 pub fn view(ui: &mut Ui<'_>, app: &mut MoteApp) {
@@ -530,89 +520,9 @@ pub fn poll_scan(app: &mut MoteApp) {
     }
 }
 
-/// Expands a leading `~/` against the user's home directory.
-pub(crate) fn expand_root(root: &str) -> Result<PathBuf, String> {
-    let trimmed = root.trim();
-    if trimmed.is_empty() {
-        return Err("Enter a folder to scan.".to_owned());
-    }
-    if let Some(rest) = trimmed.strip_prefix("~/") {
-        let home = std::env::var_os("HOME")
-            .or_else(|| std::env::var_os("USERPROFILE"))
-            .ok_or_else(|| "The home folder could not be resolved.".to_owned())?;
-        Ok(PathBuf::from(home).join(rest))
-    } else if trimmed == "~" {
-        std::env::var_os("HOME")
-            .or_else(|| std::env::var_os("USERPROFILE"))
-            .map(PathBuf::from)
-            .ok_or_else(|| "The home folder could not be resolved.".to_owned())
-    } else {
-        Ok(PathBuf::from(trimmed))
-    }
-}
-
-/// Scans `root` up to two levels deep for Git working trees.
+/// Scans `root` for Git working trees.
 pub(crate) fn scan_folder(root: &str) -> Result<Vec<ScannedRepo>, String> {
-    let base = expand_root(root)?;
-    // If the selected folder is itself a repository, return it immediately.
-    if base.join(".git").exists() {
-        let name = base
-            .file_name()
-            .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_else(|| base.display().to_string());
-        let branch = mote_core::repo::open(&base)
-            .ok()
-            .and_then(|repo| repo.head_branch())
-            .unwrap_or_default();
-        return Ok(vec![ScannedRepo {
-            name,
-            path: base,
-            branch,
-        }]);
-    }
-    let entries = std::fs::read_dir(&base)
-        .map_err(|error| format!("Could not read {}: {error}", base.display()))?;
-    let mut first_level: Vec<PathBuf> = entries
-        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-        .filter(|path| path.is_dir())
-        .collect();
-    first_level.sort();
-    let mut repos = Vec::new();
-    for child in first_level {
-        let mut candidates: Vec<(String, PathBuf)> = Vec::new();
-        if child.join(".git").exists() {
-            let name = child
-                .file_name()
-                .map(|name| name.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            candidates.push((name, child.clone()));
-        } else if let Ok(grandchildren) = std::fs::read_dir(&child) {
-            let mut nested: Vec<PathBuf> = grandchildren
-                .filter_map(|entry| entry.ok().map(|entry| entry.path()))
-                .filter(|path| path.is_dir() && path.join(".git").exists())
-                .collect();
-            nested.sort();
-            let owner = child
-                .file_name()
-                .map(|name| name.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            for repo in nested {
-                let repo_name = repo
-                    .file_name()
-                    .map(|name| name.to_string_lossy().into_owned())
-                    .unwrap_or_default();
-                candidates.push((format!("{owner}/{repo_name}"), repo));
-            }
-        }
-        for (name, path) in candidates {
-            let branch = mote_core::repo::open(&path)
-                .ok()
-                .and_then(|repo| repo.head_branch())
-                .unwrap_or_default();
-            repos.push(ScannedRepo { name, path, branch });
-        }
-    }
-    Ok(repos)
+    mote_workspace::scan_for_repositories(root)
 }
 
 mod steps;

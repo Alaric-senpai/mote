@@ -448,7 +448,7 @@ impl MoteApp {
         self.repo_scan_selected.clear();
         let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
-            let result = crate::onboarding::scan_folder(&root);
+            let result = mote_workspace::scan_for_repositories(&root);
             let _ = tx.send(result);
         });
         self.repo_scan_rx = Some(rx);
