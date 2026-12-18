@@ -362,37 +362,43 @@ fn workspace_summary(ui: &mut Ui<'_>, app: &MoteApp) {
                     .text_size(11.0)
                     .text_color(theme.muted_foreground);
             } else {
-                ui.column().w_fill().gap(6.0).children(|ui| {
-                    for path in &app.workspace_paths {
-                        let name = path
-                            .file_name()
-                            .map(|name| name.to_string_lossy().into_owned())
-                            .unwrap_or_else(|| path.display().to_string());
-                        let branch = app
-                            .onboarding_repos
-                            .as_ref()
-                            .and_then(|repos| repos.iter().find(|repo| repo.path == *path))
-                            .map(|repo| repo.branch.clone())
-                            .unwrap_or_default();
-                        ui.row()
-                            .w_fill()
-                            .items_center()
-                            .justify_between()
-                            .children(|ui| {
-                                ui.text(name)
-                                    .text_size(12.0)
-                                    .text_color(theme.foreground);
-                                if branch.is_empty() {
-                                    ui.text("detached")
-                                        .mono()
-                                        .text_size(11.0)
-                                        .text_color(theme.muted_foreground);
-                                } else {
-                                    components::mono_pill(ui, &branch);
-                                }
-                            });
-                    }
-                });
+                ui.scroll()
+                    .w_fill()
+                    .h(240.0)
+                    .scrollbar(cpui::Scrollbar::Scroll)
+                    .children(|ui| {
+                        ui.column().w_fill().gap(6.0).children(|ui| {
+                            for path in &app.workspace_paths {
+                                let name = path
+                                    .file_name()
+                                    .map(|name| name.to_string_lossy().into_owned())
+                                    .unwrap_or_else(|| path.display().to_string());
+                                let branch = app
+                                    .onboarding_repos
+                                    .as_ref()
+                                    .and_then(|repos| repos.iter().find(|repo| repo.path == *path))
+                                    .map(|repo| repo.branch.clone())
+                                    .unwrap_or_default();
+                                ui.row()
+                                    .w_fill()
+                                    .items_center()
+                                    .justify_between()
+                                    .children(|ui| {
+                                        ui.text(name)
+                                            .text_size(12.0)
+                                            .text_color(theme.foreground);
+                                        if branch.is_empty() {
+                                            ui.text("detached")
+                                                .mono()
+                                                .text_size(11.0)
+                                                .text_color(theme.muted_foreground);
+                                        } else {
+                                            components::mono_pill(ui, &branch);
+                                        }
+                                    });
+                            }
+                        });
+                    });
             }
         });
 }

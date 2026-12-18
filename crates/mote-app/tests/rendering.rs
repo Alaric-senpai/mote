@@ -63,6 +63,33 @@ fn onboarding_renders_with_many_scanned_repositories() {
 }
 
 #[test]
+fn onboarding_review_step_renders_with_many_selected_repositories() {
+    let (theme_value, _) = theme::dark();
+    let mut app = MoteApp::for_screen(Screen::Onboarding);
+    app.onboarding_step = 3;
+    app.workspace_name = "Projects".to_owned();
+    let repositories: Vec<ScannedRepo> = (0..26)
+        .map(|index| ScannedRepo {
+            name: format!("repository-{index}"),
+            path: PathBuf::from(format!("/home/user/projects/repository-{index}")),
+            branch: "main".to_owned(),
+        })
+        .collect();
+    app.workspace_paths = repositories
+        .iter()
+        .map(|repository| repository.path.clone())
+        .collect();
+    app.onboarding_repos = Some(repositories);
+    let mut target = Offscreen::with_fonts(1440.0, 900.0, 1.0, &theme::fonts())
+        .expect("offscreen target with embedded fonts");
+    let mut ctx = Context::new(theme_value);
+    ctx.frame(&mut target, &mut app);
+    let pixels = target.snapshot().pixels.clone();
+    assert_eq!(pixels.len(), 1440 * 900);
+    assert!(pixels.iter().any(|&pixel| pixel != 0));
+}
+
+#[test]
 fn route_guard_requires_completed_onboarding() {
     let onboarding = Location::parse("/onboarding").expect("onboarding path");
     let home = Location::parse("/").expect("home path");
