@@ -31,8 +31,18 @@ pub fn view(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         ui.text("/")
                             .text_size(12.0)
                             .text_color(theme.muted_foreground);
-                        ui.text_input(&mut app.editor_name)
-                            .placeholder("Workspace name");
+                        ui.container(Style::row())
+                            .w(280.0)
+                            .h(30.0)
+                            .rounded(6.0)
+                            .bg(theme.background)
+                            .border(1.0, theme.border)
+                            .px(8.0)
+                            .items_center()
+                            .children(|ui| {
+                                ui.text_input(&mut app.editor_name)
+                                    .placeholder("Workspace name");
+                            });
                         components::mono_pill(
                             ui,
                             if app.editor_name.trim().is_empty() {

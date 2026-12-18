@@ -554,6 +554,22 @@ pub(crate) fn expand_root(root: &str) -> Result<PathBuf, String> {
 /// Scans `root` up to two levels deep for Git working trees.
 pub(crate) fn scan_folder(root: &str) -> Result<Vec<ScannedRepo>, String> {
     let base = expand_root(root)?;
+    // If the selected folder is itself a repository, return it immediately.
+    if base.join(".git").exists() {
+        let name = base
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| base.display().to_string());
+        let branch = mote_core::repo::open(&base)
+            .ok()
+            .and_then(|repo| repo.head_branch())
+            .unwrap_or_default();
+        return Ok(vec![ScannedRepo {
+            name,
+            path: base,
+            branch,
+        }]);
+    }
     let entries = std::fs::read_dir(&base)
         .map_err(|error| format!("Could not read {}: {error}", base.display()))?;
     let mut first_level: Vec<PathBuf> = entries

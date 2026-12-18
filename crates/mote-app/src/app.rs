@@ -706,15 +706,9 @@ impl App for MoteApp {
         if let Some(rx) = &self.repo_rx {
             match rx.try_recv() {
                 Ok(Ok(snapshot)) => {
-                    let changed = snapshot.path.clone();
                     self.repo_snapshot = Some(snapshot);
                     self.repo_error = None;
-                    self.repo_rx = None;
-                    if self.workspace_paths.iter().any(|path| path == &changed)
-                        && self.workspace_rx.is_none()
-                    {
-                        self.refresh_workspace();
-                    }
+                    // Keep the receiver alive: a quick snapshot may be followed by a full one.
                 }
                 Ok(Err(error)) => {
                     self.repo_error = Some(error);
@@ -1102,11 +1096,22 @@ fn provider_from_url(url: &str) -> String {
 pub(crate) fn status_bar(ui: &mut Ui<'_>, app: &MoteApp) {
     let theme = ui.theme();
     let palette = crate::theme::palette_for(&theme);
-    let busy = app.workspace_rx.is_some()
+    let inspecting = app
+        .workspace_statuses
+        .as_ref()
+        .map(|statuses| {
+            statuses
+                .iter()
+                .filter(|status| status.state == mote_workspace::RepositoryState::Unopened)
+                .count()
+        })
+        .unwrap_or(0);
+    let busy = inspecting > 0
         || app.repo_rx.is_some()
         || app.search_rx.is_some()
         || app.bulk_rx.is_some()
-        || app.onboarding_rx.is_some();
+        || app.onboarding_rx.is_some()
+        || app.repo_scan_rx.is_some();
     let activity = if app.bulk_rx.is_some() {
         let label = app
             .bulk_operation
@@ -1115,11 +1120,11 @@ pub(crate) fn status_bar(ui: &mut Ui<'_>, app: &MoteApp) {
         format!("{label} in progress…")
     } else if app.search_rx.is_some() {
         "Searching repositories…".to_owned()
-    } else if app.workspace_rx.is_some() {
-        format!("Inspecting {} repositories…", app.workspace_paths.len())
+    } else if inspecting > 0 {
+        format!("Checking {inspecting} repositories…")
     } else if app.repo_rx.is_some() {
-        "Opening repository…".to_owned()
-    } else if app.onboarding_rx.is_some() {
+        "Loading repository details…".to_owned()
+    } else if app.onboarding_rx.is_some() || app.repo_scan_rx.is_some() {
         "Scanning folders…".to_owned()
     } else {
         app.status_message

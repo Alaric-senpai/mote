@@ -187,18 +187,13 @@ fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
                 .collect()
         })
         .unwrap_or_default();
+    // Keep the initial snapshot fast: history/blame/hooks/submodules/LFS are
+    // loaded on demand by their screens.
     let history_path = status.first().map(|entry| entry.path.clone()).or_else(|| {
         tree.iter()
             .find(|entry| !entry.is_dir)
             .map(|entry| entry.name.clone())
     });
-    let (history, blame) = match &history_path {
-        Some(file) => (
-            mote_core::history::file_history(repo, file, 50).unwrap_or_default(),
-            mote_core::blame::blame_file(repo, file).unwrap_or_default(),
-        ),
-        None => (Vec::new(), Vec::new()),
-    };
     let conflicts = repo
         .inner()
         .index()
@@ -222,9 +217,6 @@ fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
     } else {
         Vec::new()
     };
-    let hooks = mote_gitcli::hooks::list(&path).unwrap_or_default();
-    let submodules = mote_gitcli::submodule::status(&path).unwrap_or_default();
-    let lfs_files = mote_gitcli::lfs::list(&path).unwrap_or_default();
     RepoSnapshot {
         path,
         head_branch,
@@ -240,11 +232,11 @@ fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
         tree,
         remotes,
         history_path,
-        history,
-        blame,
-        hooks,
-        submodules,
-        lfs_files,
+        history: Vec::new(),
+        blame: Vec::new(),
+        hooks: Vec::new(),
+        submodules: Vec::new(),
+        lfs_files: Vec::new(),
         conflicts,
         rebase_todo,
         rebase_in_progress,
