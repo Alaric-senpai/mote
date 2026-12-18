@@ -146,6 +146,15 @@ pub fn render_page(ui: &mut Ui<'_>, app: &mut MoteApp) {
                 });
             });
 
+        if app.repo_rx.is_some() {
+            ui.row().gap(8.0).items_center().children(|ui| {
+                let _ = ui.spinner();
+                ui.text("Loading more repository details…")
+                    .text_size(11.0)
+                    .text_color(theme.muted_foreground);
+            });
+        }
+
         // Summary cards
         ui.row().w_fill().gap(10.0).items_stretch().children(|ui| {
             stat_card(ui, "Changed files", &snapshot.status.len().to_string());
