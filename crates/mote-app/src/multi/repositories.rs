@@ -796,10 +796,20 @@ pub(crate) fn repo_scan_panel(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         app.repo_scan_open = false;
                     }
                 });
-            ui.text("Enter a folder to scan for Git repositories, then add the ones you want.")
+            ui.text("Choose a folder to scan for Git repositories, then add the ones you want.")
                 .text_size(11.0)
                 .text_color(theme.muted_foreground);
             ui.row().w_fill().gap(8.0).items_center().children(|ui| {
+                if ui
+                    .button("Choose folder")
+                    .small()
+                    .icon(IconName::Folder)
+                    .clicked()
+                    && let Some(folder) = rfd::FileDialog::new().pick_folder()
+                {
+                    app.repo_scan_root = folder.display().to_string();
+                    app.start_repo_scan();
+                }
                 ui.container(Style::row())
                     .w_fill()
                     .h(30.0)
@@ -814,7 +824,7 @@ pub(crate) fn repo_scan_panel(ui: &mut Ui<'_>, app: &mut MoteApp) {
                             .size(13.0)
                             .text_color(theme.muted_foreground);
                         ui.text_input(&mut app.repo_scan_root)
-                            .placeholder("Folder to scan (for example ~/Projects)");
+                            .placeholder("Selected folder");
                     });
                 let scanning = app.repo_scan_rx.is_some();
                 if ui

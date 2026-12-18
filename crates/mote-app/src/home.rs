@@ -69,21 +69,20 @@ pub fn home_view(ui: &mut Ui<'_>, app: &mut MoteApp) {
 
         // Quick actions.
         let mut new_workspace = false;
+        let mut open_repositories = false;
         ui.row().w_fill().gap(12.0).children(|ui| {
-            // Phase 5 (Accounts and onboarding): open the designed folder
-            // picker, scan the chosen folder and load the selected repository
-            // through `MoteApp::open_repository`; the shortcut belongs to the
-            // keyboard layer.
-            let _ = action_card(
+            if action_card(
                 ui,
                 IconName::Folder,
                 theme.accent,
                 "Open repository",
                 "Ctrl+O",
-                false,
-            );
-            // Phase 5 (Accounts and onboarding): open the clone dialog with
-            // the remote URL, account mapping and destination fields.
+                true,
+            ) {
+                open_repositories = true;
+            }
+            // Phase 5 (Accounts and onboarding): clone dialog (remote URL,
+            // account mapping and destination) belongs to a later phase.
             let _ = action_card(
                 ui,
                 IconName::Download,
@@ -92,8 +91,8 @@ pub fn home_view(ui: &mut Ui<'_>, app: &mut MoteApp) {
                 "Ctrl+Shift+N",
                 false,
             );
-            // Phase 5 (Accounts and onboarding): open the create-repository
-            // dialog (provider, owner, name and visibility).
+            // Phase 5 (Accounts and onboarding): create-repository dialog belongs
+            // to a later phase.
             let _ = action_card(
                 ui,
                 IconName::Plus,
@@ -113,6 +112,10 @@ pub fn home_view(ui: &mut Ui<'_>, app: &mut MoteApp) {
                 new_workspace = true;
             }
         });
+        if open_repositories {
+            app.repo_scan_open = true;
+            app.navigate(Route::Repositories);
+        }
         if new_workspace {
             app.open_workspace_editor("New workspace".to_owned(), Vec::new());
         }

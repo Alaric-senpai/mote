@@ -75,6 +75,75 @@ pub fn load_snapshot(path: PathBuf) -> Result<RepoSnapshot, String> {
     Ok(snapshot_from(&mut repo, path))
 }
 
+/// Loads cheap repository metadata without expensive working-tree/history scans.
+pub fn load_quick_snapshot(path: PathBuf) -> Result<RepoSnapshot, String> {
+    let mut repo = mote_core::repo::open(&path).map_err(|e| e.to_string())?;
+    let head_branch = repo.head_branch();
+    let head_oid = repo
+        .head_oid()
+        .map(|oid| {
+            let text = oid.to_string();
+            text.chars().take(7).collect()
+        })
+        .unwrap_or_default();
+    let branches = mote_core::refs::branches(&repo).unwrap_or_default();
+    let tags = mote_core::refs::tags(&repo).unwrap_or_default();
+    let stash = mote_core::refs::stash_list(&mut repo).unwrap_or_default();
+    let reflog = mote_core::refs::reflog(&repo, "HEAD").unwrap_or_default();
+    let worktrees = mote_core::worktree::list(&repo).unwrap_or_default();
+    let bisect = mote_core::bisect::state(&repo).unwrap_or(BisectState {
+        active: false,
+        original_head: None,
+        bad: None,
+        good: Vec::new(),
+    });
+    let remotes: Vec<(String, String)> = repo
+        .inner()
+        .remotes()
+        .ok()
+        .map(|names| {
+            names
+                .iter()
+                .flatten()
+                .flatten()
+                .map(|name| {
+                    let url = repo
+                        .inner()
+                        .find_remote(name)
+                        .ok()
+                        .and_then(|remote| remote.url().ok().map(str::to_owned))
+                        .unwrap_or_default();
+                    (name.to_owned(), url)
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(RepoSnapshot {
+        path,
+        head_branch,
+        head_oid,
+        graph: Vec::new(),
+        status: Vec::new(),
+        branches,
+        tags,
+        stash,
+        reflog,
+        worktrees,
+        bisect,
+        tree: Vec::new(),
+        remotes,
+        history_path: None,
+        history: Vec::new(),
+        blame: Vec::new(),
+        hooks: Vec::new(),
+        submodules: Vec::new(),
+        lfs_files: Vec::new(),
+        conflicts: Vec::new(),
+        rebase_todo: Vec::new(),
+        rebase_in_progress: false,
+    })
+}
+
 fn snapshot_from(repo: &mut mote_core::Repo, path: PathBuf) -> RepoSnapshot {
     let head_branch = repo.head_branch();
     let head_oid = repo
@@ -333,6 +402,12 @@ pub fn spawn_action(path: PathBuf, action: RepoAction) -> Receiver<Result<RepoSn
 pub fn spawn_load(path: PathBuf) -> Receiver<Result<RepoSnapshot, String>> {
     let (tx, rx) = channel();
     thread::spawn(move || {
+        // Send cheap metadata first so the repository view renders immediately.
+        if let Ok(quick) = load_quick_snapshot(path.clone())
+            && tx.send(Ok(quick)).is_err()
+        {
+            return;
+        }
         let _ = tx.send(load_snapshot(path));
     });
     rx

@@ -10,6 +10,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+rfd = "0.15"
 mote-core = { path = "../mote-core" }
 mote-gitcli = { path = "../mote-gitcli" }
 mote-workspace = { path = "../mote-workspace" }
