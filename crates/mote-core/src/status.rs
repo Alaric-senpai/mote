@@ -58,7 +58,12 @@ pub fn status(repo: &Repo) -> CoreResult<Vec<StatusEntry>> {
     let mut options = StatusOptions::new();
     options
         .include_untracked(true)
-        .recurse_untracked_dirs(true)
+        // A directory of untracked files is reported as a single entry (a
+        // trailing-slash path), exactly as `git status` reports it. Recursing
+        // into such directories makes inspection walk every file of a huge
+        // untracked tree (build output, vendored dependencies, `node_modules`)
+        // and can stall a repository for minutes, so the walk stays bounded.
+        .recurse_untracked_dirs(false)
         .renames_head_to_index(true);
     let statuses = repo.inner().statuses(Some(&mut options))?;
     // Comparing contents to pair a deletion with an addition costs as much as
