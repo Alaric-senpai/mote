@@ -152,46 +152,53 @@ fn repositories_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .iter()
                         .map(|repo| repo.path.display().to_string())
                         .collect();
-                    ui.column().w_fill().gap(0.0).children(|ui| {
-                        for (index, name) in names.iter().enumerate() {
-                            if index > 0 {
-                                let border = theme.border;
-                                ui.container(Style::row()).w_fill().h(1.0).bg(border);
-                            }
-                            let mut checked = !app.onboarding_deselected.iter().any(|n| n == name);
-                            let before = checked;
-                            ui.row()
-                                .w_fill()
-                                .h(46.0)
-                                .items_center()
-                                .justify_between()
-                                .children(|ui| {
-                                    ui.row().gap(8.0).items_center().children(|ui| {
-                                        ui.checkbox(&mut checked, name);
-                                        ui.column().gap(1.0).children(|ui| {
-                                            ui.text(paths[index].clone())
-                                                .text_size(10.0)
-                                                .text_color(theme.muted_foreground);
-                                        });
-                                    });
-                                    if branches[index].is_empty() {
-                                        ui.text("detached")
-                                            .mono()
-                                            .text_size(11.0)
-                                            .text_color(theme.muted_foreground);
-                                    } else {
-                                        components::mono_pill(ui, &branches[index]);
+                    ui.scroll()
+                        .w_fill()
+                        .h(240.0)
+                        .scrollbar(cpui::Scrollbar::Scroll)
+                        .children(|ui| {
+                            ui.column().w_fill().gap(0.0).children(|ui| {
+                                for (index, name) in names.iter().enumerate() {
+                                    if index > 0 {
+                                        let border = theme.border;
+                                        ui.container(Style::row()).w_fill().h(1.0).bg(border);
                                     }
-                                });
-                            if checked != before {
-                                if checked {
-                                    app.onboarding_deselected.retain(|n| n != name);
-                                } else {
-                                    app.onboarding_deselected.push(name.clone());
+                                    let mut checked =
+                                        !app.onboarding_deselected.iter().any(|n| n == name);
+                                    let before = checked;
+                                    ui.row()
+                                        .w_fill()
+                                        .h(46.0)
+                                        .items_center()
+                                        .justify_between()
+                                        .children(|ui| {
+                                            ui.row().gap(8.0).items_center().children(|ui| {
+                                                ui.checkbox(&mut checked, name);
+                                                ui.column().gap(1.0).children(|ui| {
+                                                    ui.text(paths[index].clone())
+                                                        .text_size(10.0)
+                                                        .text_color(theme.muted_foreground);
+                                                });
+                                            });
+                                            if branches[index].is_empty() {
+                                                ui.text("detached")
+                                                    .mono()
+                                                    .text_size(11.0)
+                                                    .text_color(theme.muted_foreground);
+                                            } else {
+                                                components::mono_pill(ui, &branches[index]);
+                                            }
+                                        });
+                                    if checked != before {
+                                        if checked {
+                                            app.onboarding_deselected.retain(|n| n != name);
+                                        } else {
+                                            app.onboarding_deselected.push(name.clone());
+                                        }
+                                    }
                                 }
-                            }
-                        }
-                    });
+                            });
+                        });
                 }
                 _ => {
                     ui.text("No repositories scanned yet.")

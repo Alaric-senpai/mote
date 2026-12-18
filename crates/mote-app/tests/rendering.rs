@@ -2,7 +2,12 @@
 
 //! Offscreen render smoke tests for the shell views.
 
+use std::path::PathBuf;
+
 use cpui::{Context, Offscreen};
+use leaf_router::{GuardDecision, Location};
+use mote_app::app::route_guard;
+use mote_app::onboarding::ScannedRepo;
 use mote_app::theme;
 use mote_app::{MoteApp, Screen};
 
@@ -32,4 +37,46 @@ fn gallery_renders_in_both_themes() {
         assert_eq!(pixels.len(), 1440 * 1024);
         assert!(pixels.iter().any(|&pixel| pixel != 0));
     }
+}
+
+#[test]
+fn onboarding_renders_with_many_scanned_repositories() {
+    let (theme_value, _) = theme::dark();
+    let mut app = MoteApp::for_screen(Screen::Onboarding);
+    app.onboarding_root = "/home/user/projects".to_owned();
+    app.onboarding_repos = Some(
+        (0..25)
+            .map(|index| ScannedRepo {
+                name: format!("repository-{index}"),
+                path: PathBuf::from(format!("/home/user/projects/repository-{index}")),
+                branch: "main".to_owned(),
+            })
+            .collect(),
+    );
+    let mut target = Offscreen::with_fonts(1440.0, 900.0, 1.0, &theme::fonts())
+        .expect("offscreen target with embedded fonts");
+    let mut ctx = Context::new(theme_value);
+    ctx.frame(&mut target, &mut app);
+    let pixels = target.snapshot().pixels.clone();
+    assert_eq!(pixels.len(), 1440 * 900);
+    assert!(pixels.iter().any(|&pixel| pixel != 0));
+}
+
+#[test]
+fn route_guard_requires_completed_onboarding() {
+    let onboarding = Location::parse("/onboarding").expect("onboarding path");
+    let home = Location::parse("/").expect("home path");
+    assert!(matches!(
+        route_guard(false, &home),
+        GuardDecision::Redirect(target) if target.path() == "/onboarding"
+    ));
+    assert!(matches!(
+        route_guard(false, &onboarding),
+        GuardDecision::Allow
+    ));
+    assert!(matches!(
+        route_guard(true, &onboarding),
+        GuardDecision::Redirect(target) if target.path() == "/"
+    ));
+    assert!(matches!(route_guard(true, &home), GuardDecision::Allow));
 }

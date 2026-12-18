@@ -397,6 +397,11 @@ fn scan_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     start_scan(app);
                 }
             });
+            ui.scroll()
+                .w_fill()
+                .h(240.0)
+                .scrollbar(cpui::Scrollbar::Scroll)
+                .children(|ui| {
             ui.container(Style::column())
                 .w_fill()
                 .rounded(6.0)
@@ -443,7 +448,8 @@ fn scan_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
                                 app.onboarding_deselected.push(name.clone());
                             }
                         }
-                    }
+                        }
+                });
                 });
             if let Some(error) = &app.onboarding_error {
                 ui.text(error.clone())
