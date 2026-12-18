@@ -577,8 +577,10 @@ pub fn status_bar(ui: &mut Ui<'_>) {
     let _ = palette;
 }
 
-/// The standard repository frame: title bar, rail + supplied content, and
-/// status bar.
+/// Legacy content wrapper.
+///
+/// Repository screens render inside the main application shell; this wrapper
+/// keeps only the content area.
 pub fn frame(ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
     let theme = ui.theme();
     ui.column()
@@ -586,11 +588,6 @@ pub fn frame(ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         .h_fill()
         .bg(theme.background)
         .children(|ui| {
-            title_bar(ui);
-            ui.row().w_fill().h_fill().items_stretch().children(|ui| {
-                rail(ui);
-                content(ui);
-            });
-            status_bar(ui);
+            content(ui);
         });
 }

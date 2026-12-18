@@ -679,24 +679,45 @@ pub fn route_guard(onboarded: bool, to: &leaf_router::Location) -> leaf_router::
 
 impl App for MoteApp {
     fn ui(&mut self, ui: &mut Ui<'_>) {
-        if self.screen.is_repository() {
-            crate::repo::render(ui, self);
-            return;
-        }
         let Some(mut router) = self.router.take() else {
             return;
         };
         let nav = std::rc::Rc::new(leaf_router::Nav::new());
         let route = router.route().clone();
         leaf_router_cpui::with_scope(&router, nav.clone(), || {
-            crate::render(&route, self, ui, &nav);
+            let theme = ui.theme();
+            if self.screen.is_repository() {
+                ui.column()
+                    .w_fill()
+                    .h_fill()
+                    .bg(theme.background)
+                    .children(|ui| {
+                        ui.row().w_fill().h_fill().items_stretch().children(|ui| {
+                            crate::app::icon_rail(ui, &nav);
+                            ui.column().w_fill().h_fill().children(|ui| {
+                                crate::repo::render(ui, self);
+                            });
+                        });
+                        crate::app::status_bar(ui, self);
+                    });
+            } else {
+                crate::render(&route, self, ui, &nav);
+            }
         });
+        let route_before = leaf_router::Route::path(router.route()).to_string();
         if let Some(route) = self.pending_route.take() {
+            if self.screen.is_repository() {
+                self.screen = Screen::Home;
+            }
             nav.push(&route);
         }
         router.retain_layout_scopes(&["shell".to_string()]);
         let onboarded = self.onboarding_completed;
         let _ = router.apply(&nav, |to| route_guard(onboarded, to));
+        let route_after = leaf_router::Route::path(router.route()).to_string();
+        if route_before != route_after && self.screen.is_repository() {
+            self.screen = Screen::Home;
+        }
         self.router = Some(router);
     }
 
