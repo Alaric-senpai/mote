@@ -2,7 +2,7 @@
 
 //! Renders one view offscreen at the reference canvas and writes a PNG.
 //!
-//! Usage: design_shot <output.png> <dark|light> <home|gallery>
+//! Usage: design_shot <output.png> <dark|light> <view-id>
 
 use std::env;
 use std::fs;
@@ -14,7 +14,7 @@ use mote_app::{MoteApp, Screen};
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.len() != 3 {
-        eprintln!("usage: design_shot <output.png> <dark|light> <home|gallery>");
+        eprintln!("usage: design_shot <output.png> <dark|light> <view-id>");
         return ExitCode::FAILURE;
     }
     let (path, appearance, view) = (&args[0], args[1].as_str(), args[2].as_str());
@@ -26,11 +26,10 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let screen = match view {
-        "home" => Screen::Home,
-        "gallery" => Screen::Gallery,
-        other => {
-            eprintln!("unknown view `{other}`");
+    let screen = match Screen::from_view(view) {
+        Some(screen) => screen,
+        None => {
+            eprintln!("unknown view `{view}`");
             return ExitCode::FAILURE;
         }
     };

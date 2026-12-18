@@ -109,6 +109,8 @@ These override convenience. Violating them is a defect.
 
 **N19. Ask before deviating.** If a rule, a design, a budget or a dependency decision cannot be satisfied, stop and ask the owner with the specifics. Do not relax a rule to make progress.
 
+**N20. Real, functioning screens only.** Never hardcode fixture or placeholder rows, headers, filters, statuses, counts, account names or actions in a product screen. Every value shown must come from live engine or application state (`mote-core`, `mote-gitcli`, `mote-workspace`, `mote-config`, `mote-accounts`, `mote-providers`, `mote-terminal`, `MoteApp`), computed from that state, or be a visual-only design token such as a label, colour or layout value. Every control must either perform its real operation end to end or be visibly disabled with a `Phase n` code comment per N7 when the backing capability is not implemented yet. Do not invent connected providers, credentials, repository lists or operation results to make a screen look complete.
+
 ---
 
 ## 3. Assumptions to confirm

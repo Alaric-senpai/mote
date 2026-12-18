@@ -524,14 +524,149 @@ struct ShotScreen {
 
 const SHOT_SCREENS: &[ShotScreen] = &[
     ShotScreen {
+        id: "27",
+        view: "branches",
+        reference: "designs/app/27-branches-manager.png",
+    },
+    ShotScreen {
+        id: "28",
+        view: "compare",
+        reference: "designs/app/28-branch-compare.png",
+    },
+    ShotScreen {
+        id: "29",
+        view: "merge",
+        reference: "designs/app/29-merge-dialog.png",
+    },
+    ShotScreen {
+        id: "30",
+        view: "dialogs",
+        reference: "designs/app/30-reset-revert-and-cherry-pick-dialogs.png",
+    },
+    ShotScreen {
+        id: "38",
+        view: "menus",
+        reference: "designs/app/38-context-menus.png",
+    },
+    ShotScreen {
+        id: "51",
+        view: "hooks",
+        reference: "designs/app/51-git-hooks.png",
+    },
+    ShotScreen {
+        id: "52",
+        view: "filetree",
+        reference: "designs/app/52-file-tree-browser.png",
+    },
+    ShotScreen {
         id: "01",
         view: "home",
         reference: "designs/app/01-home.png",
     },
     ShotScreen {
+        id: "21",
+        view: "history",
+        reference: "designs/app/21-file-history-blame.png",
+    },
+    ShotScreen {
+        id: "22",
+        view: "submodules",
+        reference: "designs/app/22-submodules-lfs.png",
+    },
+    ShotScreen {
+        id: "23",
+        view: "reflog",
+        reference: "designs/app/23-reflog-recovery.png",
+    },
+    ShotScreen {
+        id: "25",
+        view: "settings",
+        reference: "designs/app/25-repository-settings-remotes.png",
+    },
+    ShotScreen {
+        id: "26",
+        view: "bisect",
+        reference: "designs/app/26-git-bisect.png",
+    },
+    ShotScreen {
+        id: "20",
+        view: "tag",
+        reference: "designs/app/20-tag-release-manager.png",
+    },
+    ShotScreen {
+        id: "19",
+        view: "stash",
+        reference: "designs/app/19-stash-patch-manager.png",
+    },
+    ShotScreen {
+        id: "16",
+        view: "rebase",
+        reference: "designs/app/16-interactive-rebase.png",
+    },
+    ShotScreen {
+        id: "08",
+        view: "conflict",
+        reference: "designs/app/08-conflict-resolver.png",
+    },
+    ShotScreen {
+        id: "04",
+        view: "changes",
+        reference: "designs/app/04-changes-diff-viewer.png",
+    },
+    ShotScreen {
         id: "00",
         view: "gallery",
         reference: "designs/tokens/00-design-scheme.png",
+    },
+    ShotScreen {
+        id: "03",
+        view: "workspace",
+        reference: "designs/app/03-repository-workspace.png",
+    },
+    ShotScreen {
+        id: "14",
+        view: "workspace",
+        reference: "designs/app/14-repository-workspace-light.png",
+    },
+    ShotScreen {
+        id: "02",
+        view: "repositories",
+        reference: "designs/app/02-repositories.png",
+    },
+    ShotScreen {
+        id: "07",
+        view: "worktrees",
+        reference: "designs/app/07-worktrees.png",
+    },
+    ShotScreen {
+        id: "13",
+        view: "multi-workspace",
+        reference: "designs/app/13-multi-repo-workspaces.png",
+    },
+    ShotScreen {
+        id: "37",
+        view: "switcher",
+        reference: "designs/app/37-create-worktree-and-switcher.png",
+    },
+    ShotScreen {
+        id: "41",
+        view: "cross-search",
+        reference: "designs/app/41-cross-repo-search-results.png",
+    },
+    ShotScreen {
+        id: "46",
+        view: "workspace-editor",
+        reference: "designs/app/46-workspace-editor.png",
+    },
+    ShotScreen {
+        id: "47",
+        view: "bulk-results",
+        reference: "designs/app/47-bulk-operation-results.png",
+    },
+    ShotScreen {
+        id: "17",
+        view: "onboarding",
+        reference: "designs/app/17-onboarding.png",
     },
 ];
 
@@ -748,9 +883,66 @@ fn dist(args: &[String]) -> Result<(), String> {
 }
 
 fn keys(args: &[String]) -> Result<(), String> {
-    match args.first() {
-        Some(_) => not_implemented("keys", "signing keys are not wired yet"),
+    match args.first().map(String::as_str) {
+        Some("generate-update-key") => {
+            let path = args.get(1).ok_or_else(|| {
+                "usage: cargo xtask keys generate-update-key <seed-file>".to_owned()
+            })?;
+            generate_update_key(Path::new(path))
+        }
+        Some("verify") => verify_update_key(),
+        Some(other) => Err(format!(
+            "unknown keys command `{other}`; expected generate-update-key or verify"
+        )),
         None => Err("usage: cargo xtask keys <command>".to_owned()),
+    }
+}
+
+/// Writes a fresh 32-byte Ed25519 seed to `path` and prints its public key.
+///
+/// The seed is the private signing key. It is written with owner-only
+/// permissions, never overwrites an existing file, and must be moved into the
+/// offline backup and the repository secret immediately; only the printed
+/// public key belongs in `crates/mote-update/keys/update-public-key.txt`.
+fn generate_update_key(path: &Path) -> Result<(), String> {
+    use std::io::{Read, Write};
+
+    let mut seed = [0u8; mote_update::PUBLIC_KEY_LENGTH];
+    std::fs::File::open("/dev/urandom")
+        .and_then(|mut source| source.read_exact(&mut seed))
+        .map_err(|error| format!("cannot read system entropy: {error}"))?;
+
+    let mut options = fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        options.mode(0o600);
+    }
+    let mut file = options
+        .open(path)
+        .map_err(|error| format!("cannot create {}: {error}", path.display()))?;
+    writeln!(file, "{}", mote_update::to_hex(&seed))
+        .map_err(|error| format!("cannot write {}: {error}", path.display()))?;
+
+    let public = mote_update::public_key_from_seed(&seed);
+    println!("private seed written to {}", path.display());
+    println!("public key (commit to crates/mote-update/keys/update-public-key.txt):");
+    println!("{}", mote_update::to_hex(&public));
+    println!(
+        "store the seed in the UPDATE_SIGNING_KEY secret and an offline backup, then delete the file"
+    );
+    Ok(())
+}
+
+/// Reports whether the committed update public key is configured and valid.
+fn verify_update_key() -> Result<(), String> {
+    match mote_update::public_key() {
+        Ok(key) => {
+            println!("update public key {}", mote_update::to_hex(&key));
+            Ok(())
+        }
+        Err(error) => Err(format!("update public key is not usable: {error}")),
     }
 }
 

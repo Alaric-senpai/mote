@@ -47,6 +47,22 @@ pub fn status_pill(ui: &mut Ui<'_>, label: &str, tone: Tone) {
         });
 }
 
+/// A small bordered control that is visibly unavailable until the backing
+/// capability is implemented.
+pub fn disabled_small(ui: &mut Ui<'_>, label: &str) {
+    let theme = ui.theme();
+    ui.container(cpui::Style::row())
+        .rounded(6.0)
+        .border(1.0, theme.border)
+        .px(7.0)
+        .py(3.0)
+        .children(|ui| {
+            ui.text(label)
+                .text_size(11.0)
+                .text_color(theme.muted_foreground);
+        });
+}
+
 /// A compact bordered monospaced pill, used for handles and branches.
 pub fn mono_pill(ui: &mut Ui<'_>, label: &str) {
     let border = ui.theme().border;

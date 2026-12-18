@@ -12,6 +12,11 @@ publish = false
 [dependencies]
 cpui-ghostty = { workspace = true, optional = true }
 
+# Pseudo-terminal sessions call POSIX interfaces that the standard library does
+# not expose. Windows uses the ConPTY path described in `src/pty.rs`.
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
 [features]
 default = []
 # The terminal engine builds a native library with Zig 0.17 and the Ghostty

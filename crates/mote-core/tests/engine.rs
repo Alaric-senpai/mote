@@ -160,6 +160,22 @@ fn reports_unstaged_and_untracked_paths() {
 }
 
 #[test]
+fn flattens_untracked_directories_into_single_entries() {
+    let mut fixture = Fixture::new();
+    fixture.commit_file("a.txt", "one\n", "Add a");
+    fixture.write("vendor/pkg/deep/lib.rs", "fn main() {}\n");
+    fixture.write("vendor/pkg/readme.md", "docs\n");
+
+    let entries = status::status(&fixture.repo).expect("status");
+    let untracked: Vec<&status::StatusEntry> =
+        entries.iter().filter(|entry| entry.untracked).collect();
+    // The nested untracked tree collapses into one directory entry rather
+    // than one entry per file, so a huge build or vendor tree stays cheap.
+    assert_eq!(untracked.len(), 1);
+    assert!(untracked[0].path.starts_with("vendor"));
+}
+
+#[test]
 fn detects_renames_in_the_index() {
     let mut fixture = Fixture::new();
     fixture.commit_file(

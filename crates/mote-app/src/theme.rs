@@ -24,6 +24,18 @@ pub struct Palette {
     pub renamed: Color,
     /// Informational highlights.
     pub info: Color,
+    /// Subtle accent fill for selected rows and active controls.
+    pub accent_subtle: Color,
+    /// Text and glyphs drawn on an accent fill.
+    pub on_accent: Color,
+    /// Disabled text and glyphs.
+    pub text_disabled: Color,
+    /// Neutral emphasis for collaboration metadata.
+    pub neutral: Color,
+    /// Background of added lines in a diff.
+    pub diff_added_bg: Color,
+    /// Background of removed lines in a diff.
+    pub diff_removed_bg: Color,
     /// Commit-graph lane colours, in order.
     pub lanes: [Color; 8],
 }
@@ -73,15 +85,21 @@ pub fn dark() -> (Theme, Palette) {
         conflict: hex(0xD98CD0),
         renamed: hex(0x8E9AAF),
         info: hex(0x7FB7C9),
+        accent_subtle: hex(0x2B251B),
+        on_accent: hex(0x1A1408),
+        text_disabled: hex(0x4A4B4D),
+        neutral: hex(0x8E9AAF),
+        diff_added_bg: hex(0x1B2922),
+        diff_removed_bg: hex(0x2A1B1D),
         lanes: [
-            hex(0x6FA8B8),
-            hex(0xD9B36C),
-            hex(0x9A8CC9),
-            hex(0x7FBF8E),
-            hex(0xC98A7A),
-            hex(0xC77FA3),
-            hex(0x6FB3A6),
-            hex(0xA8BC7A),
+            hex(0x7FB7C9),
+            hex(0xF2C879),
+            hex(0x9B8CE0),
+            hex(0x6FCF97),
+            hex(0xE28F6B),
+            hex(0xD98CD0),
+            hex(0x6FB1A0),
+            hex(0xC4C77A),
         ],
     };
     (sized(theme), palette)
@@ -97,10 +115,10 @@ pub fn light() -> (Theme, Palette) {
         muted: hex(0xF3F0EA),
         muted_foreground: hex(0x5E5C57),
         border: hex(0xDDD8CE),
-        border_strong: hex(0xC9C2B2),
+        border_strong: hex(0xC5BFB3),
         accent,
-        accent_hover: hex(0xA56D15),
-        accent_active: hex(0x8F5E11),
+        accent_hover: hex(0xA36914),
+        accent_active: hex(0x8D5A10),
         accent_foreground: hex(0xFFFFFF),
         secondary: hex(0xEAE6DE),
         secondary_foreground: hex(0x1D1C1A),
@@ -121,22 +139,28 @@ pub fn light() -> (Theme, Palette) {
         ..Theme::light()
     };
     let palette = Palette {
-        text_tertiary: hex(0x8A877F),
+        text_tertiary: hex(0x737069),
         added: hex(0x1D7344),
         removed: hex(0xB33636),
         modified: hex(0x8F6212),
         conflict: hex(0x883880),
         renamed: hex(0x505D73),
         info: hex(0x246478),
+        accent_subtle: hex(0xF4ECE0),
+        on_accent: hex(0x1D1C1A),
+        text_disabled: hex(0xA8A49C),
+        neutral: hex(0x505D73),
+        diff_added_bg: hex(0xE6F4EC),
+        diff_removed_bg: hex(0xFCEAEA),
         lanes: [
-            hex(0x2E6E82),
-            hex(0x9A7414),
-            hex(0x5F4E9E),
-            hex(0x2E7A46),
-            hex(0x9E5540),
-            hex(0x9E3D6B),
-            hex(0x247A6E),
-            hex(0x6E8628),
+            hex(0x7FB7C9),
+            hex(0xF2C879),
+            hex(0x9B8CE0),
+            hex(0x6FCF97),
+            hex(0xE28F6B),
+            hex(0xD98CD0),
+            hex(0x6FB1A0),
+            hex(0xC4C77A),
         ],
     };
     (sized(theme), palette)

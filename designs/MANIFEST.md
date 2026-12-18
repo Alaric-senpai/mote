@@ -32,7 +32,7 @@ Status values follow `AGENTS.md` section 6.1.
 | 14 | Repository Workspace (Light) | app/14-repository-workspace-light.png | mote-app | 3 | pending | Light theme reference for the repository workspace. |
 | 15 | Clone Repository | app/15-clone-repository.png | mote-app | 5 | pending |  |
 | 16 | Interactive Rebase | app/16-interactive-rebase.png | mote-app | 3 | pending |  |
-| 17 | Onboarding | app/17-onboarding.png | mote-app | 5 | pending |  |
+| 17 | Onboarding | app/17-onboarding.png | mote-app | 5 | matched | dark diff mean 3.07, 3.39% (threshold mean<=12, <=15%) |
 | 18 | Issue Detail | app/18-issue-detail.png | mote-app | 6 | pending |  |
 | 19 | Stash & Patch Manager | app/19-stash-patch-manager.png | mote-app | 3 | pending |  |
 | 20 | Tag & Release Manager | app/20-tag-release-manager.png | mote-app | 3 | pending |  |

@@ -1,0 +1,5 @@
+# The public half of the release signing key.
+#
+# `cargo xtask keys generate-update-key` writes this file and keeps the private
+# half outside the repository. Until a key is generated, the build checks for
+# updates and accepts none.

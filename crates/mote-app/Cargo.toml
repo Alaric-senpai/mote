@@ -10,9 +10,20 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+rfd = "0.15"
+mote-core = { version = "0.1.0", path = "../mote-core" }
+mote-gitcli = { version = "0.1.0", path = "../mote-gitcli" }
+mote-workspace = { version = "0.1.0", path = "../mote-workspace" }
+mote-config = { version = "0.1.0", path = "../mote-config" }
+mote-version = { version = "0.1.0", path = "../mote-version" }
 cpui.workspace = true
 cpui-render.workspace = true
 cpui-icons.workspace = true
+leaf-router = "=0.1.0"
+leaf-router-cpui = "=0.1.0"
+
+[build-dependencies]
+leaf-router-build = "=0.1.0"
 
 [dev-dependencies]
 cpui-test.workspace = true
