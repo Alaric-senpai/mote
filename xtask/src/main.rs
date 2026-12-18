@@ -628,6 +628,46 @@ const SHOT_SCREENS: &[ShotScreen] = &[
         view: "workspace",
         reference: "designs/app/14-repository-workspace-light.png",
     },
+    ShotScreen {
+        id: "02",
+        view: "repositories",
+        reference: "designs/app/02-repositories.png",
+    },
+    ShotScreen {
+        id: "07",
+        view: "worktrees",
+        reference: "designs/app/07-worktrees.png",
+    },
+    ShotScreen {
+        id: "13",
+        view: "multi-workspace",
+        reference: "designs/app/13-multi-repo-workspaces.png",
+    },
+    ShotScreen {
+        id: "37",
+        view: "switcher",
+        reference: "designs/app/37-create-worktree-and-switcher.png",
+    },
+    ShotScreen {
+        id: "41",
+        view: "cross-search",
+        reference: "designs/app/41-cross-repo-search-results.png",
+    },
+    ShotScreen {
+        id: "46",
+        view: "workspace-editor",
+        reference: "designs/app/46-workspace-editor.png",
+    },
+    ShotScreen {
+        id: "47",
+        view: "bulk-results",
+        reference: "designs/app/47-bulk-operation-results.png",
+    },
+    ShotScreen {
+        id: "17",
+        view: "onboarding",
+        reference: "designs/app/17-onboarding.png",
+    },
 ];
 
 fn shot_screen(id: &str) -> Result<&'static ShotScreen, String> {

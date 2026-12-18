@@ -18,6 +18,7 @@ use mote_core::refs::{BranchInfo, ReflogEntry, StashEntry, TagInfo};
 use mote_core::status::StatusEntry;
 use mote_core::tree::TreeEntry;
 use mote_core::worktree::WorktreeInfo;
+use std::sync::mpsc::Sender;
 
 /// Owned snapshot of one repository, loaded off the user-interface thread.
 #[derive(Debug, Clone)]
@@ -352,4 +353,42 @@ pub fn spawn_workspace_status(
         let _ = tx.send(statuses);
     });
     rx
+}
+
+/// Runs a cross-repository search over `paths` on a worker thread.
+pub fn spawn_workspace_search(
+    paths: Vec<PathBuf>,
+    query: String,
+    limit: usize,
+) -> Receiver<Vec<mote_workspace::SearchHit>> {
+    let (tx, rx) = channel();
+    thread::spawn(move || {
+        let workspace = mote_workspace::Workspace::from_paths("search", paths);
+        let _ = tx.send(mote_workspace::search(&workspace, &query, limit));
+    });
+    rx
+}
+
+/// Runs a bulk fetch or status pass over `paths` on a worker thread.
+pub fn spawn_workspace_bulk(
+    paths: Vec<PathBuf>,
+    fetch: bool,
+) -> Receiver<Vec<mote_workspace::BulkOutcome>> {
+    let (tx, rx) = channel();
+    thread::spawn(move || {
+        let workspace = mote_workspace::Workspace::from_paths("bulk", paths);
+        let outcomes = if fetch {
+            mote_workspace::bulk_fetch(&workspace)
+        } else {
+            mote_workspace::bulk_status(&workspace)
+        };
+        let _ = tx.send(outcomes);
+    });
+    rx
+}
+
+/// Kept private so worker helpers share the channel type without importing it twice.
+#[allow(dead_code)]
+fn report<T>(tx: &Sender<T>, value: T) {
+    let _ = tx.send(value);
 }

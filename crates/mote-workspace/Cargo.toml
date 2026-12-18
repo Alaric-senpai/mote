@@ -11,6 +11,7 @@ publish = false
 
 [dependencies]
 mote-core = { path = "../mote-core" }
+git2.workspace = true
 
 [dev-dependencies]
 git2.workspace = true

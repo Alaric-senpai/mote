@@ -237,6 +237,8 @@ pub struct General {
     pub confirm_destructive: bool,
     /// Whether to check for a newer release on start.
     pub check_for_updates: bool,
+    /// Whether the initial setup flow has been completed.
+    pub onboarding_completed: bool,
 }
 
 impl Default for General {
@@ -246,6 +248,7 @@ impl Default for General {
             restore_session: true,
             confirm_destructive: true,
             check_for_updates: true,
+            onboarding_completed: false,
         }
     }
 }
@@ -574,6 +577,8 @@ impl Settings {
                     .flag("confirm-destructive", default.general.confirm_destructive),
                 check_for_updates: general
                     .flag("check-for-updates", default.general.check_for_updates),
+                onboarding_completed: general
+                    .flag("onboarding-completed", default.general.onboarding_completed),
             },
             appearance: Appearance {
                 theme: appearance.choice("theme", default.appearance.theme),
@@ -691,6 +696,7 @@ impl Settings {
         writer.flag("restore-session", self.general.restore_session);
         writer.flag("confirm-destructive", self.general.confirm_destructive);
         writer.flag("check-for-updates", self.general.check_for_updates);
+        writer.flag("onboarding-completed", self.general.onboarding_completed);
 
         let mut writer = Writer::new(&mut table, "appearance");
         writer.choice("theme", self.appearance.theme);

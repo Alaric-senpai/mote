@@ -242,6 +242,12 @@ pub struct RepositoryStatus {
     pub conflict_count: usize,
     /// How many worktrees the repository has.
     pub worktree_count: usize,
+    /// The URL of the first configured remote, when one exists.
+    pub remote_url: Option<String>,
+    /// Commits on the current branch not on its upstream.
+    pub ahead: usize,
+    /// Commits on the upstream not on the current branch.
+    pub behind: usize,
 }
 
 impl Default for RepositoryStatus {
@@ -256,6 +262,9 @@ impl Default for RepositoryStatus {
             dirty_count: 0,
             conflict_count: 0,
             worktree_count: 0,
+            remote_url: None,
+            ahead: 0,
+            behind: 0,
         }
     }
 }
@@ -346,16 +355,48 @@ pub fn try_status(path: impl AsRef<Path>) -> Result<RepositoryStatus, WorkspaceE
     let worktree_count = mote_core::worktree::list(&repo)
         .map(|worktrees| worktrees.len() + 1)
         .unwrap_or(1);
+    let mut remote_url = None;
+    if let Ok(names) = repo.inner().remotes() {
+        for name in names.iter().flatten().flatten() {
+            if let Ok(remote) = repo.inner().find_remote(name)
+                && let Ok(url) = remote.url()
+            {
+                remote_url = Some(url.to_owned());
+                break;
+            }
+        }
+    }
+    let (ahead, behind) = repo
+        .inner()
+        .head()
+        .ok()
+        .and_then(|head| {
+            if !head.is_branch() {
+                return None;
+            }
+            let branch = git2::Branch::wrap(head);
+            let upstream = branch.upstream().ok()?;
+            let local_oid = branch.get().target()?;
+            let upstream_oid = upstream.get().target()?;
+            repo.inner()
+                .graph_ahead_behind(local_oid, upstream_oid)
+                .ok()
+        })
+        .unwrap_or((0, 0));
+    let head_branch = repo.head_branch();
     Ok(RepositoryStatus {
         path: path.to_path_buf(),
         name: RepoRef::new(path).display_name,
         state: RepositoryState::Ready,
         error: None,
-        head_branch: repo.head_branch(),
+        head_branch,
         head_oid,
         dirty_count,
         conflict_count,
         worktree_count,
+        remote_url,
+        ahead,
+        behind,
     })
 }
 

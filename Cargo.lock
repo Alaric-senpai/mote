@@ -1554,6 +1554,28 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "20870f649af7073d53e38067b2a84312175d56ea15217e1b15bc83506ec50afb"
 
 [[package]]
+name = "leaf-router"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d5f13ce14a97f58eb870149d262bb60017a177eb8731aecfc0bced579baa9f85"
+
+[[package]]
+name = "leaf-router-build"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a9674730b1b2a62dfa9752dedb3c6d5b98f3c83199a613967562ade2b2ff1e59"
+
+[[package]]
+name = "leaf-router-cpui"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "518db93f33c246744af14c7c6785f20a74727dc7d7534a43d6e357c12a0eea06"
+dependencies = [
+ "cpui 0.3.0",
+ "leaf-router",
+]
+
+[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1699,8 +1721,13 @@ dependencies = [
  "cpui-icons 0.3.0",
  "cpui-render 0.3.0",
  "cpui-test",
+ "leaf-router",
+ "leaf-router-build",
+ "leaf-router-cpui",
+ "mote-config",
  "mote-core",
  "mote-gitcli",
+ "mote-version",
  "mote-workspace",
 ]
 

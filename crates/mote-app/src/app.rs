@@ -3,7 +3,10 @@
 //! The application shell: custom title bar, icon rail, content area,
 //! terminal dock handle and status bar, plus the window entry point.
 
+use std::path::PathBuf;
+
 use cpui::{App, IconName, Options, Style, Ui};
+use mote_workspace::{BulkOutcome, RepositoryStatus, SearchHit};
 
 use crate::components::{self, Colour};
 use crate::theme;
@@ -51,6 +54,22 @@ pub enum Screen {
     Gallery,
     /// Repository workspace with commit graph and inspector.
     Workspace,
+    /// The repositories overview listing every configured repository.
+    Repositories,
+    /// The worktrees screen for the open repository.
+    Worktrees,
+    /// The multi-repository workspaces screen.
+    MultiWorkspace,
+    /// The create worktree dialog and worktree switcher.
+    WorktreeSwitcher,
+    /// The cross-repository search results.
+    CrossSearch,
+    /// The workspace editor.
+    WorkspaceEditor,
+    /// The bulk operation results.
+    BulkResults,
+    /// First-time setup, with its own window chrome.
+    Onboarding,
 }
 
 impl Screen {
@@ -77,6 +96,14 @@ impl Screen {
             "filetree" | "52" => Some(Self::FileTree),
             "submodules" | "22" => Some(Self::Submodules),
             "history" | "21" => Some(Self::History),
+            "repositories" | "02" => Some(Self::Repositories),
+            "worktrees" | "07" => Some(Self::Worktrees),
+            "multi-workspace" | "13" => Some(Self::MultiWorkspace),
+            "switcher" | "37" => Some(Self::WorktreeSwitcher),
+            "cross-search" | "41" => Some(Self::CrossSearch),
+            "workspace-editor" | "46" => Some(Self::WorkspaceEditor),
+            "bulk-results" | "47" => Some(Self::BulkResults),
+            "onboarding" | "17" => Some(Self::Onboarding),
             _ => None,
         }
     }
@@ -103,8 +130,19 @@ impl Screen {
                 | Self::Reflog
                 | Self::History
                 | Self::Submodules
+                | Self::Worktrees
+                | Self::WorktreeSwitcher
         )
     }
+}
+
+/// A named group of repositories shown in the workspaces screen.
+#[derive(Debug, Clone)]
+pub struct NamedWorkspace {
+    /// The workspace name.
+    pub name: String,
+    /// The repositories belonging to it.
+    pub paths: Vec<PathBuf>,
 }
 
 /// The whole application state held by the shell.
@@ -112,6 +150,12 @@ impl Screen {
 pub struct MoteApp {
     /// The current view.
     pub screen: Screen,
+    /// Whether first-time setup has been completed.
+    pub onboarding_completed: bool,
+    /// Client-side route state owned by the shell.
+    pub router: Option<leaf_router::Router<crate::Route>>,
+    /// A route change requested by a view during the current frame.
+    pub pending_route: Option<crate::Route>,
     /// The title-bar search text.
     pub search: String,
     /// The scope shown in the title bar.
@@ -126,7 +170,7 @@ pub struct MoteApp {
     pub density_choice: u8,
     /// A minimize request from the title bar, applied in the update phase
     /// where the window operation is available.
-    pending_minimize: bool,
+    pub(crate) pending_minimize: bool,
     /// Path of the repository loaded in the background, when requested.
     pub repo_path: Option<std::path::PathBuf>,
     /// Repository data loaded on a worker thread, when available.
@@ -138,13 +182,82 @@ pub struct MoteApp {
     /// Live status of every repository in the loaded workspace.
     pub workspace_statuses: Option<Vec<mote_workspace::RepositoryStatus>>,
     /// Channel of the in-flight workspace inspection, when running.
-    workspace_rx: Option<std::sync::mpsc::Receiver<Vec<mote_workspace::RepositoryStatus>>>,
+    pub(crate) workspace_rx:
+        Option<std::sync::mpsc::Receiver<Vec<mote_workspace::RepositoryStatus>>>,
+    /// The current onboarding step, from one to three.
+    pub onboarding_step: u32,
+    /// Folder shown in the onboarding scan field.
+    pub onboarding_root: String,
+    /// Repositories found by the last onboarding scan.
+    pub onboarding_repos: Option<Vec<crate::onboarding::ScannedRepo>>,
+    /// Error text from the last onboarding scan, when it failed.
+    pub onboarding_error: Option<String>,
+    /// Repositories the user cleared in the onboarding scan list.
+    pub onboarding_deselected: Vec<String>,
+    /// Providers connected during onboarding.
+    pub onboarding_connected: Vec<String>,
+    /// Channel of the in-flight onboarding folder scan, when running.
+    pub(crate) onboarding_rx:
+        Option<std::sync::mpsc::Receiver<Result<Vec<crate::onboarding::ScannedRepo>, String>>>,
+    /// Name of the active workspace.
+    pub workspace_name: String,
+    /// Repositories registered in the active workspace.
+    pub workspace_paths: Vec<PathBuf>,
+    /// Every workspace known to this run.
+    pub workspaces: Vec<NamedWorkspace>,
+    /// Filter text for the repositories screen.
+    pub repo_filter: String,
+    /// Selected status filter on the repositories screen (0 all, 1 dirty, 2 conflict, 3 failed).
+    pub repo_status_filter: u8,
+    /// Repositories selected for bulk actions.
+    pub selected_repositories: Vec<PathBuf>,
+    /// Cross-repository search query.
+    pub search_query: String,
+    /// Search hits loaded on a worker.
+    pub search_results: Option<Vec<SearchHit>>,
+    /// Search error text, when the search failed.
+    pub search_error: Option<String>,
+    /// Selected kind filter on the cross-repository search screen.
+    pub search_filter: u8,
+    /// Selected search hit index for the preview panel.
+    pub search_selected: Option<usize>,
+    /// Channel of the in-flight cross-repository search.
+    pub(crate) search_rx: Option<std::sync::mpsc::Receiver<Vec<SearchHit>>>,
+    /// Outcomes of the last bulk operation.
+    pub bulk_outcomes: Option<Vec<BulkOutcome>>,
+    /// Label of the last bulk operation.
+    pub bulk_operation: Option<String>,
+    /// Selected result filter on the bulk results screen.
+    pub bulk_filter: u8,
+    /// Channel of the in-flight bulk operation.
+    pub(crate) bulk_rx: Option<std::sync::mpsc::Receiver<Vec<BulkOutcome>>>,
+    /// New worktree form fields.
+    pub worktree_name: String,
+    /// New worktree folder field.
+    pub worktree_path: String,
+    /// New worktree branch field.
+    pub worktree_branch: String,
+    /// The worktree selected in the worktrees screen, by path.
+    pub selected_worktree: Option<PathBuf>,
+    /// Workspace editor name field.
+    pub editor_name: String,
+    /// Workspace editor member paths.
+    pub editor_paths: Vec<PathBuf>,
+    /// Paths available to add to the workspace editor.
+    pub editor_available: Vec<PathBuf>,
+    /// A short status line about the last completed background operation.
+    pub status_message: Option<String>,
+    /// A configuration persistence notice, when saving state failed.
+    pub config_notice: Option<String>,
 }
 
 impl Default for MoteApp {
     fn default() -> Self {
         Self {
-            screen: Screen::Home,
+            screen: Screen::Onboarding,
+            onboarding_completed: false,
+            router: Some(leaf_router::Router::new(crate::Route::Onboarding)),
+            pending_route: None,
             search: String::new(),
             scope: "All repositories".to_owned(),
             attention: 0,
@@ -158,6 +271,38 @@ impl Default for MoteApp {
             repo_rx: None,
             workspace_statuses: None,
             workspace_rx: None,
+            onboarding_step: 1,
+            onboarding_root: "~/projects".to_owned(),
+            onboarding_repos: None,
+            onboarding_error: None,
+            onboarding_deselected: Vec::new(),
+            onboarding_connected: Vec::new(),
+            onboarding_rx: None,
+            workspace_name: "Workspace".to_owned(),
+            workspace_paths: Vec::new(),
+            workspaces: Vec::new(),
+            repo_filter: String::new(),
+            repo_status_filter: 0,
+            selected_repositories: Vec::new(),
+            search_query: String::new(),
+            search_results: None,
+            search_error: None,
+            search_filter: 0,
+            search_selected: None,
+            search_rx: None,
+            bulk_outcomes: None,
+            bulk_operation: None,
+            bulk_filter: 0,
+            bulk_rx: None,
+            worktree_name: String::new(),
+            worktree_path: String::new(),
+            worktree_branch: String::new(),
+            selected_worktree: None,
+            editor_name: String::new(),
+            editor_paths: Vec::new(),
+            editor_available: Vec::new(),
+            status_message: None,
+            config_notice: None,
         }
     }
 }
@@ -165,10 +310,44 @@ impl Default for MoteApp {
 impl MoteApp {
     /// Creates the app showing the given view.
     pub fn for_screen(screen: Screen) -> Self {
-        Self {
+        let mut app = Self {
             screen,
             ..Self::default()
+        };
+        if !screen.is_repository() && screen != Screen::Onboarding {
+            app.onboarding_completed = true;
+            let path = match screen {
+                Screen::Gallery => "/gallery",
+                Screen::Repositories => "/repositories",
+                Screen::MultiWorkspace => "/workspaces",
+                Screen::CrossSearch => "/search",
+                Screen::WorkspaceEditor => "/workspace-editor",
+                Screen::BulkResults => "/bulk",
+                _ => "/",
+            };
+            if let Ok(router) = leaf_router::Router::from_path(path) {
+                app.router = Some(router);
+            }
         }
+        app
+    }
+
+    /// Requests a route change for the next navigation pass.
+    pub fn navigate(&mut self, route: crate::Route) {
+        self.pending_route = Some(route);
+    }
+
+    /// Marks first-time setup complete, persists the choice and opens Home.
+    pub fn finish_onboarding(&mut self) {
+        self.onboarding_completed = true;
+        self.onboarding_step = 1;
+        let store = mote_config::Store::system();
+        let (mut settings, _) = store.load_settings_or_default();
+        settings.general.onboarding_completed = true;
+        if let Err(error) = store.save_settings(&settings) {
+            self.config_notice = Some(error.to_string());
+        }
+        self.navigate(crate::Route::Home);
     }
 
     /// Begins loading the repository at `path` on a background worker.
@@ -176,7 +355,171 @@ impl MoteApp {
         self.repo_path = Some(path.clone());
         self.repo_snapshot = None;
         self.repo_error = None;
-        self.repo_rx = Some(crate::worker::spawn_load(path));
+        self.repo_rx = Some(crate::worker::spawn_load(path.clone()));
+        self.selected_worktree = None;
+        if !self.workspace_paths.iter().any(|entry| entry == &path) {
+            self.workspace_paths.push(path);
+        }
+        self.remember_repository_in_workspace();
+    }
+
+    /// Persists the active repository list into the session state.
+    pub fn remember_repository_in_workspace(&mut self) {
+        let store = mote_config::Store::system();
+        let (mut state, _) = store.load_state_or_default();
+        state.recent_repositories = self
+            .workspace_paths
+            .iter()
+            .map(|path| path.display().to_string())
+            .collect();
+        state.open_repositories = state.recent_repositories.clone();
+        state.workspace = Some(self.workspace_name.clone());
+        if let Err(error) = store.save_state(&state) {
+            self.config_notice = Some(error.to_string());
+        }
+    }
+
+    /// Loads persisted session state into the app at startup.
+    pub fn load_persisted(&mut self) {
+        let store = mote_config::Store::system();
+        let (settings, settings_error) = store.load_settings_or_default();
+        self.onboarding_completed = settings.general.onboarding_completed;
+        let (state, error) = store.load_state_or_default();
+        self.config_notice = settings_error.or(error).map(|error| error.to_string());
+        let start = if self.onboarding_completed {
+            "/"
+        } else {
+            "/onboarding"
+        };
+        if let Ok(router) = leaf_router::Router::from_path(start) {
+            self.router = Some(router);
+        }
+        if let Some(name) = state.workspace {
+            self.workspace_name = name;
+        }
+        let paths: Vec<PathBuf> = state
+            .recent_repositories
+            .into_iter()
+            .map(PathBuf::from)
+            .filter(|path| path.exists())
+            .collect();
+        if !paths.is_empty() {
+            self.workspace_paths = paths.clone();
+            self.workspaces = vec![NamedWorkspace {
+                name: self.workspace_name.clone(),
+                paths: paths.clone(),
+            }];
+            self.refresh_workspace();
+        }
+    }
+
+    /// Refreshes the live status of every repository in the active workspace.
+    pub fn refresh_workspace(&mut self) {
+        let paths = self.workspace_paths.clone();
+        if paths.is_empty() {
+            self.workspace_statuses = Some(Vec::new());
+            self.workspace_rx = None;
+            return;
+        }
+        self.workspace_statuses = None;
+        self.workspace_rx = Some(crate::worker::spawn_workspace_status(paths));
+    }
+
+    /// Paths targeted by a bulk action: the selection, or the whole workspace.
+    pub fn action_targets(&self) -> Vec<PathBuf> {
+        if self.selected_repositories.is_empty() {
+            self.workspace_paths.clone()
+        } else {
+            self.selected_repositories.clone()
+        }
+    }
+
+    /// Starts a cross-repository search on a worker thread.
+    pub fn run_search(&mut self) {
+        let query = self.search_query.trim().to_owned();
+        if query.is_empty() {
+            self.search_results = Some(Vec::new());
+            self.search_error = None;
+            self.search_selected = None;
+            self.search_rx = None;
+            return;
+        }
+        let paths = if self.selected_repositories.is_empty() {
+            self.workspace_paths.clone()
+        } else {
+            self.selected_repositories.clone()
+        };
+        self.search_results = None;
+        self.search_error = None;
+        self.search_selected = None;
+        self.search_rx = Some(crate::worker::spawn_workspace_search(paths, query, 200));
+    }
+
+    /// Starts a bulk operation over the active targets.
+    pub fn run_bulk(&mut self, fetch: bool) {
+        let paths = self.action_targets();
+        let label = if fetch { "Fetch" } else { "Status" };
+        self.bulk_operation = Some(label.to_owned());
+        self.status_message = Some(format!("{label} in progress"));
+        self.bulk_rx = Some(crate::worker::spawn_workspace_bulk(paths, fetch));
+    }
+
+    /// Opens the workspace editor for a named workspace.
+    pub fn open_workspace_editor(&mut self, name: String, paths: Vec<PathBuf>) {
+        self.editor_name = name;
+        self.editor_paths = paths;
+        let mut available = self.workspace_paths.clone();
+        for path in &self.editor_paths {
+            if !available.iter().any(|entry| entry == path) {
+                available.push(path.clone());
+            }
+        }
+        self.editor_available = available;
+        self.navigate(crate::Route::WorkspaceEditor);
+    }
+
+    /// Switches the active workspace to the given one.
+    pub fn switch_workspace(&mut self, index: usize) {
+        if let Some(workspace) = self.workspaces.get(index).cloned() {
+            self.workspace_name = workspace.name;
+            self.workspace_paths = workspace.paths;
+            self.selected_repositories.clear();
+            self.selected_worktree = None;
+            self.refresh_workspace();
+        }
+    }
+
+    /// Saves the editor fields into the active workspace.
+    pub fn save_workspace_editor(&mut self) {
+        let name = if self.editor_name.trim().is_empty() {
+            "Workspace".to_owned()
+        } else {
+            self.editor_name.trim().to_owned()
+        };
+        self.workspace_name = name.clone();
+        self.workspace_paths = self.editor_paths.clone();
+        if let Some(existing) = self
+            .workspaces
+            .iter_mut()
+            .find(|workspace| workspace.name == name)
+        {
+            existing.name = name;
+            existing.paths = self.editor_paths.clone();
+        } else {
+            self.workspaces.push(NamedWorkspace {
+                name,
+                paths: self.editor_paths.clone(),
+            });
+        }
+        self.selected_repositories.clear();
+        self.remember_repository_in_workspace();
+        self.refresh_workspace();
+        self.navigate(crate::Route::Workspaces);
+    }
+
+    /// Live repository statuses, or an empty slice while loading.
+    pub fn statuses(&self) -> &[RepositoryStatus] {
+        self.workspace_statuses.as_deref().unwrap_or(&[])
     }
 
     /// Runs one mutating action on a worker thread, when a repository is open.
@@ -213,45 +556,58 @@ impl MoteApp {
     }
 }
 
+/// Decides whether a navigation is allowed for the current onboarding state.
+pub fn route_guard(onboarded: bool, to: &leaf_router::Location) -> leaf_router::GuardDecision {
+    if !onboarded && to.path() != "/onboarding" {
+        return leaf_router::GuardDecision::Redirect(
+            leaf_router::Location::parse("/onboarding").unwrap_or_default(),
+        );
+    }
+    if onboarded && to.path() == "/onboarding" {
+        return leaf_router::GuardDecision::Redirect(
+            leaf_router::Location::parse("/").unwrap_or_default(),
+        );
+    }
+    leaf_router::GuardDecision::Allow
+}
+
 impl App for MoteApp {
     fn ui(&mut self, ui: &mut Ui<'_>) {
         if self.screen.is_repository() {
             crate::repo::render(ui, self);
             return;
         }
-        let theme = ui.theme();
-        ui.column()
-            .w_fill()
-            .h_fill()
-            .bg(theme.background)
-            .children(|ui| {
-                title_bar(ui, self);
-                ui.row().w_fill().h_fill().items_stretch().children(|ui| {
-                    icon_rail(ui, self);
-                    // The content scrolls when the window is smaller than
-                    // the content; the rail, terminal handle and status bar
-                    // stay pinned and fully visible at any window size.
-                    ui.scroll()
-                        .w_fill()
-                        .h_fill()
-                        .children(|ui| match self.screen {
-                            Screen::Home => crate::home::home_view(ui, self),
-                            Screen::Gallery => crate::gallery::gallery_view(ui, self),
-                            _ => {}
-                        });
-                });
-                terminal_handle(ui);
-                status_bar(ui);
-            });
+        let Some(mut router) = self.router.take() else {
+            return;
+        };
+        let nav = std::rc::Rc::new(leaf_router::Nav::new());
+        let route = router.route().clone();
+        leaf_router_cpui::with_scope(&router, nav.clone(), || {
+            crate::render(&route, self, ui, &nav);
+        });
+        if let Some(route) = self.pending_route.take() {
+            nav.push(&route);
+        }
+        router.retain_layout_scopes(&["shell".to_string()]);
+        let onboarded = self.onboarding_completed;
+        let _ = router.apply(&nav, |to| route_guard(onboarded, to));
+        self.router = Some(router);
     }
 
     fn update(&mut self, control: &mut cpui::AppControl) {
+        crate::onboarding::poll_scan(self);
         if let Some(rx) = &self.repo_rx {
             match rx.try_recv() {
                 Ok(Ok(snapshot)) => {
+                    let changed = snapshot.path.clone();
                     self.repo_snapshot = Some(snapshot);
                     self.repo_error = None;
                     self.repo_rx = None;
+                    if self.workspace_paths.iter().any(|path| path == &changed)
+                        && self.workspace_rx.is_none()
+                    {
+                        self.refresh_workspace();
+                    }
                 }
                 Ok(Err(error)) => {
                     self.repo_error = Some(error);
@@ -275,6 +631,40 @@ impl App for MoteApp {
                 Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
+        if let Some(rx) = &self.search_rx {
+            match rx.try_recv() {
+                Ok(hits) => {
+                    self.search_results = Some(hits);
+                    self.search_rx = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.search_error = Some("Search worker stopped.".to_owned());
+                    self.search_rx = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
+        if let Some(rx) = &self.bulk_rx {
+            match rx.try_recv() {
+                Ok(outcomes) => {
+                    let completed = outcomes.iter().filter(|outcome| outcome.ok).count();
+                    let label = self
+                        .bulk_operation
+                        .clone()
+                        .unwrap_or_else(|| "Operation".to_owned());
+                    self.status_message =
+                        Some(format!("{label}: {completed}/{} completed", outcomes.len()));
+                    self.bulk_outcomes = Some(outcomes);
+                    self.bulk_rx = None;
+                    self.refresh_workspace();
+                }
+                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                    self.status_message = Some("Bulk worker stopped.".to_owned());
+                    self.bulk_rx = None;
+                }
+                Err(std::sync::mpsc::TryRecvError::Empty) => {}
+            }
+        }
         if self.pending_minimize {
             self.pending_minimize = false;
             control.minimize_window(cpui::Window::MAIN);
@@ -282,7 +672,7 @@ impl App for MoteApp {
     }
 }
 
-fn title_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
+pub(crate) fn title_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
     let theme = ui.theme();
     ui.row()
         .w_fill()
@@ -301,12 +691,22 @@ fn title_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     .text_color(theme.foreground);
             });
             ui.row().gap(6.0).items_center().children(|ui| {
-                let _ = ui
+                if ui
                     .button(app.scope.clone())
                     .small()
                     .icon_end(IconName::ChevronDown)
-                    .clicked();
-                let _ = ui.button("+").small().tooltip("New scope").clicked();
+                    .clicked()
+                {
+                    app.scope = if app.scope == "All repositories" {
+                        app.workspace_name.clone()
+                    } else {
+                        "All repositories".to_owned()
+                    };
+                }
+                if ui.button("+").small().tooltip("New workspace").clicked() {
+                    let paths = app.workspace_paths.clone();
+                    app.open_workspace_editor(String::new(), paths);
+                }
             });
             ui.spacer();
             ui.row().w(380.0).items_center().children(|ui| {
@@ -317,10 +717,29 @@ fn title_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
             });
             ui.spacer();
             ui.row().gap(8.0).items_center().children(|ui| {
-                ui.avatar("Elena Vance").size(22.0);
-                ui.avatar("Alex Chen").size(22.0);
-                ui.avatar("Elena Ortiz").size(22.0);
-                components::dot(ui, Colour(theme.success), 8.0);
+                let names: Vec<String> = app
+                    .statuses()
+                    .iter()
+                    .take(3)
+                    .map(|status| status.name.clone())
+                    .collect();
+                if names.is_empty() {
+                    ui.avatar(&app.workspace_name).size(22.0);
+                } else {
+                    for name in &names {
+                        ui.avatar(name).size(22.0);
+                    }
+                }
+                let online = app.workspace_rx.is_none() && app.bulk_rx.is_none();
+                components::dot(
+                    ui,
+                    Colour(if online {
+                        theme.success
+                    } else {
+                        theme.muted_foreground
+                    }),
+                    8.0,
+                );
             });
             ui.row().gap(4.0).items_center().children(|ui| {
                 if ui
@@ -358,8 +777,9 @@ fn title_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
         });
 }
 
-fn icon_rail(ui: &mut Ui<'_>, app: &mut MoteApp) {
+pub(crate) fn icon_rail(ui: &mut Ui<'_>, nav: &leaf_router::Nav) {
     let theme = ui.theme();
+    let path = leaf_router_cpui::use_pathname().unwrap_or_default();
     ui.column()
         .w(48.0)
         .h_fill()
@@ -369,28 +789,30 @@ fn icon_rail(ui: &mut Ui<'_>, app: &mut MoteApp) {
         .bg(theme.surface)
         .border(1.0, theme.border)
         .children(|ui| {
-            if rail_button(ui, IconName::Home, "Home", app.screen == Screen::Home) {
-                app.screen = Screen::Home;
+            if rail_button(ui, IconName::Home, "Home", path == "/") {
+                nav.push(&crate::Route::Home);
             }
-            rail_item(ui, IconName::Folder, "Repositories", false);
+            if rail_button(
+                ui,
+                IconName::Folder,
+                "Repositories",
+                path == "/repositories",
+            ) {
+                nav.push(&crate::Route::Repositories);
+            }
             // Workspaces: a custom four-squares glyph, drawn to the same
             // 20px optical size as every other rail icon.
-            {
-                let theme = ui.theme();
-                ui.container(Style::row())
-                    .w(32.0)
-                    .h(32.0)
-                    .rounded(6.0)
-                    .border(1.0, theme.surface)
-                    .items_center()
-                    .justify_center()
-                    .children(|ui| {
-                        components::grid_icon(ui, theme.muted_foreground);
-                    });
+            if custom_rail_button(ui, path == "/workspaces", |ui, colour| {
+                components::grid_icon(ui, colour)
+            }) {
+                nav.push(&crate::Route::Workspaces);
             }
+            // Phase 6 (Providers): wire the inbox rail entry to the unified
+            // provider inbox once provider accounts are connected.
             rail_item(ui, IconName::Inbox, "Inbox", false);
             // Terminal: a custom prompt glyph, drawn to the same 20px
             // optical size as every other rail icon.
+            // Phase 7 (Terminal): open the terminal dock when a session exists.
             {
                 let theme = ui.theme();
                 ui.container(Style::row())
@@ -405,14 +827,11 @@ fn icon_rail(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     });
             }
             ui.spacer();
+            // Phase 5 (Accounts): open the accounts manager once account
+            // storage and credential prompts are wired.
             rail_item(ui, IconName::Users, "Accounts", false);
-            if rail_button(
-                ui,
-                IconName::Gear,
-                "Settings",
-                app.screen == Screen::Gallery,
-            ) {
-                app.screen = Screen::Gallery;
+            if rail_button(ui, IconName::Gear, "Settings", path == "/gallery") {
+                nav.push(&crate::Route::Gallery);
             }
         });
 }
@@ -465,8 +884,39 @@ fn rail_button(ui: &mut Ui<'_>, icon: IconName, label: &str, active: bool) -> bo
     response.clicked()
 }
 
-fn terminal_handle(ui: &mut Ui<'_>) {
+/// A clickable rail entry whose glyph is drawn by `draw`, so a custom
+/// icon matches the 32px box used by the built-in icon entries.
+fn custom_rail_button(
+    ui: &mut Ui<'_>,
+    active: bool,
+    draw: impl FnOnce(&mut Ui<'_>, cpui::Color),
+) -> bool {
     let theme = ui.theme();
+    let border = if active { theme.accent } else { theme.surface };
+    let colour = if active {
+        theme.accent
+    } else {
+        theme.muted_foreground
+    };
+    let (_, response) = ui
+        .container(Style::row())
+        .w(32.0)
+        .h(32.0)
+        .rounded(6.0)
+        .border(1.0, border)
+        .items_center()
+        .justify_center()
+        .children_with_response(|ui| {
+            draw(ui, colour);
+        });
+    response.clicked()
+}
+
+pub(crate) fn terminal_handle(ui: &mut Ui<'_>) {
+    let theme = ui.theme();
+    // Phase 7 (Terminal): show the live terminal session count from the
+    // terminal manager once `mote-terminal` exposes per-repository sessions
+    // and the dock can be opened.
     ui.row()
         .w_fill()
         .h(28.0)
@@ -479,7 +929,7 @@ fn terminal_handle(ui: &mut Ui<'_>) {
             ui.icon(IconName::Terminal)
                 .size(15.0)
                 .text_color(theme.muted_foreground);
-            ui.text("Terminal — 2 sessions")
+            ui.text("Terminal")
                 .text_size(12.0)
                 .text_color(theme.muted_foreground);
             ui.spacer();
@@ -493,9 +943,93 @@ fn terminal_handle(ui: &mut Ui<'_>) {
         });
 }
 
-fn status_bar(ui: &mut Ui<'_>) {
+fn active_context(app: &MoteApp) -> String {
+    let snapshot = app.repo_snapshot.as_ref();
+    let path = snapshot
+        .map(|snapshot| &snapshot.path)
+        .or(app.repo_path.as_ref());
+    if let Some(path) = path {
+        let name = path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| path.display().to_string());
+        let provider = snapshot
+            .map(provider_from_snapshot)
+            .unwrap_or_else(|| "No remote".to_owned());
+        return format!("Active: {name} · {provider}");
+    }
+    if !app.workspace_paths.is_empty() {
+        return format!(
+            "Active: {} · {} repositories",
+            app.workspace_name,
+            app.workspace_paths.len()
+        );
+    }
+    "Active: no repository".to_owned()
+}
+
+fn provider_from_snapshot(snapshot: &crate::worker::RepoSnapshot) -> String {
+    snapshot
+        .remotes
+        .iter()
+        .find(|(name, _)| name == "origin")
+        .or_else(|| {
+            snapshot
+                .remotes
+                .iter()
+                .find(|(_, url)| !url.trim().is_empty())
+        })
+        .map(|(_, url)| provider_from_url(url))
+        .unwrap_or_else(|| "No remote".to_owned())
+}
+
+fn provider_from_url(url: &str) -> String {
+    let lower = url.to_ascii_lowercase();
+    if url.trim().is_empty() {
+        "No remote"
+    } else if lower.contains("github.com") {
+        "GitHub"
+    } else if lower.contains("gitlab") {
+        "GitLab"
+    } else if lower.contains("codeberg.org") {
+        "Codeberg"
+    } else if lower.contains("forgejo") {
+        "Forgejo"
+    } else if lower.contains("gitea") {
+        "Gitea"
+    } else {
+        "Git"
+    }
+    .to_owned()
+}
+
+pub(crate) fn status_bar(ui: &mut Ui<'_>, app: &MoteApp) {
     let theme = ui.theme();
     let palette = crate::theme::palette_for(&theme);
+    let busy = app.workspace_rx.is_some()
+        || app.repo_rx.is_some()
+        || app.search_rx.is_some()
+        || app.bulk_rx.is_some()
+        || app.onboarding_rx.is_some();
+    let activity = if app.bulk_rx.is_some() {
+        let label = app
+            .bulk_operation
+            .as_deref()
+            .unwrap_or("Workspace operation");
+        format!("{label} in progress…")
+    } else if app.search_rx.is_some() {
+        "Searching repositories…".to_owned()
+    } else if app.workspace_rx.is_some() {
+        format!("Inspecting {} repositories…", app.workspace_paths.len())
+    } else if app.repo_rx.is_some() {
+        "Opening repository…".to_owned()
+    } else if app.onboarding_rx.is_some() {
+        "Scanning folders…".to_owned()
+    } else {
+        app.status_message
+            .clone()
+            .unwrap_or_else(|| "Ready".to_owned())
+    };
     ui.row()
         .w_fill()
         .h(24.0)
@@ -506,21 +1040,28 @@ fn status_bar(ui: &mut Ui<'_>) {
         .border(1.0, theme.border)
         .children(|ui| {
             ui.row().gap(6.0).items_center().children(|ui| {
-                components::dot(ui, Colour(palette.added), 7.0);
-                ui.text("Online").text_size(12.0).text_color(palette.added);
+                let (colour, label) = if busy {
+                    (Colour(theme.accent), "Working")
+                } else {
+                    (Colour(palette.added), "Ready")
+                };
+                components::dot(ui, colour, 7.0);
+                ui.text(label).text_size(12.0).text_color(colour.0);
             });
             ui.row().gap(6.0).items_center().children(|ui| {
-                let _ = ui.spinner();
-                ui.text("Fetching 4 repos...")
+                if busy {
+                    let _ = ui.spinner();
+                }
+                ui.text(activity)
                     .text_size(12.0)
                     .text_color(theme.muted_foreground);
             });
             ui.spacer();
             ui.row().gap(6.0).items_center().children(|ui| {
-                ui.text("Active: @elena-dev · GitHub")
+                ui.text(active_context(app))
                     .text_size(12.0)
                     .text_color(theme.muted_foreground);
-                ui.text("v0.9.4")
+                ui.text(format!("v{}", mote_version::version()))
                     .mono()
                     .text_size(12.0)
                     .text_color(theme.accent);
@@ -540,6 +1081,7 @@ pub fn run() -> Result<(), cpui::Error> {
         .decorations(false)
         .integrated_title_bar(true);
     let mut app = MoteApp::default();
+    app.load_persisted();
     if let Some(path) = MoteApp::env_repository_path() {
         app.open_repository(path);
     }
