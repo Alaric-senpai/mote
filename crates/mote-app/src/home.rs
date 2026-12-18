@@ -113,8 +113,7 @@ pub fn home_view(ui: &mut Ui<'_>, app: &mut MoteApp) {
             }
         });
         if open_repositories {
-            app.repo_scan_open = true;
-            app.navigate(Route::Repositories);
+            app.open_repository_from_folder();
         }
         if new_workspace {
             app.open_workspace_editor("New workspace".to_owned(), Vec::new());
