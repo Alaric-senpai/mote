@@ -186,10 +186,13 @@ fn the_shell_is_read_from_a_setting() {
     assert!(Shell::from_setting("   ").is_none());
 
     let absolute = Shell::new("/bin/sh", ["-c".to_owned(), "true".to_owned()]);
+    #[cfg(unix)]
     assert_eq!(
         absolute.resolve(),
         Some(std::path::PathBuf::from("/bin/sh"))
     );
+    #[cfg(not(unix))]
+    assert!(absolute.resolve().is_none());
     assert!(
         Shell::new("/nonexistent/shell", Vec::new())
             .resolve()

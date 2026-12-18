@@ -11,11 +11,11 @@ publish = false
 
 [dependencies]
 rfd = "0.15"
-mote-core = { path = "../mote-core" }
-mote-gitcli = { path = "../mote-gitcli" }
-mote-workspace = { path = "../mote-workspace" }
-mote-config = { path = "../mote-config" }
-mote-version = { path = "../mote-version" }
+mote-core = { version = "0.1.0", path = "../mote-core" }
+mote-gitcli = { version = "0.1.0", path = "../mote-gitcli" }
+mote-workspace = { version = "0.1.0", path = "../mote-workspace" }
+mote-config = { version = "0.1.0", path = "../mote-config" }
+mote-version = { version = "0.1.0", path = "../mote-version" }
 cpui.workspace = true
 cpui-render.workspace = true
 cpui-icons.workspace = true

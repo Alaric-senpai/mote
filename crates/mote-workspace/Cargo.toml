@@ -10,7 +10,7 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-mote-core = { path = "../mote-core" }
+mote-core = { version = "0.1.0", path = "../mote-core" }
 git2.workspace = true
 
 [dev-dependencies]

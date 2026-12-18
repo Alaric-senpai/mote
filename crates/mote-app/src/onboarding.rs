@@ -3,7 +3,7 @@
 //! First-time setup: the three-step onboarding flow.
 //!
 //! Step one connects providers and scans a local folder for repositories.
-//! Steps two and three are rendered by [`steps`].
+//! Steps two and three are rendered by the steps module.
 
 use cpui::{IconName, Style, Ui};
 
