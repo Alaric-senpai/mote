@@ -337,7 +337,8 @@ fn results(ui: &mut Ui<'_>, app: &mut MoteApp) {
             }
             if let Some(path) = open_path {
                 app.open_repository(path);
-                app.screen = Screen::Workspace;
+                app.screen = Screen::Home;
+                app.navigate(crate::Route::Workspace);
             }
             if !hits.is_empty() {
                 ui.row()
@@ -420,7 +421,8 @@ fn preview(ui: &mut Ui<'_>, app: &mut MoteApp) {
             ui.row().w_fill().gap(8.0).children(|ui| {
                 if ui.button("Open in repo").small().primary().clicked() {
                     app.open_repository(hit.repo_path.clone());
-                    app.screen = Screen::Workspace;
+                    app.screen = Screen::Home;
+                    app.navigate(crate::Route::Workspace);
                 }
             });
         });

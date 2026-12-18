@@ -340,17 +340,20 @@ pub fn spawn_load(path: PathBuf) -> Receiver<Result<RepoSnapshot, String>> {
 
 /// Spawns a worker that inspects every repository in a workspace.
 ///
-/// Each repository is opened and read inside this worker thread and the
-/// owned results come back over the channel, one entry per path in input
-/// order. A repository that cannot be read reports a failed state instead
-/// of failing the whole workspace.
-pub fn spawn_workspace_status(
-    paths: Vec<PathBuf>,
-) -> Receiver<Vec<mote_workspace::RepositoryStatus>> {
+/// Each repository is opened and read inside this worker thread and sent
+/// back over the channel as it completes, one entry per path in input order.
+/// A repository that cannot be read reports a failed state instead of failing
+/// the whole workspace, and one slow repository does not block the others from
+/// appearing in the interface.
+pub fn spawn_workspace_status(paths: Vec<PathBuf>) -> Receiver<mote_workspace::RepositoryStatus> {
     let (tx, rx) = channel();
     thread::spawn(move || {
-        let statuses = paths.iter().map(mote_workspace::status_for).collect();
-        let _ = tx.send(statuses);
+        for path in paths {
+            let status = mote_workspace::status_for(&path);
+            if tx.send(status).is_err() {
+                break;
+            }
+        }
     });
     rx
 }

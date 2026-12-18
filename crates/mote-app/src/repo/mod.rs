@@ -30,7 +30,7 @@ use crate::Screen;
 /// Renders a repository screen inside the shared shell.
 pub fn render(ui: &mut Ui<'_>, app: &mut MoteApp) {
     match app.screen {
-        Screen::Workspace => workspace::render(ui, app.repo_snapshot.as_ref()),
+        Screen::Workspace => workspace::render_page(ui, app),
         Screen::Worktrees => crate::multi::worktrees::render(ui, app),
         Screen::WorktreeSwitcher => crate::multi::switcher::render(ui, app),
         Screen::Changes => changes::render(ui, app),

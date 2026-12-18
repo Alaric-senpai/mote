@@ -256,7 +256,8 @@ fn inspector(ui: &mut Ui<'_>, app: &mut MoteApp, worktrees: &[WorktreeInfo]) {
                 components::disabled_small(ui, "Editor");
                 if ui.button("Files").small().clicked() {
                     app.open_repository(worktree.path.clone());
-                    app.screen = Screen::Workspace;
+                    app.screen = Screen::Home;
+                    app.navigate(crate::Route::Workspace);
                 }
             });
             ui.row()

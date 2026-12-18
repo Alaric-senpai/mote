@@ -220,7 +220,8 @@ fn result_row(ui: &mut Ui<'_>, outcome: &mote_workspace::BulkOutcome, app: &mut 
                         }
                         if ui.button("Open repo").small().clicked() {
                             app.open_repository(outcome.path.clone());
-                            app.screen = Screen::Workspace;
+                            app.screen = Screen::Home;
+                            app.navigate(crate::Route::Workspace);
                         }
                     });
             });

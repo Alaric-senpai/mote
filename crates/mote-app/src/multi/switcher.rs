@@ -341,7 +341,8 @@ fn switcher_list(ui: &mut Ui<'_>, app: &mut MoteApp) {
         });
     if let Some(path) = switch_to {
         app.open_repository(path);
-        app.screen = Screen::Workspace;
+        app.screen = Screen::Home;
+        app.navigate(crate::Route::Workspace);
     }
 }
 

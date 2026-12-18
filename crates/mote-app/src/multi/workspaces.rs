@@ -33,11 +33,22 @@ pub fn view(ui: &mut Ui<'_>, app: &mut MoteApp) {
 fn workspace_summary(app: &MoteApp, workspace_paths: usize, active: bool) -> String {
     if active {
         if let Some(statuses) = &app.workspace_statuses {
-            let dirty: usize = statuses.iter().map(|status| status.dirty_count).sum();
-            let behind: usize = statuses.iter().map(|status| status.behind).sum();
             if statuses.is_empty() {
                 return "No repositories".to_owned();
             }
+            if app.workspace_rx.is_some() {
+                let ready = statuses
+                    .iter()
+                    .filter(|status| status.state != mote_workspace::RepositoryState::Unopened)
+                    .count();
+                return format!(
+                    "{} repos · checking {ready}/{}",
+                    statuses.len(),
+                    statuses.len()
+                );
+            }
+            let dirty: usize = statuses.iter().map(|status| status.dirty_count).sum();
+            let behind: usize = statuses.iter().map(|status| status.behind).sum();
             if dirty == 0 && behind == 0 {
                 return format!("{} repos · clean", statuses.len());
             }
@@ -329,25 +340,43 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     });
             }
             for status in &statuses {
-                let branch = status.head_branch.clone().unwrap_or_else(|| "—".to_owned());
-                let selected = app.selected_repository.as_deref() == Some(status.path.as_path());
-                let sync = sync_label(status);
-                let sync_colour = if status.behind > status.ahead {
-                    palette.info
-                } else if status.ahead > 0 {
-                    theme.accent
-                } else {
-                    palette.added
-                };
-                let working = working_label(status);
-                let working_colour = if status.dirty_count > 0 || status.conflict_count > 0 {
-                    if status.conflict_count > 0 {
-                        palette.conflict
+                let branch = status.head_branch.clone().unwrap_or_else(|| {
+                    if status.state == RepositoryState::Unopened {
+                        "Checking…".to_owned()
                     } else {
-                        palette.modified
+                        "—".to_owned()
                     }
+                });
+                let selected = app.selected_repository.as_deref() == Some(status.path.as_path());
+                let (sync, sync_colour) = if status.state == RepositoryState::Unopened {
+                    ("Checking…".to_owned(), theme.muted_foreground)
                 } else {
-                    theme.muted_foreground
+                    let sync = sync_label(status);
+                    let colour = if status.behind > status.ahead {
+                        palette.info
+                    } else if status.ahead > 0 {
+                        theme.accent
+                    } else {
+                        palette.added
+                    };
+                    (sync, colour)
+                };
+                let (working, working_colour) = match status.state {
+                    RepositoryState::Unopened => ("Checking…".to_owned(), theme.muted_foreground),
+                    RepositoryState::Failed => ("Unavailable".to_owned(), palette.removed),
+                    RepositoryState::Ready => {
+                        let working = working_label(status);
+                        let colour = if status.dirty_count > 0 || status.conflict_count > 0 {
+                            if status.conflict_count > 0 {
+                                palette.conflict
+                            } else {
+                                palette.modified
+                            }
+                        } else {
+                            theme.muted_foreground
+                        };
+                        (working, colour)
+                    }
                 };
                 let (_, response) = ui
                     .container(Style::row())
@@ -370,7 +399,12 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
                                     .font_medium()
                                     .text_size(12.0)
                                     .text_color(theme.foreground);
-                                ui.text(provider_label(status.remote_url.as_deref()))
+                                let provider = if status.state == RepositoryState::Unopened {
+                                    "Checking…".to_owned()
+                                } else {
+                                    provider_label(status.remote_url.as_deref())
+                                };
+                                ui.text(provider)
                                     .text_size(10.0)
                                     .text_color(theme.muted_foreground);
                             });
@@ -412,7 +446,8 @@ fn repo_table(ui: &mut Ui<'_>, app: &mut MoteApp) {
     }
     if let Some(path) = open_path {
         app.open_repository(path);
-        app.navigate(crate::Route::Home);
+        app.screen = crate::app::Screen::Home;
+        app.navigate(crate::Route::Workspace);
     }
     if let Some(path) = fetch_path {
         app.selected_repositories = vec![path];
@@ -521,7 +556,8 @@ fn selected_repo_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
         });
     if let Some(path) = open_path {
         app.open_repository(path);
-        app.navigate(crate::Route::Home);
+        app.screen = crate::app::Screen::Home;
+        app.navigate(crate::Route::Workspace);
     }
     if let Some(path) = fetch_path {
         app.selected_repositories = vec![path];

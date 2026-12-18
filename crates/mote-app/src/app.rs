@@ -178,12 +178,12 @@ pub struct MoteApp {
     /// Error text from the last background repository load, when it failed.
     pub repo_error: Option<String>,
     /// Channel of the in-flight background repository load, when running.
-    repo_rx: Option<std::sync::mpsc::Receiver<Result<crate::worker::RepoSnapshot, String>>>,
+    pub(crate) repo_rx:
+        Option<std::sync::mpsc::Receiver<Result<crate::worker::RepoSnapshot, String>>>,
     /// Live status of every repository in the loaded workspace.
     pub workspace_statuses: Option<Vec<mote_workspace::RepositoryStatus>>,
     /// Channel of the in-flight workspace inspection, when running.
-    pub(crate) workspace_rx:
-        Option<std::sync::mpsc::Receiver<Vec<mote_workspace::RepositoryStatus>>>,
+    pub(crate) workspace_rx: Option<std::sync::mpsc::Receiver<mote_workspace::RepositoryStatus>>,
     /// The current onboarding step, from one to three.
     pub onboarding_step: u32,
     /// Folder shown in the onboarding scan field.
@@ -424,7 +424,9 @@ impl MoteApp {
             self.workspace_rx = None;
             return;
         }
-        self.workspace_statuses = None;
+        // Seed placeholder rows so repositories are visible and openable while
+        // inspection is still running. Each entry is replaced as its result arrives.
+        self.workspace_statuses = Some(paths.iter().map(|path| placeholder_status(path)).collect());
         self.workspace_rx = Some(crate::worker::spawn_workspace_status(paths));
     }
 
@@ -556,7 +558,7 @@ impl MoteApp {
 
     /// Begins inspecting every repository in a workspace in the background.
     pub fn open_workspace(&mut self, paths: Vec<std::path::PathBuf>) {
-        self.workspace_statuses = None;
+        self.workspace_statuses = Some(paths.iter().map(|path| placeholder_status(path)).collect());
         self.workspace_rx = Some(crate::worker::spawn_workspace_status(paths));
     }
 }
@@ -625,15 +627,37 @@ impl App for MoteApp {
             }
         }
         if let Some(rx) = &self.workspace_rx {
-            match rx.try_recv() {
-                Ok(statuses) => {
-                    self.workspace_statuses = Some(statuses);
-                    self.workspace_rx = None;
+            loop {
+                match rx.try_recv() {
+                    Ok(status) => {
+                        let statuses = self.workspace_statuses.get_or_insert_with(Vec::new);
+                        if let Some(slot) = statuses
+                            .iter_mut()
+                            .find(|existing| existing.path == status.path)
+                        {
+                            *slot = status;
+                        } else {
+                            statuses.push(status);
+                        }
+                    }
+                    Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                        // Mark anything still waiting so the interface never looks stuck.
+                        if let Some(statuses) = &mut self.workspace_statuses {
+                            for status in statuses.iter_mut() {
+                                if status.state == mote_workspace::RepositoryState::Unopened {
+                                    status.state = mote_workspace::RepositoryState::Failed;
+                                    status.error = Some(
+                                        "Inspection did not complete. Refresh to try again."
+                                            .to_owned(),
+                                    );
+                                }
+                            }
+                        }
+                        self.workspace_rx = None;
+                        break;
+                    }
+                    Err(std::sync::mpsc::TryRecvError::Empty) => break,
                 }
-                Err(std::sync::mpsc::TryRecvError::Disconnected) => {
-                    self.workspace_rx = None;
-                }
-                Err(std::sync::mpsc::TryRecvError::Empty) => {}
             }
         }
         if let Some(rx) = &self.search_rx {
@@ -941,6 +965,18 @@ fn provider_from_snapshot(snapshot: &crate::worker::RepoSnapshot) -> String {
         })
         .map(|(_, url)| provider_from_url(url))
         .unwrap_or_else(|| "No remote".to_owned())
+}
+
+fn placeholder_status(path: &std::path::Path) -> mote_workspace::RepositoryStatus {
+    mote_workspace::RepositoryStatus {
+        name: path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| path.display().to_string()),
+        path: path.to_path_buf(),
+        state: mote_workspace::RepositoryState::Unopened,
+        ..mote_workspace::RepositoryStatus::default()
+    }
 }
 
 fn provider_from_url(url: &str) -> String {

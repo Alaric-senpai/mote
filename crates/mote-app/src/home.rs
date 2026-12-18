@@ -179,6 +179,13 @@ fn home_subtitle(app: &MoteApp) -> String {
     let Some(statuses) = &app.workspace_statuses else {
         return format!("Checking {} repositories…", app.workspace_paths.len());
     };
+    if app.workspace_rx.is_some() {
+        let ready = statuses
+            .iter()
+            .filter(|status| status.state != RepositoryState::Unopened)
+            .count();
+        return format!("Checking repositories… {ready}/{}", statuses.len());
+    }
     let attention = statuses
         .iter()
         .filter(|status| {
@@ -463,7 +470,8 @@ fn repositories_card(ui: &mut Ui<'_>, app: &mut MoteApp) {
         });
     if let Some(path) = open_path {
         app.open_repository(path);
-        app.screen = Screen::Workspace;
+        app.screen = Screen::Home;
+        app.navigate(crate::Route::Workspace);
     }
     if let Some(path) = fetch_path {
         app.selected_repositories = vec![path];

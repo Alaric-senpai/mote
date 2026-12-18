@@ -83,7 +83,8 @@ pub fn view(ui: &mut Ui<'_>, app: &mut MoteApp) {
                 }
                 if let Some(path) = open {
                     app.open_repository(path);
-                    app.screen = Screen::Workspace;
+                    app.screen = Screen::Home;
+                    app.navigate(crate::Route::Workspace);
                 }
                 if let Some(path) = fetch {
                     app.selected_repositories = vec![path];
