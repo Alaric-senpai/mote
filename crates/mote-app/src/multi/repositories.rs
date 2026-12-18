@@ -181,14 +181,7 @@ fn header(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .icon(IconName::Folder)
                         .clicked()
                     {
-                        app.repo_scan_open = !app.repo_scan_open;
-                        if app.repo_scan_open
-                            && app.repo_scan_root.trim().is_empty()
-                            && let Some(home) =
-                                std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))
-                        {
-                            app.repo_scan_root = home.to_string_lossy().into_owned();
-                        }
+                        app.open_repository_from_folder();
                     }
                 });
                 // Phase 5 (Accounts and onboarding): wire "Clone repository"
@@ -421,8 +414,7 @@ fn selection_bar(ui: &mut Ui<'_>, app: &mut MoteApp) {
                 // operation; fetch is available while pull awaits integration.
                 components::disabled_small(ui, "Pull selected");
                 if ui.button("Add to workspace…").small().clicked() {
-                    let paths = app.workspace_paths.clone();
-                    app.open_workspace_editor(app.workspace_name.clone(), paths);
+                    app.add_selected_to_workspace();
                 }
                 // Phase 7 (Terminal): open terminal sessions for selected
                 // repositories once the terminal crate is integrated.

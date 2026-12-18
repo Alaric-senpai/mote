@@ -194,6 +194,8 @@ pub struct MoteApp {
     pub repo_scan_error: Option<String>,
     /// Repositories selected in the local scan results.
     pub repo_scan_selected: Vec<String>,
+    /// Whether the current local scan feeds the workspace editor.
+    pub repo_scan_into_editor: bool,
     /// Channel of the in-flight local repository scan, when running.
     pub(crate) repo_scan_rx:
         Option<std::sync::mpsc::Receiver<Result<Vec<crate::onboarding::ScannedRepo>, String>>>,
@@ -291,6 +293,7 @@ impl Default for MoteApp {
             repo_scan_results: None,
             repo_scan_error: None,
             repo_scan_selected: Vec::new(),
+            repo_scan_into_editor: false,
             repo_scan_rx: None,
             onboarding_step: 1,
             onboarding_root: "~/projects".to_owned(),
@@ -461,16 +464,40 @@ impl MoteApp {
         };
         match rx.try_recv() {
             Ok(Ok(repos)) => {
+                if self.repo_scan_into_editor {
+                    let found = repos.len();
+                    for repo in repos {
+                        if !self.editor_available.iter().any(|p| p == &repo.path) {
+                            self.editor_available.push(repo.path.clone());
+                        }
+                        if !self.editor_paths.iter().any(|p| p == &repo.path) {
+                            self.editor_paths.push(repo.path);
+                        }
+                    }
+                    self.repo_scan_into_editor = false;
+                    self.repo_scan_open = false;
+                    self.repo_scan_results = None;
+                    self.repo_scan_error = None;
+                    self.status_message = Some(match found {
+                        0 => "No Git repositories were found in that folder.".to_owned(),
+                        1 => "Added 1 repository to the workspace draft.".to_owned(),
+                        n => format!("Added {n} repositories to the workspace draft."),
+                    });
+                    self.repo_scan_rx = None;
+                    return;
+                }
                 self.repo_scan_results = Some(repos);
                 self.repo_scan_error = None;
                 self.repo_scan_rx = None;
             }
             Ok(Err(error)) => {
+                self.repo_scan_into_editor = false;
                 self.repo_scan_error = Some(error);
                 self.repo_scan_results = Some(Vec::new());
                 self.repo_scan_rx = None;
             }
             Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.repo_scan_into_editor = false;
                 self.repo_scan_error = Some("The folder scan did not complete.".to_owned());
                 self.repo_scan_results = Some(Vec::new());
                 self.repo_scan_rx = None;
@@ -513,6 +540,75 @@ impl MoteApp {
         self.repo_scan_results = None;
         self.repo_scan_selected.clear();
         self.repo_scan_error = None;
+    }
+
+    /// Adds the repositories selected on the repositories page to the active
+    /// workspace.
+    pub fn add_selected_to_workspace(&mut self) {
+        let selected = self.selected_repositories.clone();
+        if selected.is_empty() {
+            return;
+        }
+        let mut added = 0usize;
+        for path in selected {
+            if !self.workspace_paths.iter().any(|entry| entry == &path) {
+                self.workspace_paths.push(path.clone());
+                added += 1;
+            }
+            if !self.editor_available.iter().any(|entry| entry == &path) {
+                self.editor_available.push(path.clone());
+            }
+            if !self.editor_paths.iter().any(|entry| entry == &path) {
+                self.editor_paths.push(path);
+            }
+        }
+        self.selected_repositories.clear();
+        self.remember_repository_in_workspace();
+        self.refresh_workspace();
+        self.status_message = Some(match added {
+            0 => "The selected repositories are already in this workspace.".to_owned(),
+            1 => "Added 1 repository to the workspace.".to_owned(),
+            count => format!("Added {count} repositories to the workspace."),
+        });
+    }
+
+    /// Asks for a folder and opens the repository inside it.
+    pub fn open_repository_from_folder(&mut self) {
+        let Some(folder) = rfd::FileDialog::new().pick_folder() else {
+            return;
+        };
+        self.open_local_folder(folder);
+    }
+
+    /// Opens `folder` as a repository, or offers it for scanning.
+    pub fn open_local_folder(&mut self, folder: PathBuf) {
+        self.repo_scan_root = folder.display().to_string();
+        if folder.join(".git").exists() {
+            self.open_repository(folder);
+            self.screen = Screen::Home;
+            self.navigate(crate::Route::Workspace);
+            return;
+        }
+        // The chosen folder is not a repository itself; offer to scan it for
+        // repositories instead of scanning on the interface thread.
+        self.repo_scan_results = None;
+        self.repo_scan_selected.clear();
+        self.repo_scan_error = None;
+        self.repo_scan_open = true;
+        self.status_message = Some(
+            "That folder is not a Git repository. Scan it to find repositories inside.".to_owned(),
+        );
+    }
+
+    /// Asks for a folder, scans it and adds what it finds to the workspace
+    /// draft being edited.
+    pub fn scan_folder_into_editor(&mut self) {
+        let Some(folder) = rfd::FileDialog::new().pick_folder() else {
+            return;
+        };
+        self.repo_scan_root = folder.display().to_string();
+        self.repo_scan_into_editor = true;
+        self.start_repo_scan();
     }
 
     /// Refreshes the live status of every repository in the active workspace.

@@ -142,19 +142,12 @@ fn available_panel(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .text_color(theme.foreground);
                     ui.row().gap(6.0).items_center().children(|ui| {
                         if ui
-                            .button("Scan folder")
+                            .button("Add from folder…")
                             .small()
                             .icon(IconName::Folder)
                             .clicked()
                         {
-                            app.repo_scan_open = !app.repo_scan_open;
-                            if app.repo_scan_open
-                                && app.repo_scan_root.trim().is_empty()
-                                && let Some(home) = std::env::var_os("HOME")
-                                    .or_else(|| std::env::var_os("USERPROFILE"))
-                            {
-                                app.repo_scan_root = home.to_string_lossy().into_owned();
-                            }
+                            app.scan_folder_into_editor();
                         }
                         if ui.button("Add all").small().icon(IconName::Plus).clicked() {
                             for path in &available {
