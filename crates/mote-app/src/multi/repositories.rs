@@ -20,6 +20,9 @@ pub fn view(ui: &mut Ui<'_>, app: &mut MoteApp) {
     ui.column().w_fill().p(16.0).gap(10.0).children(|ui| {
         header(ui, app);
         filters(ui, app);
+        if app.repo_scan_open {
+            repo_scan_panel(ui, app);
+        }
         if !app.selected_repositories.is_empty() {
             selection_bar(ui, app);
         }
@@ -171,11 +174,22 @@ fn header(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     }
                     components::shortcut_hint(ui, "Ctrl+Shift+F");
                 });
-                // Phase 5 (Accounts and onboarding): wire "Open repository"
-                // to the native repository picker once repository selection is
-                // available through the onboarding flow.
                 ui.row().items_center().gap(6.0).children(|ui| {
-                    disabled_button(ui, "Open repository", IconName::Folder);
+                    if ui
+                        .button("Open repository")
+                        .small()
+                        .icon(IconName::Folder)
+                        .clicked()
+                    {
+                        app.repo_scan_open = !app.repo_scan_open;
+                        if app.repo_scan_open
+                            && app.repo_scan_root.trim().is_empty()
+                            && let Some(home) =
+                                std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))
+                        {
+                            app.repo_scan_root = home.to_string_lossy().into_owned();
+                        }
+                    }
                 });
                 // Phase 5 (Accounts and onboarding): wire "Clone repository"
                 // to the clone flow once remote and credential selection exist.
@@ -514,7 +528,7 @@ fn table_row(ui: &mut Ui<'_>, status: &RepositoryStatus, app: &MoteApp) -> RowAc
     };
     let state_label = match status.state {
         RepositoryState::Ready => format!("Ready · {oid}"),
-        RepositoryState::Unopened => "Unopened".to_owned(),
+        RepositoryState::Unopened => "Checking…".to_owned(),
         RepositoryState::Failed => "Failed".to_owned(),
     };
     let error_text = status.error.clone();
@@ -551,21 +565,34 @@ fn table_row(ui: &mut Ui<'_>, status: &RepositoryStatus, app: &MoteApp) -> RowAc
 
             // Account/remote host chip.
             ui.container(Style::row()).w(106.0).children(|ui| {
-                components::mono_pill(ui, &provider_label);
+                let label = if status.state == RepositoryState::Unopened {
+                    "Checking…".to_owned()
+                } else {
+                    provider_label.clone()
+                };
+                components::mono_pill(ui, &label);
             });
 
             // Branch chip.
             ui.container(Style::row()).w(120.0).children(|ui| {
+                let label = if status.state == RepositoryState::Unopened {
+                    "Checking…".to_owned()
+                } else {
+                    branch_text.clone()
+                };
                 ui.container(Style::row())
                     .rounded(5.0)
                     .border(1.0, theme.border)
                     .px(6.0)
                     .py(1.0)
                     .children(|ui| {
-                        ui.text(&branch_text)
-                            .mono()
-                            .text_size(11.0)
-                            .text_color(theme.foreground);
+                        ui.text(&label).mono().text_size(11.0).text_color(
+                            if status.state == RepositoryState::Unopened {
+                                theme.muted_foreground
+                            } else {
+                                theme.foreground
+                            },
+                        );
                     });
             });
 
@@ -581,7 +608,7 @@ fn table_row(ui: &mut Ui<'_>, status: &RepositoryStatus, app: &MoteApp) -> RowAc
                             .text_size(11.0)
                             .text_color(palette.removed);
                     } else if unopened {
-                        ui.text("Unopened")
+                        ui.text("Checking…")
                             .font_medium()
                             .text_size(11.0)
                             .text_color(theme.muted_foreground);
@@ -743,4 +770,141 @@ fn checkbox(ui: &mut Ui<'_>, checked: bool) -> (bool, bool) {
             }
         });
     (checked, response.clicked())
+}
+
+pub(crate) fn repo_scan_panel(ui: &mut Ui<'_>, app: &mut MoteApp) {
+    let theme = ui.theme();
+    let palette = theme::palette_for(&theme);
+    ui.container(Style::column())
+        .w_fill()
+        .rounded(10.0)
+        .bg(theme.surface)
+        .border(1.0, theme.border)
+        .p(12.0)
+        .gap(10.0)
+        .children(|ui| {
+            ui.row()
+                .w_fill()
+                .items_center()
+                .justify_between()
+                .children(|ui| {
+                    ui.text("Add local repositories")
+                        .font_semibold()
+                        .text_size(13.0)
+                        .text_color(theme.foreground);
+                    if ui.button("Close").small().clicked() {
+                        app.repo_scan_open = false;
+                    }
+                });
+            ui.text("Enter a folder to scan for Git repositories, then add the ones you want.")
+                .text_size(11.0)
+                .text_color(theme.muted_foreground);
+            ui.row().w_fill().gap(8.0).items_center().children(|ui| {
+                ui.container(Style::row())
+                    .w_fill()
+                    .h(30.0)
+                    .rounded(6.0)
+                    .bg(theme.background)
+                    .border(1.0, theme.border)
+                    .px(8.0)
+                    .items_center()
+                    .gap(6.0)
+                    .children(|ui| {
+                        ui.icon(IconName::Folder)
+                            .size(13.0)
+                            .text_color(theme.muted_foreground);
+                        ui.text_input(&mut app.repo_scan_root)
+                            .placeholder("Folder to scan (for example ~/Projects)");
+                    });
+                let scanning = app.repo_scan_rx.is_some();
+                if ui
+                    .button(if scanning { "Scanning…" } else { "Scan" })
+                    .small()
+                    .primary()
+                    .disabled(scanning)
+                    .clicked()
+                {
+                    app.start_repo_scan();
+                }
+            });
+            if let Some(error) = app.repo_scan_error.clone() {
+                ui.text(error).text_size(11.0).text_color(palette.removed);
+            }
+            if app.repo_scan_rx.is_some() {
+                ui.row().gap(8.0).items_center().children(|ui| {
+                    let _ = ui.spinner();
+                    ui.text("Scanning for repositories…")
+                        .text_size(11.0)
+                        .text_color(theme.muted_foreground);
+                });
+            }
+            if let Some(results) = app.repo_scan_results.clone() {
+                if results.is_empty() && app.repo_scan_error.is_none() && app.repo_scan_rx.is_none()
+                {
+                    ui.text("No Git repositories were found in that folder.")
+                        .text_size(11.0)
+                        .text_color(theme.muted_foreground);
+                }
+                for repo in &results {
+                    let key = repo.path.display().to_string();
+                    let selected = app.repo_scan_selected.iter().any(|p| p == &key);
+                    let already = app.workspace_paths.iter().any(|p| p == &repo.path);
+                    let (_, response) = ui
+                        .container(Style::row())
+                        .w_fill()
+                        .h(30.0)
+                        .px(8.0)
+                        .gap(8.0)
+                        .items_center()
+                        .rounded(6.0)
+                        .border(1.0, theme.border)
+                        .children_with_response(|ui| {
+                            let mark = if selected { "●" } else { "○" };
+                            ui.text(mark).text_size(12.0).text_color(if selected {
+                                theme.accent
+                            } else {
+                                theme.muted_foreground
+                            });
+                            ui.text(&repo.name)
+                                .text_size(12.0)
+                                .text_color(theme.foreground);
+                            ui.text(key.clone())
+                                .mono()
+                                .text_size(10.5)
+                                .text_color(theme.muted_foreground);
+                            ui.row().w_fill().justify_end().children(|ui| {
+                                if already {
+                                    ui.text("Already added")
+                                        .text_size(10.5)
+                                        .text_color(theme.muted_foreground);
+                                } else if !repo.branch.is_empty() {
+                                    ui.text(&repo.branch)
+                                        .mono()
+                                        .text_size(10.5)
+                                        .text_color(theme.muted_foreground);
+                                }
+                            });
+                        });
+                    if response.clicked() && !already {
+                        if let Some(i) = app.repo_scan_selected.iter().position(|p| p == &key) {
+                            app.repo_scan_selected.remove(i);
+                        } else {
+                            app.repo_scan_selected.push(key);
+                        }
+                    }
+                }
+                let count = app.repo_scan_selected.len();
+                ui.row().gap(8.0).items_center().children(|ui| {
+                    if ui
+                        .button(format!("Add selected ({count})"))
+                        .small()
+                        .primary()
+                        .disabled(count == 0)
+                        .clicked()
+                    {
+                        app.add_scanned_repositories();
+                    }
+                });
+            }
+        });
 }

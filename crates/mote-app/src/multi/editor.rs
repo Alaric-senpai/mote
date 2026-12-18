@@ -81,6 +81,9 @@ pub fn view(ui: &mut Ui<'_>, app: &mut MoteApp) {
                     // repositories that are not present on disk yet.
                     components::disabled_small(ui, "Clone now");
                 });
+            if app.repo_scan_open {
+                crate::multi::repositories::repo_scan_panel(ui, app);
+            }
             ui.row()
                 .w_fill()
                 .h_fill()
@@ -127,11 +130,28 @@ fn available_panel(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .font_semibold()
                         .text_size(12.0)
                         .text_color(theme.foreground);
-                    if ui.button("Add all").small().icon(IconName::Plus).clicked() {
-                        for path in &available {
-                            app.editor_paths.push(path.clone());
+                    ui.row().gap(6.0).items_center().children(|ui| {
+                        if ui
+                            .button("Scan folder")
+                            .small()
+                            .icon(IconName::Folder)
+                            .clicked()
+                        {
+                            app.repo_scan_open = !app.repo_scan_open;
+                            if app.repo_scan_open
+                                && app.repo_scan_root.trim().is_empty()
+                                && let Some(home) = std::env::var_os("HOME")
+                                    .or_else(|| std::env::var_os("USERPROFILE"))
+                            {
+                                app.repo_scan_root = home.to_string_lossy().into_owned();
+                            }
                         }
-                    }
+                        if ui.button("Add all").small().icon(IconName::Plus).clicked() {
+                            for path in &available {
+                                app.editor_paths.push(path.clone());
+                            }
+                        }
+                    });
                 });
             if available.is_empty() {
                 ui.text("Every known repository is already in this workspace.")

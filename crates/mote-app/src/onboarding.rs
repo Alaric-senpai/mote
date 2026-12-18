@@ -531,7 +531,7 @@ pub fn poll_scan(app: &mut MoteApp) {
 }
 
 /// Expands a leading `~/` against the user's home directory.
-fn expand_root(root: &str) -> Result<PathBuf, String> {
+pub(crate) fn expand_root(root: &str) -> Result<PathBuf, String> {
     let trimmed = root.trim();
     if trimmed.is_empty() {
         return Err("Enter a folder to scan.".to_owned());
@@ -552,7 +552,7 @@ fn expand_root(root: &str) -> Result<PathBuf, String> {
 }
 
 /// Scans `root` up to two levels deep for Git working trees.
-fn scan_folder(root: &str) -> Result<Vec<ScannedRepo>, String> {
+pub(crate) fn scan_folder(root: &str) -> Result<Vec<ScannedRepo>, String> {
     let base = expand_root(root)?;
     let entries = std::fs::read_dir(&base)
         .map_err(|error| format!("Could not read {}: {error}", base.display()))?;

@@ -330,8 +330,11 @@ pub fn status_for(path: impl AsRef<Path>) -> RepositoryStatus {
     }
 }
 
-/// Inspects the repository at `path`, returning any error to the caller.
-pub fn try_status(path: impl AsRef<Path>) -> Result<RepositoryStatus, WorkspaceError> {
+/// Inspects quick repository metadata (branch, remote, sync, worktrees).
+///
+/// This avoids the expensive working-tree status scan so callers can show
+/// useful information immediately.
+pub fn quick_status(path: impl AsRef<Path>) -> Result<RepositoryStatus, WorkspaceError> {
     let path = path.as_ref();
     let repo = mote_core::repo::open(path)?;
     let head_oid = repo
@@ -341,16 +344,6 @@ pub fn try_status(path: impl AsRef<Path>) -> Result<RepositoryStatus, WorkspaceE
             full.chars().take(7).collect()
         })
         .unwrap_or_default();
-    let dirty_count = mote_core::status::status(&repo)
-        .map(|entries| entries.len())
-        .unwrap_or(0);
-    let conflict_count = repo
-        .inner()
-        .index()
-        .ok()
-        .and_then(|index| mote_core::ops::conflict_paths(&index).ok())
-        .map(|paths| paths.len())
-        .unwrap_or(0);
     // libgit2 lists only linked worktrees; the main worktree is implicit.
     let worktree_count = mote_core::worktree::list(&repo)
         .map(|worktrees| worktrees.len() + 1)
@@ -391,13 +384,31 @@ pub fn try_status(path: impl AsRef<Path>) -> Result<RepositoryStatus, WorkspaceE
         error: None,
         head_branch,
         head_oid,
-        dirty_count,
-        conflict_count,
+        dirty_count: 0,
+        conflict_count: 0,
         worktree_count,
         remote_url,
         ahead,
         behind,
     })
+}
+
+/// Inspects the repository at `path`, returning any error to the caller.
+pub fn try_status(path: impl AsRef<Path>) -> Result<RepositoryStatus, WorkspaceError> {
+    let path = path.as_ref();
+    let mut status = quick_status(path)?;
+    let repo = mote_core::repo::open(path)?;
+    status.dirty_count = mote_core::status::status(&repo)
+        .map(|entries| entries.len())
+        .unwrap_or(0);
+    status.conflict_count = repo
+        .inner()
+        .index()
+        .ok()
+        .and_then(|index| mote_core::ops::conflict_paths(&index).ok())
+        .map(|paths| paths.len())
+        .unwrap_or(0);
+    Ok(status)
 }
 
 /// Inspects every repository in the workspace, in registration order.

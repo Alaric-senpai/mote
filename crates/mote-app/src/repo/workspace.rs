@@ -18,6 +18,9 @@ pub fn render_page(ui: &mut Ui<'_>, app: &mut MoteApp) {
         let path = app.repo_path.clone();
         let err = app.repo_error.clone();
         let loading = app.repo_rx.is_some();
+        let quick = path
+            .as_ref()
+            .and_then(|p| app.statuses().iter().find(|s| &s.path == p).cloned());
         ui.column().w_fill().p(24.0).gap(12.0).children(|ui| {
             ui.text("Repository")
                 .font_semibold()
@@ -47,11 +50,56 @@ pub fn render_page(ui: &mut Ui<'_>, app: &mut MoteApp) {
                         .text_size(13.0)
                         .text_color(theme.muted_foreground);
                 });
-                if let Some(path) = path {
+                if let Some(path) = &path {
                     ui.text(path.display().to_string())
                         .mono()
                         .text_size(11.0)
                         .text_color(theme.muted_foreground);
+                }
+                if let Some(status) = quick {
+                    ui.container(Style::column())
+                        .w_fill()
+                        .rounded(10.0)
+                        .bg(theme.surface)
+                        .border(1.0, theme.border)
+                        .p(12.0)
+                        .gap(8.0)
+                        .children(|ui| {
+                            ui.text("Known details")
+                                .font_semibold()
+                                .text_size(13.0)
+                                .text_color(theme.foreground);
+                            detail_row(ui, "Name", &status.name, false);
+                            detail_row(
+                                ui,
+                                "Branch",
+                                status.head_branch.as_deref().unwrap_or("Detached HEAD"),
+                                false,
+                            );
+                            detail_row(
+                                ui,
+                                "Head",
+                                if status.head_oid.is_empty() {
+                                    "—"
+                                } else {
+                                    &status.head_oid
+                                },
+                                true,
+                            );
+                            detail_row(
+                                ui,
+                                "Remote",
+                                status.remote_url.as_deref().unwrap_or("No remote"),
+                                true,
+                            );
+                            detail_row(ui, "Worktrees", &status.worktree_count.to_string(), false);
+                            detail_row(
+                                ui,
+                                "Sync",
+                                &format!("↑{} · ↓{}", status.ahead, status.behind),
+                                false,
+                            );
+                        });
                 }
             } else {
                 ui.text("No repository is open. Open a repository from Home or Repositories.")

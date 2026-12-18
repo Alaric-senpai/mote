@@ -184,6 +184,19 @@ pub struct MoteApp {
     pub workspace_statuses: Option<Vec<mote_workspace::RepositoryStatus>>,
     /// Channel of the in-flight workspace inspection, when running.
     pub(crate) workspace_rx: Option<std::sync::mpsc::Receiver<mote_workspace::RepositoryStatus>>,
+    /// Whether the repositories-page add-local panel is open.
+    pub repo_scan_open: bool,
+    /// Folder entered for the local repository scan.
+    pub repo_scan_root: String,
+    /// Repositories found by the last local scan.
+    pub repo_scan_results: Option<Vec<crate::onboarding::ScannedRepo>>,
+    /// Error from the last local scan, when it failed.
+    pub repo_scan_error: Option<String>,
+    /// Repositories selected in the local scan results.
+    pub repo_scan_selected: Vec<String>,
+    /// Channel of the in-flight local repository scan, when running.
+    pub(crate) repo_scan_rx:
+        Option<std::sync::mpsc::Receiver<Result<Vec<crate::onboarding::ScannedRepo>, String>>>,
     /// The current onboarding step, from one to three.
     pub onboarding_step: u32,
     /// Folder shown in the onboarding scan field.
@@ -273,6 +286,12 @@ impl Default for MoteApp {
             repo_rx: None,
             workspace_statuses: None,
             workspace_rx: None,
+            repo_scan_open: false,
+            repo_scan_root: String::new(),
+            repo_scan_results: None,
+            repo_scan_error: None,
+            repo_scan_selected: Vec::new(),
+            repo_scan_rx: None,
             onboarding_step: 1,
             onboarding_root: "~/projects".to_owned(),
             onboarding_repos: None,
@@ -414,6 +433,86 @@ impl MoteApp {
             }];
             self.refresh_workspace();
         }
+    }
+
+    /// Starts scanning a local folder for repositories to add.
+    pub fn start_repo_scan(&mut self) {
+        let root = self.repo_scan_root.trim().to_owned();
+        if root.is_empty() {
+            self.repo_scan_error = Some("Enter a folder to scan.".to_owned());
+            self.repo_scan_results = Some(Vec::new());
+            return;
+        }
+        self.repo_scan_error = None;
+        self.repo_scan_results = None;
+        self.repo_scan_selected.clear();
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let result = crate::onboarding::scan_folder(&root);
+            let _ = tx.send(result);
+        });
+        self.repo_scan_rx = Some(rx);
+    }
+
+    /// Applies a completed local repository scan result, if ready.
+    pub fn poll_repo_scan(&mut self) {
+        let Some(rx) = &self.repo_scan_rx else {
+            return;
+        };
+        match rx.try_recv() {
+            Ok(Ok(repos)) => {
+                self.repo_scan_results = Some(repos);
+                self.repo_scan_error = None;
+                self.repo_scan_rx = None;
+            }
+            Ok(Err(error)) => {
+                self.repo_scan_error = Some(error);
+                self.repo_scan_results = Some(Vec::new());
+                self.repo_scan_rx = None;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => {
+                self.repo_scan_error = Some("The folder scan did not complete.".to_owned());
+                self.repo_scan_results = Some(Vec::new());
+                self.repo_scan_rx = None;
+            }
+            Err(std::sync::mpsc::TryRecvError::Empty) => {}
+        }
+    }
+
+    /// Adds selected scanned repositories to the active workspace.
+    pub fn add_scanned_repositories(&mut self) {
+        let Some(results) = &self.repo_scan_results else {
+            return;
+        };
+        let selected: Vec<PathBuf> = results
+            .iter()
+            .filter(|repo| {
+                self.repo_scan_selected
+                    .iter()
+                    .any(|p| p == &repo.path.display().to_string())
+            })
+            .map(|repo| repo.path.clone())
+            .collect();
+        if selected.is_empty() {
+            return;
+        }
+        for path in selected {
+            if !self.workspace_paths.iter().any(|p| p == &path) {
+                self.workspace_paths.push(path.clone());
+            }
+            if !self.editor_available.iter().any(|p| p == &path) {
+                self.editor_available.push(path.clone());
+            }
+            if !self.editor_paths.iter().any(|p| p == &path) {
+                self.editor_paths.push(path);
+            }
+        }
+        self.remember_repository_in_workspace();
+        self.refresh_workspace();
+        self.repo_scan_open = false;
+        self.repo_scan_results = None;
+        self.repo_scan_selected.clear();
+        self.repo_scan_error = None;
     }
 
     /// Refreshes the live status of every repository in the active workspace.
@@ -603,6 +702,7 @@ impl App for MoteApp {
 
     fn update(&mut self, control: &mut cpui::AppControl) {
         crate::onboarding::poll_scan(self);
+        self.poll_repo_scan();
         if let Some(rx) = &self.repo_rx {
             match rx.try_recv() {
                 Ok(Ok(snapshot)) => {

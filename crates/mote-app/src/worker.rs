@@ -348,10 +348,30 @@ pub fn spawn_load(path: PathBuf) -> Receiver<Result<RepoSnapshot, String>> {
 pub fn spawn_workspace_status(paths: Vec<PathBuf>) -> Receiver<mote_workspace::RepositoryStatus> {
     let (tx, rx) = channel();
     thread::spawn(move || {
-        for path in paths {
-            let status = mote_workspace::status_for(&path);
+        // First pass: quick metadata so branch/remote/sync/worktrees appear fast.
+        for path in &paths {
+            let status = match mote_workspace::quick_status(path) {
+                Ok(status) => status,
+                Err(error) => mote_workspace::RepositoryStatus {
+                    name: path
+                        .file_name()
+                        .map(|name| name.to_string_lossy().into_owned())
+                        .unwrap_or_else(|| path.display().to_string()),
+                    path: path.clone(),
+                    state: mote_workspace::RepositoryState::Failed,
+                    error: Some(error.to_string()),
+                    ..mote_workspace::RepositoryStatus::default()
+                },
+            };
             if tx.send(status).is_err() {
-                break;
+                return;
+            }
+        }
+        // Second pass: full status (working tree changes/conflicts) which can be slower.
+        for path in &paths {
+            let status = mote_workspace::status_for(path);
+            if tx.send(status).is_err() {
+                return;
             }
         }
     });
